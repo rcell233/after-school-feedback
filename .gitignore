@@ -1,0 +1,40 @@
+# Dependencies, builds and local checks
+node_modules/
+dist/
+.vite/
+.qa/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Credentials, editor settings and machine-specific files
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Private references and work in progress
+/.study/
+/.venv/
+/art-source/
+/audio-rework/
+/backups/
+/review/
+/demo/
+__pycache__/
+*.mp4
+*.webm
+*.mov
+*.zip
+*.7z

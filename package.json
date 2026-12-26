@@ -1,0 +1,36 @@
+{
+  "name": "after-school-feedback",
+  "version": "1.0.0",
+  "description": "放课后残响 · 《孤独摇滚！》同人 HD-2D 浏览器漫游",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "build": "npm run check && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "lan": "node scripts/lan.mjs",
+    "atlas:survey": "node scripts/check-map.mjs --update",
+    "test:map": "node scripts/check-map.mjs",
+    "test:walk": "node scripts/walk.mjs",
+    "test:packets": "node scripts/packet-check.mjs",
+    "test:smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.180.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  }
+}
