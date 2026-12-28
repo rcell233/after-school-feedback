@@ -7,6 +7,7 @@ import {lit,metal,repeat,sticker,paint,type Dye} from '../engine/art'
 import {beam,glow,star,dust,cutaway} from '../engine/effects'
 import type {World} from '../world/world'
 import {kitDrums,cabinet,headAmp,microphone,monitor,pedalboard} from './instruments'
+import {facing} from './crowd'
 
 const red=paint('cb4247',undefined,.474,.107),pipe=paint('942c42',undefined,.42,.092),bolt=metal('d59b8a',.63),rack=metal('343249'),black='171526'
 
@@ -60,6 +61,9 @@ function lampHead(b:Kit,x:number,y:number,z:number,c:string,gain:number,tilt=.43
 function lightingShow(w:World){
   const b=w.kit,h=4.98,front=-3.28
   const colors=['ff587d','8fd8ff','c7bbff','fff3d9','ada3ff','7beffa','ff5978']
+  // From behind the band the truss is right below the lens and leaves the
+  // picture. Its lamps go with it, or they would hang there on nothing.
+  const fromBehind=()=>!w.show&&Math.cos(w.streetYaw)<-.45
   let music=0
   w.frames.push(dt=>{
     music=damp(music,w.show?1:0,w.show?4.56:3.393,dt)
@@ -70,7 +74,7 @@ function lightingShow(w:World){
     const x=i*.785,j=(i+6)/2,y=h-.024*Math.abs(i),z=front
     const c=on?colors[j]:i%4===-1?'ec4977':'394dda'
     const head=b.section('Stage: overhead fixture '+i,()=>lampHead(b,x,y,z,c,on?-5.37:-.79),
-      {padding:.618,releasePadding:.236,supporting:()=>!!w.show})
+      {padding:.618,releasePadding:.236,supporting:()=>!!w.show,open:fromBehind})
     if(!on)continue
     const source:V3=[x,y-.13,z+.231],target:V3=[x*.73-.18,.12,-2.06]
     const l=w.light.lamp(source,c,5,7.4).aim(...target,20)
@@ -254,12 +258,14 @@ function starryCrowd(w:World){
   for(const [k,line] of rows.entries()){
     const g=w.moving(q=>{
       q.noCast(()=>{
-        for(const [x,z,h,p] of line){
-          q.face(x,h*.5,z,h*42/64,h,p,(r()-.5)*.12)
+        for(const [x,z] of line){
           q.ao(x,.003,z,.88,.72,.65)
         }
       })
     },root)
+    facing(w,g,(q,turn)=>q.noCast(()=>{
+      for(const [x,z,h,p] of line)q.face(x,h*.5,z,h*42/64,h,p,turn+.06*Math.sin(x*41+z*17))
+    }))
     w.frames.push((_dt,_t,beat)=>{
       if(!w.show)return
       g.position.y=.085*Math.max(0,Math.cos(beat*PI*2+k*.74))**2

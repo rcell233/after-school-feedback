@@ -26,6 +26,7 @@ const Y=new T.Vector3(0,1,0)
 const houseSurvey=[[2.678,.443,-2.307],[3.11,.632,-4.43],[5.52,1.122,-5.031],
   [5.52,2.11,-7.11],[5.529,3.756,-9.84],[2.39,.632,-6.17],[3.142,3.862,-5.188],
   [-.934,3.862,-5.186],[.7,.632,-10.421]] as const
+interface Front {w:World,draw(target:T.WebGLRenderTarget,fading:readonly T.WebGLRenderTarget[],last:boolean):void}
 export class Screen {
   renderer:T.WebGLRenderer
   lens:Lens
@@ -104,17 +105,15 @@ export class Screen {
   prepare(w:World,t:number){
     if(this.photo||w.endPhoto||w.show||this.reference)return
     const changed=this.framing.step(w,t)
-    // Manual composition stays in district coordinates until Q, a new
-    // composition or a deliberate map jump. A doorway never cancels it.
-    if(changed&&this.bearing!==undefined&&!this.adjust)return
+    // A manual angle lasts until the next place that turns the lens by
+    // itself, such as the foot of the stairs at home. From there on the
+    // guided turns go on as if nobody had touched it.
+    if(changed&&this.bearing!==undefined&&!this.adjust){this.framed=undefined;this.bearing=undefined;this.lift=0}
     if(!changed&&!this.adjust)return
     const target=this.bearing??this.framing.bearing(w)
     const raw=rad(target-w.frame.yaw)-this.yaw
     const delta=Math.atan2(Math.sin(raw),Math.cos(raw))
     if(Math.abs(delta)<rad(.02)){this.adjust=false;this.yawCut=undefined;return}
-    // A user dragging the camera remains in full control. F and Q are
-    // deliberate edits and use the same matching rule as a threshold.
-    if(!this.adjust&&this.bearing!==undefined)return
     const a=w.player,from=this.yaw+w.frame.angle
     const angle=Math.abs(delta)/Math.PI
     const duration=changed&&w.lift?4.326:changed&&houseRooms.has(w.id)?
@@ -245,7 +244,25 @@ export class Screen {
     c.updateMatrixWorld()
     return c
   }
+  /** A title is composed for the spot where its place is entered, with the
+   * lens the place was made with. A walk moves both: the lens follows whoever
+   * leads, and some places change theirs on the way. While this is set, a
+   * place is seen as if nobody had moved in it yet. */
+  titled=false
+  /** Drawn last into the finished set, before the lens: what lies in a place
+   * but must never be hidden by it, such as the road of the menu. */
+  readonly front:Front[]=[]
+  private authored=new WeakMap<World,World['view']>()
+  learn(w:World){if(!this.authored.has(w))this.authored.set(w,{...w.view,target:[...w.view.target]})}
   track(w:World,dt:number,t:number,snap=false){
+    this.learn(w)
+    if(!this.titled)return this.follow(w,dt,t,snap)
+    const a=w.player,at=a.root.position,{x,z}=at,{ground}=a,{view}=w
+    at.x=w.entry.x;at.z=w.entry.z;a.ground=w.height(at.x,at.z);w.view=this.authored.get(w)!
+    this.follow(w,dt,t,snap)
+    at.x=x;at.z=z;a.ground=ground;w.view=view
+  }
+  private follow(w:World,dt:number,t:number,snap=false){
     const v=w.view,a=w.player
     const x=clamp(v.target[0]+(a.x-w.entry.x)*v.followX,v.xMin,v.xMax)
     const z=clamp(v.target[2]+(a.z-w.entry.z)*v.followZ,v.zMin,v.zMax)
@@ -451,10 +468,33 @@ export class Screen {
    * turns. The first draw won't have to wait for a new scenery shader. */
   link(w:World){
     const r=this.renderer,saved=r.getRenderTarget()
+    let left:Set<T.Material>
     try{
       r.setRenderTarget(this.dummy)
-      return r.compileAsync(w.scene,this.cam)
+      left=r.compile(w.scene,this.cam)
     }finally{r.setRenderTarget(saved)}
+    // Who hurries on may leave a place while its programs are still being
+    // linked. Its materials are given back then, and compileAsync breaks off
+    // on that without ever settling. A material that is gone needs no wait.
+    return new Promise<void>(done=>{
+      const look=()=>{
+        for(const m of left){
+          const p=(r.properties.get(m) as {currentProgram?:{isReady():boolean}}).currentProgram
+          if(p?.isReady()??true)left.delete(m)
+        }
+        if(left.size)setTimeout(look,10)
+        else done()
+      }
+      look()
+    })
+  }
+  private kept=new WeakSet<object>()
+  /** A program is made once. Leaving a place would throw its programs away,
+   * and coming back would wait for them again. */
+  hoard(){
+    for(const p of this.renderer.info.programs??[])if(!this.kept.has(p)){
+      this.kept.add(p);(p as unknown as {usedTimes:number}).usedTimes++
+    }
   }
   /** Split the GPU upload by texture, then by a soft vertex/index budget.
    * Do not disturb the live scene or retain the offscreen list between jobs. */
@@ -586,8 +626,8 @@ export class Screen {
         const look=other.look
         // A phone dolly can put the lens beyond the club's entire fog
         // range. Keep the haze behind the performers as the camera pans.
-        const clear=w.show?this.distance+.68:this.focus+2.11
-        const offset=!this.reference&&!w.endPhoto?Math.max(0,clear-look.fogNear):0
+        const clear=w.show||this.titled?this.distance+.68:this.focus+2.11
+        const offset=(this.titled||!this.reference)&&!w.endPhoto?Math.max(0,clear-look.fogNear):0
         u.mist.value.set(look.fogNear+offset,look.fogFar+offset)
       }
       if(other.id==='living'||other.id==='genkan'){
@@ -841,7 +881,7 @@ export class Screen {
     const realStreet=indoor&&w.neighbours.some(b=>b.panel==='land'&&b.visibleMix>=.999)
     const setting=indoor&&!realStreet?(this.homeSurround??=new HomeSurround()).at(w):
       campus?(this.campusSurround??=new CampusSurround(w)).at(w):undefined
-    const layers=[w,...w.neighbours]
+    const layers=[w,...w.neighbours],front=this.front.filter(f=>f.w===w)
     if(indoor||w.id==='home'){
       // A lamp halo has transparent colour and no depth. Rendering the
       // active room before an exterior halo, then after it on the next
@@ -860,8 +900,8 @@ export class Screen {
       // Clip only whole street batches beyond the physical camera. The
       // upper deck uses this same camera even when the well is composed.
       for(const b of layers)if(b.city)this.streetColour.collect(b.scene,b===w?this.cam:b.followCamera,realStreet)
-      const composed=this.well.draw(r,this.lens.beauty,w,this.cam,layers)
-      this.lens.render(r,w.scene,this.cam,this.focus,this.look,t,stress,layers,composed,setting,this.grade)
+      const composed=this.well.draw(r,this.lens.beauty,w,this.cam,layers,front.length>0)
+      this.lens.render(r,w.scene,this.cam,this.focus,this.look,t,stress,layers,composed,setting,this.grade,front)
     }finally{this.streetColour.reset()}
   }
 }

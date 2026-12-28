@@ -1,22 +1,19 @@
-import {offset,type Builder,type Footprint,type Polygon,type Rect,type Material} from './blueprint.ts'
+import {offset,type Builder,type Footprint,type Polygon,type Rect} from './blueprint.ts'
 import type {V2} from '../engine/math'
-import {locator,neighborhood,wells,places,omeBusStop,schoolMasts,parkMasts,schoolTurn} from './koenjiSurvey.ts'
+import {locator,wells,places,omeBusStop,schoolMasts,parkMasts,schoolTurn} from './koenjiSurvey.ts'
 
-/** Walk-up shops face the old footpath inside the curve, not the metro.
- * The back elevation, meter boxes, gutters and kitchens follow these same
- * corner points. No global rotation is applied to the neighbouring lots. */
-export const diagonal=-2.193
-export function shopPoint(u:number,v:number):V2{
-  const c=Math.cos(diagonal),s=Math.sin(diagonal)
-  return [-26.875+u*c+v*s,16.658-u*s+v*c]
-}
+/** Coordinates in the Itsuka frame. Both shops face west along the
+ * school road. The two pitches include the same full-depth back rooms. */
+export const frontage={
+  x:-2.275,z:8.168,post:[-3.725,8.747],pole:[-2.692,6.031],board:[-3.226,12.192],
+  light:[-3.699,5.82],pots:[-2.658,9.596],notice:[.682,16.845]
+} as const
 export const twins=[
   {title:'理容 アオキ',cx:0,width:5.122,depth:5.915},
-  {title:'小麦の庭',cx:5.443,width:5.766,depth:5.915}
+  {title:'小麦の庭',cx:5.444,width:5.766,depth:5.915}
 ]
-export const branchShop:Polygon=[
-  shopPoint(-2.561,.071),shopPoint(8.326,.071),shopPoint(8.326,-5.915),shopPoint(-2.561,-5.915)
-]
+const corner=locator('itsuka')
+const shops=twins.map(t=>corner.box(frontage.x+(t.depth-.105)/2,frontage.z+t.cx,t.depth+.105,t.width))
 export const schoolBlock:Polygon=[
   [-94.524,56.184],[-49.766,56.184],[-49.766,65.875],[-38.047,65.875],
   [-38.047,109.462],[-94.524,109.462]
@@ -68,16 +65,16 @@ function parkSite({mask}:Builder){
 function schoolSite(d:Builder){
   const {mask,line}=d,{box}=locator('shuka')
   mask('秀華高校 校地',schoolBlock)
-  mask('昇降口',box(-14.58,3.072,.48,3.292),box(-14.58,9.008,.48,3.722))
+  mask('昇降口',box(-14.58,3.046,.48,3.24),box(-14.58,9.044,.48,3.65))
   mask('正門 石垣',box(-8.779,1.276,11.774,.311),box(-3.39,1.148,.572,4.428),box(-3.39,10.682,.572,4.729))
   for(const side of [-1,1]){
     const v=5.917+side*2.322
-    mask('正門 門柱',box(-3.292,v,.831,.968),box(-3.62,v-side*.839,.243,1.095))
+    mask('正門 門柱',box(-3.292,v,.831,.968),box(-3.586,v+side*.823,.344,1.024))
   }
   mask('自転車置場',box(-8.091,2.375,5.575,2.186),box(-11.853,2.616,.762,.607))
   mask('植木鉢',box(-5.142,9.265,2.876,2.441),box(-13.265,9.917,2.672,.981),box(-13.261,8.857,2.254,.757),
     box(-13.883,1.943,.622,.654))
-  mask('校門前の欅',box(-5.919,.716,.606,.619),box(-12.173,.258,.483,.461),box(3.924,9.123,.582,.536))
+  mask('校門前の欅',box(-5.919,.716,.606,.619),box(-12.173,.258,.483,.461))
   mask('校門前の街灯',box(-2.992,1.144,.177,.18))
   mask('案内板',box(2.452,7.947,.263,.242))
   line('brick',1.021,.423,[-49.502,56.401],[-94.41,56.401],[-94.41,109.311],[-38.138,109.311],[-38.138,68.135])
@@ -94,24 +91,24 @@ function station(d:Builder){
   mask('バス案内',box(...omeBusStop,.872,.503))
   mask('駅の案内柱',box(-7.514,-5.949,.158,.153))
   for(const [x,z]of entrancePosts)mask('ルック商店街門柱',[x-.166,x+.166,z-.174,z+.174])
-  d.pad('plaza',[-31.048,-8.272,2.621,13.889])
+  d.pad('plaza',[-31.048,-8.272,2.621,10.414])
   d.pad('plaza',[-30.311,-8.254,-25.78,-16.012])
-  d.pad('plaza',offset([-21.99,7.68],[-34.447,22.47],7.08,1.34))
-  d.pad('paver',offset([-34.908,21.661],[-34.908,28.873],5.93))
+  d.pad('plaza',[-31.98,-29.77,17.986,30.512])
   // One broad crossing from the shopping arcade to the bus stop. The
   // old stop line put a waiting car across the mouth of the arcade.
   for(const [l,r] of [[-48.773,-48.773],[places.Junction[0],places.Stop[0]],[3.011,3.011]])
     d.pad('zebra',[l-1.809,r+1.809,-12.625,-.375])
 }
 function matsunoki(d:Builder){
-  const {mask}=d,{box}=locator('matsu'),corner=locator('itsuka')
-  mask('小麦の庭・青木理容',branchShop)
-  mask('郵便ポスト',corner.box(-4.717,8.747,.752,.969))
-  mask('焼きたて看板',corner.box(-3.647,7.343,.711,.732))
-  mask('理髪店のサイン',corner.box(-1.372,4.761,.231,.232))
+  const {mask}=d,{box}=locator('matsu')
+  mask('小麦の庭・青木理容',...shops)
+  mask('郵便ポスト',corner.box(...frontage.post,.761,.991))
+  mask('焼きたて看板',corner.box(...frontage.board,.711,.732))
+  mask('理髪店のサイン',corner.box(...frontage.pole,.287,.287))
   mask('松ノ木三丁目',corner.box(...schoolTurn.sign,.182,.195),corner.box(...schoolTurn.mirror,.188,.176))
-  mask('掲示板',corner.box(-4.212,12.688,.232,5.269))
-  mask('生垣',corner.box(-4.006,12.681,.811,5.094))
+  mask('植木鉢',corner.box(frontage.pots[0],frontage.pots[1]+.675,.451,1.808))
+  mask('生垣・掲示板',corner.box(...frontage.notice,5.25,.697))
+  mask('街灯',corner.box(...frontage.light,.265,.265))
   mask('惣菜さくら',deli,box(4.821,8.487,.865,2.07))
   mask('児童遊園標識',box(-3.017,12.693,.304,.938),box(-7.461,17.43,.126,.181),box(2.639,21.854,.198,.241))
   mask('街灯',box(-3.017,16.658,.196,.201),box(3.271,5.672,.196,.201))
@@ -126,7 +123,48 @@ function eastTemple(d:Builder){
   mask('山門抑え',[-8.451,-7.948,39.836,40.313],[-5.329,-4.826,39.836,40.313])
   line('stone',1.484,.263,[-8.25,40.124],[-10.978,40.124],[-10.978,23.727],[.382,23.727],[.382,40.124],[-4.919,40.124])
   d.pad('sand',templeLot)
-  d.pad('templewalk',[-7.879,-5.448,32.653,41.04])
+  d.pad('templewalk',[-7.879,-5.448,32.653,45.63])
+}
+/** What stands at the edge of the walk. Garden walls run behind the houses
+ * and between two of them, never across a street. Private lanes go on
+ * behind a folding gate, and the pavements of the avenue behind trestles. */
+function limits(d:Builder){
+  const wall=(style:'hedge'|'concrete'|'brick',...run:V2[])=>d.line(style,style==='hedge'?1.427:1.279,style==='hedge'?.431:.23,...run)
+  const gate=(a:V2,b:V2)=>d.wall('gate',1.213,.171,a,b)
+  const works=(a:V2,b:V2)=>d.wall('barrier',1.31,.547,a,b)
+  // North of the avenue, and round the shops of LOOK street.
+  wall('hedge',[-58.8,-17.75],[-58.8,-27.8],[-41.5,-27.8])
+  wall('concrete',[-41.5,-27.8],[-41.5,-36.42]);gate([-41.5,-40.75],[-41.5,-36.48])
+  wall('concrete',[-41.5,-40.81],[-41.5,-65.4],[-31.1,-65.4])
+  works([-30.75,-65.1],[-21.95,-65.1])
+  wall('brick',[-21.6,-65.4],[-13,-65.4],[-13,-40.81]);gate([-13,-36.48],[-13,-40.75]);wall('brick',[-13,-36.42],[-13,-30.6])
+  d.wall('fence',1.613,.14,[-8.71,-28.7],[-7.56,-28.7])
+  wall('concrete',[-.74,-27.8],[12.5,-27.8],[12.5,-17.75])
+  works([12.5,-17.3],[12.5,-12.8]);works([12.5,-.2],[12.5,4.4])
+  // Down the east side to the corner of the service lane.
+  wall('hedge',[12.5,4.7],[12.5,17.33]);gate([12.5,17.39],[12.5,22.09]);wall('concrete',[12.5,22.15],[12.5,45.52])
+  gate([12.5,45.58],[12.5,49.72]);wall('hedge',[12.5,49.78],[12.5,55.6],[-3.4,55.6])
+  wall('concrete',[-3.4,55.6],[-3.4,66.94]);gate([-3.4,67],[-3.4,70.87])
+  wall('concrete',[-3.4,70.93],[-3.4,80.9]);wall('hedge',[-3.4,80.9],[-31.3,80.9]);wall('concrete',[-31.3,80.9],[-31.3,72.9])
+  gate([-31.35,72.6],[-37.94,72.6])
+  // The west side, behind the houses that face the playground.
+  wall('brick',[-66,56.2],[-66,49.78]);gate([-66,49.72],[-66,45.58])
+  wall('concrete',[-66,45.52],[-66,29.6]);wall('hedge',[-66,29.6],[-66,18.1])
+  wall('concrete',[-66,10.3],[-66,4.6],[-58.8,4.6])
+  works([-58.8,4.4],[-58.8,-.2]);works([-58.8,-12.8],[-58.8,-17.3])
+}
+/** Five bays let by the month, where the houses opposite the playground
+ * used to stand between it and everyone who came down the garden lane. */
+export const bays:{area:Rect,x:number[],cars:[bay:number,colour:string,nose:1|-1][]}={
+  area:[-54.31,-39.18,49.77,55.98],x:[-52.51,-49.74,-46.97,-44.2,-41.43],cars:[[0,'7f9aa6',1],[2,'e8dfd0',1],[3,'9d4a47',-1]]
+}
+function carPark(d:Builder){
+  const {area,x,cars}=bays
+  d.pad('bays',area)
+  for(const [bay,colour,nose] of cars)d.prop('car',x[bay],53.02,nose*Math.PI/2,.97,colour,[1.91,3.83])
+  d.line('hedge',1.093,.431,[-54.62,49.9],[-54.62,55.98]);d.line('hedge',1.093,.431,[-38.93,49.9],[-38.93,55.98])
+  d.mask('駐車場 案内',[-39.72,-39.44,50.02,50.3])
+  d.mask('車止め',...x.flatMap(u=>[-.61,.61].map((v):Rect=>[u+v-.31,u+v+.31,55.09,55.27])))
 }
 export function sites(d:Builder){
   station(d)
@@ -134,24 +172,12 @@ export function sites(d:Builder){
   matsunoki(d)
   schoolSite(d)
   eastTemple(d)
+  carPark(d)
   for(const [x,,z] of [...schoolMasts,...parkMasts])
     d.mask('電柱',[x-.196,x+.196,z-.196,z+.196])
-  for(let i=0;i<neighborhood.length;i++){
-    const a=neighborhood[i],b=neighborhood[(i+1)%neighborhood.length]
-    const style:Material=i===2||i===5?'screen':(['hedge','brick','concrete','stone'] as const)[(i*7)%4]
-    d.wall(style,style==='hedge'?1.427:style==='screen'?1.984:1.279,style==='hedge'?.431:.23,a,b)
-  }
-  for(const [key,point,approach]of [['W',places.W,places.WA],['WExit',places.WExit,places.X],['E',places.E,places.EB]] as const){
-    const [x,z]=point,[a,b]=approach,yaw=Math.atan2(a-x,b-z)
-    const t=key==='E'?3.6:4.022
-    const center:V2=[x+Math.sin(yaw)*1.388,z+Math.cos(yaw)*1.388]
-    const u=key==='WExit'?3.935:5.902
-    const cap=(s:number):V2=>[center[0]+u*s*Math.cos(yaw),center[1]-u*s*Math.sin(yaw)]
-    // Work pits are filled out to the retaining wall. Their rear corners
-    // used to leave a 45 cm wedge behind the mesh on a bend.
-    const behind=key==='WExit'?-1:0
-    const base=(s:number):V2=>[x+u*s*Math.cos(yaw)+behind*Math.sin(yaw),z-u*s*Math.sin(yaw)+behind*Math.cos(yaw)]
-    d.mask('車止め',offset(cap(-1),cap(1),.412),[cap(-1),cap(1),base(1),base(-1)])
-    d.pad('works',offset([x+t*Math.sin(yaw),z+t*Math.cos(yaw)],point,key==='WExit'?7.871:12.226))
-  }
+  limits(d)
+  // Itsukaichi-kaido is dug up from kerb to kerb at the edge of the walk.
+  const [x,z]=places.WExit
+  d.mask('車止め',[x-1,x+1.595,z-3.935,z+3.935])
+  d.pad('works',[x,x+4,z-3.935,z+3.935])
 }

@@ -102,22 +102,32 @@ function exterior(w:World){
   campusFacade(b,-4.65,5.77,0,9.549,3)
   campusFacade(b,-9.45,1.82,-half,7.959,3)
   // Sunlit 1F west & south campus garden (strictly west of x=-9.36 and south of z=5.66; clear of hall & rooftop)
-  b.box(-17.8,g-.18,2.2,17.2,.36,26.8,repeat('c7c2b2','pavement',10,14))
-  b.flat(-17.8,g+.005,2.2,16.8,26.4,repeat('7d9670','grass',10,14))
-  b.flat(-12.6,g+.012,2.2,2.6,24.8,repeat('dcd2ba','paver',2.2,16,.18))
-  b.box(-5.2,g-.18,11.6,19.4,.36,12.0,repeat('c7c2b2','pavement',10,6))
-  b.flat(-5.2,g+.005,11.6,19.0,11.6,repeat('7d9670','grass',10,6))
-  b.flat(-4.6,g+.012,8.2,14.2,2.2,repeat('dcd2ba','paver',9,1.8,.18))
+  // The strips south of the wing's corner are in the section below.
+  const garden=(from:number,to:number)=>{
+    const z=(from+to)/2,d=to-from
+    b.box(-17.8,g-.18,z,17.2,.36,d,repeat('c7c2b2','pavement',10,d*.522))
+    b.flat(-17.8,g+.005,z,16.8,d,repeat('7d9670','grass',10,d*.53))
+    b.flat(-12.6,g+.012,z,2.6,d,repeat('dcd2ba','paver',2.2,d*.645,.18))
+  }
+  garden(-11.2,5.6)
+  // Looking south this strip lay so far off that the haze of the room
+  // bleached it, trees and all. There the garden of the campus takes over.
+  b.section('Ward: south garden',()=>{
+    garden(5.6,15.6)
+    tree(b,-11.8,g,8.6,7.9,734,0,.88)
+    b.box(-5.2,g-.18,11.6,19.4,.36,12.0,repeat('c7c2b2','pavement',10,6))
+    b.flat(-5.2,g+.005,11.6,19.0,11.6,repeat('7d9670','grass',10,6))
+    b.flat(-4.6,g+.012,8.2,14.2,2.2,repeat('dcd2ba','paver',9,1.8,.18))
+    hedge(b,-4.8,g,10.2,12.6,1.25,true,427,.88)
+    tree(b,-5.4,g,12.4,7.6,845,1,.86)
+  },{permanent:true,open:()=>Math.cos(w.streetYaw)<-.45})
   // Top-left 1F campus ground fill south of rooftop (z in [-6.5, -2.18])
   b.box(-8.22,-2.22,-4.34,2.28,4.42,4.34,repeat('dfd7c8','stucco',1.5,2.4))
   b.flat(-8.22,g+.005,-4.34,2.28,4.34,repeat('7d9670','grass',2,3))
   // Campus hedges & leafy zelkova/cherry trees outside the infirmary windows
   hedge(b,-11.0,g,1.8,14.4,1.25,false,318,.84)
-  hedge(b,-4.8,g,10.2,12.6,1.25,true,427,.88)
   tree(b,-12.2,g,-2.2,8.1,512,0,.92)
   tree(b,-13.0,g,3.2,8.6,623,1,.94)
-  tree(b,-11.8,g,8.6,7.9,734,0,.88)
-  tree(b,-5.4,g,12.4,7.6,845,1,.86)
   // Distant Shin-Koenji neighborhood / school annex across the west garden
   b.at(-22.2,g,1.4,half,()=>{
     b.box(0,4.6,0,25.2,9.4,.8,repeat('e6dfd2','stucco',11,4))
@@ -156,8 +166,9 @@ function exterior(w:World){
 export function clinic(w:World){
   const b=w.kit
   w.entry={x:-4.475,z:2.959,dir:4}
-  w.bounds=[-8.876,0,-1.637,4.835]
-  w.restrict=(x,z)=>x<-.379||Math.abs(z)<.734
+  // End.accepts supplies the actual opening. A wider cut here let a
+  // shoulder pass beside a closed panel and stand inside the jamb.
+  w.bounds=[-8.876,-.379,-1.637,4.835]
   w.camera([-4.771,1.211,1.876],10.379,18.774,7.784,{followX:.671,followZ:.628,xMin:-6.069,xMax:-1.325,zMin:-.688,zMax:2.427,fov:26.831})
   campusLight(w,-9.123,[-.239,2.583],7.737,9.312,[-4.604,1.945,1.784],()=>windowBay.weight)
   w.tune(m=>w.paint({tint:'fff5f5',vignette:.481,lights:m==='sunset'?.314:m==='day'?.477:.811,bloom:m==='day'?.261:.247}))
@@ -193,6 +204,7 @@ export function clinic(w:World){
   }
   const left=w.moving(b=>windowBay.part(()=>drape(b,-8.821,true)))
   cutaway(w,left,()=>smoothstep(w.player.x,-8.274,-6.002))
+  w.block(-8.821,-.116,.145,3.44,.173)
   w.block(-6.322,-1.674,.336,.513,.09)
   w.block(-3.433,-1.689,.311,.542,.099)
   b.section('Ward rail',()=>{
@@ -208,12 +220,15 @@ export function clinic(w:World){
     for(let s of [-1,1])for(let i of [-1,1])b.rod([.211*s,0,.219*i],[.167*s,.409,.169*i],.021,tube)
     b.ao(0,.007,0,1.028,.877,.631)
   })
-  b.foreground(-6.27,.654,-.983,.94,()=>cart(b,-6.27,-.983))
-  w.block(-6.279,-.933,.672,.531,.093)
+  w.block(-5.963,-.036,.648,.648,.111)
+  // Park the trolley beside the medicine cabinet. Across the first bed
+  // aisle it stranded a walkable pocket behind the privacy curtain.
+  b.foreground(-1.69,.654,4.864,.94,()=>cart(b,-1.69,4.864))
+  w.block(-1.69,4.864,.789,.59,.147)
   b.foreground(-8.271,.627,1.521,.945,()=>caseStand(b,-8.271,.024,1.521,'242233',-.08,1.123))
   w.block(-8.286,1.521,.376,.253,.104)
-  satchel(b,-6.31,0,.577,.05,'232e47',true)
-  w.block(-6.313,.589,.459,.277,.132)
+  satchel(b,-7.846,0,1.889,.05,'232e47',true)
+  w.block(-7.846,1.889,.459,.277,.132)
   rear.part(()=>{
     b.box(-8.126,1.521,-1.915,.279,.128,.094,'dbccc7')
     b.disc(-8.103,1.541,-1.864,.036,.023,'c33c44',8)
@@ -247,7 +262,7 @@ export function clinic(w:World){
   w.light.lamp([-1.649,2.541,3.092],'ffd0bd',1.417,5.77)
   w.restSeat('在床沿歇一会儿',-4.798,1.504,{r:1.361,stamp:'帘子后的下午',seat:[-4.844,1.117],exit:[-4.801,1.986],lift:.539,
     lines:['闭上眼睛。隔壁体育馆里传来的掌声，还能听得很清楚。']})
-  w.inspect('琴箱背带',-6.759,1.477,['背带的缝线有点松了。','被舞台灯烤热的那枚拨片，夹在红色的绒布里面。'],'散场之后',1.315)
+  w.inspect('琴箱背带',-8.271,1.521,['背带的缝线有点松了。','被舞台灯烤热的那枚拨片，夹在红色的绒布里面。'],'散场之后',1.315)
   w.inspect('小小的急救箱',-.937,3.449,['医用胶带、棉签、粉色的创可贴。','连断掉的吉他弦也包好，放进了写有名字的纸袋里。'],undefined,1.384)
   w.hot('帘子缝里的光',-6.435,1.808,{kind:'snap',r:1.344,stamp:'没说完的那句话',effect:()=>{
     groupPortrait(w,[[-4.792,-.748,7,'bench',.626],[-3.249,.704,7],[-3.151,-.419,7],[-5.963,.032,2,'bench',.113]],

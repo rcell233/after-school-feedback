@@ -2,17 +2,19 @@ import type {Kit} from '../engine/geometry'
 import type {Brick} from '../engine/sight'
 import type {World} from '../world/world'
 import {repeat,metal} from '../engine/art'
+import type {Rect} from './blueprint'
 import {closure} from './closure'
+import {underLens} from './underLens'
 
 /** Put a complete landmark on the same structural visibility system as the
  * ordinary houses. The offset is local to the currently active Kit.at(). */
-export function landmark(w:World,b:Kit,name:string,shapes:Brick[],draw:()=>void,margin=.743,overhang=0){
+export function landmark(w:World,b:Kit,name:string,shapes:Brick[],draw:()=>void,margin=.743,overhang=0,stops?:Rect[]){
   const source=shapes.map<Brick>(([x,z,W,D,y,H,yaw=0])=>{
     const [u,h,v]=b.point(x,y,z),[a,,c]=b.point(x+Math.cos(yaw),y,z-Math.sin(yaw))
     // Projecting cornices belong to visibility, never to the footprint or collision.
     return [u,v,W+overhang*2,D+overhang*2,h,h+H-y,Math.atan2(v-c,a-u)]
   })
-  const s=b.sight,id=s.register({boxes:source,label:name,padding:margin})
+  const s=b.sight,id=s.register({boxes:source,label:name,padding:margin,yields:stops&&underLens(w,source,stops)})
   s.part(id,'shell',draw)
   s.part(id,'cap',()=>{
     for(const [i,shape] of shapes.entries())closure(b,shape,i?'6d6473':'584e59',i+13,.296)

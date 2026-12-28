@@ -24,8 +24,10 @@ export function northernPlaza(d:Builder){
   // Keep the tea shop beside Seto Shrine's north edge (used by counter(w,1354)).
   shop('tea','S',1354,[-83.116,-76.659,-82.31,-75.642],'浜の茶店').host='jinja'
   line('hedge',1.138,.602,[-85.0,-82.415],[-76.566,-82.415])
-  line('rail',1.116,.148,[-85.0,-82.575],[-85.0,-70.798])
-  line('rail',1.116,.148,[-97.5,-43.4],[-97.5,-34.998])
+  // Both rails end a step short of the shrine terrace. On its very edge
+  // their last post would stand on the upper level.
+  line('rail',1.116,.148,[-85.0,-82.575],[-85.0,-70.83])
+  line('rail',1.116,.148,[-97.5,-43.37],[-97.5,-34.998])
   line('rail',1.121,.137,[-105.52,-34.99],[-97.5,-34.99])
   line('rail',1.174,.134,[-51.233,-61.17],[-51.233,-66.26],[-54.132,-82.667])
   line('rail',.945,.128,[-69.54,-82.598],[-76.728,-82.598])
@@ -43,6 +45,13 @@ export function northernPlaza(d:Builder){
   prop('tree',-75.863,-75.615,0,1.051,undefined,.457)
   prop('tree',-69.995,-58.625,0,.921,undefined,.372)
   prop('bench',-72.674,-63.022,1.568,.893,undefined,[.569,1.871])
+  // The quay beside the bridge: shade along the road, seats at the water.
+  for(const [x,z,size] of [[-57.813,-80.327,.913],[-57.827,-73.413,1.017],[-57.617,-66.913,.873]])prop('tree',x,z,0,size,undefined,.413)
+  prop('bloom',-57.853,-76.817,1.571,1.043,undefined,[.693,2.713])
+  prop('bloom',-57.767,-70.213,1.571,1.013,undefined,[.693,2.637])
+  prop('bench',-54.913,-77.617,1.568,.913,undefined,[.569,1.913])
+  prop('bench',-53.417,-69.613,1.568,.913,undefined,[.569,1.913])
+  prop('lamp',-53.913,-73.717,1.571,.893,undefined,.162)
   prop('guide',-73.633,-42.982,.467,1,'瀬戸神社 ↑|京急駅 ←',.151)
   prop('guide',-57.743,-54.839,.32,1,'← 瀬戸神社|琵琶島参道 →',.146)
   sight([-70.179,-51.51],[-87.135,-51.53],'国道向西 · 石鸟居')

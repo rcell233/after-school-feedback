@@ -367,7 +367,7 @@ function props(w:World){
   },.626)
   const vendLight=w.light.lamp([-1.72,1.28,4.65],'c8ecff',1.4,4.2)
   w.tune(()=>{vendLight.dim(.25+1.85*w.look.lights)})
-  w.block(-1.28,4.82,1.1,1.68,.15)
+  w.block(-1.236,4.893,1.081,1.743,.158)
 
   // 6. Midground rooftop hangout cluster (slatted folding chairs + upturned crate table)
   // breaking up the central concrete deck while keeping all walkways wide open.
@@ -436,7 +436,10 @@ function skyline(w:World){
 
 export function rooftop(w:World){
   w.entry={x:-3.95,z:.35,dir:6}
-  w.bounds=[-12.75,-.14,-5.85,5.85]
+  // Only the open threshold reaches the hall. Elsewhere the ladder,
+  // bulkhead and parapet project up to 45 cm onto the deck.
+  w.bounds=[-12.75,-.55,-5.85,5.85]
+  w.block(-.421,-1.95,.047,.509,.167)
   w.camera([-6.9,1.42,-.5],14.5,21.0,-14.5,{
     followX:.76,followZ:.66,fov:25.5,
     xMin:-10.4,xMax:-5.7,zMin:-3.1,zMax:2.6

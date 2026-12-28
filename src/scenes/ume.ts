@@ -13,7 +13,10 @@ import {passer} from './extras'
 
 const red='c83242',jade='42a9aa',ink='2a2836',ivory='fff9e3',honey='f5c554'
 const tube=lit('fffce9',1.352),white=metal('e2dccc',.239)
-const xGate=-5.638
+const xGate=-5.638,gateZ=5.768,gateLength=1.731
+const stairTop=-15.982,stairZ=9.472
+const run=3.809,rise=2.314,landing=1.448,flight2=run+landing
+const foot=stairTop+flight2+run
 const wall=(w:number,h:number)=>repeat('e2d4be','paver',w*.879,h*.887,.204)
 function trackArches(b:Kit){
   for(let i=-6;i<=6;i++){
@@ -88,9 +91,13 @@ export function m03(w:World){
       },{padding:0.532})
       b.box(x,.156,-s*2.52,.452,.33,.465,steel)
     }
-    timeline(b,-12.148,.023,0,0,20)
-    timeline(b,xGate,.023,1.166,half,8)
-    floorGuide(b,xGate,.026,1.55,'↓ 梅里口','177979',1.783)
+    // Meet the central ticket reader on the far side of the platform edge.
+    // Keep the arrow beside the tactile line, so neither masks the other.
+    timeline(b,xGate-19*.328,.023,0,0,19)
+    timeline(b,xGate+.328,.023,0,0,50)
+    timeline(b,xGate,.023,0,0,1,true)
+    timeline(b,xGate,.023,.328,-half,7)
+    floorGuide(b,xGate+1.401,.026,1.55,'↓ 梅里口','177979',1.783)
     metroGates(w,-1)
     // Looking from the track side, this is a 68 m continuous tunnel
     // wall with a solid back. Section it with its ribs and signage. The
@@ -117,24 +124,27 @@ export function m03(w:World){
 }
 
 function ticketStair(w:World,b:Kit,z:number){
-  const left=-15.982,h=2.314
-  treads(b,left,4.628,z,13,3.809,-h,2.658,false)
-  deck(b,left+4.533,h,z,1.448,2.655)
-  treads(b,left+5.257,h,z,13,3.809,-h,2.653,false)
+  const left=stairTop,h=rise
+  treads(b,left,2*h,z,13,run,-h,2.658,false)
+  deck(b,left+run+landing/2,h,z,landing,2.655)
+  treads(b,left+flight2,h,z,13,run,-h,2.653,false)
+  const flights=[[left,2*h,run,-h],[left+run,h,landing,0],[left+flight2,h,run,-h]]
+  // The tile return ends under the street parapet, below the station name.
+  const cap=2*h+1.288
   // Each stringer belongs to its flight. The adjacent arcade is real
   // floor, with a station-colour dado on the cheek of the stair.
-  for(const [x,y,d,dy] of [[left,4.628,3.809,-h],[left+3.809,h,1.448,0],[left+5.257,h,3.809,-h]]){
+  for(const [x,y,d,dy] of flights){
     const a=Math.atan2(dy,d)
     b.box(x+d/2,y+dy/2-.243,z,Math.hypot(d,dy)+.048,.209,2.408,wall(d,.236),0,[0,0,a])
   }
   const rails=(b:Kit,s:Sign)=>{
-    for(const [x,y,d,dy] of [[left,4.628,3.809,-h],[left+3.809,h,1.448,0],[left+5.257,h,3.809,-h]]){
+    for(const [x,y,d,dy] of flights){
       const alpha=Math.atan2(dy,d),v=z+s*1.284
       b.box(x+d/2,y+dy/2-.139,v,Math.hypot(d,dy)+.046,.228,.114,white,0,[0,0,alpha])
       b.box(x+d/2,y+dy/2-.25,v,Math.hypot(d,dy)+.048,.063,.121,red,0,[0,0,alpha])
       b.rod([x,y+.798,v],[x+d,y+dy+.798,v],.032,metal('e4ba87'),7)
       b.rod([x,y+1.037,v],[x+d,y+dy+1.037,v],.039,silver,8)
-      if(s<0){
+      if(s<0&&x!==left){
         b.box(x+d/2,y+dy/2+1.974,v-.028,Math.hypot(d,dy)+.026,.297,.064,'ab8e83',0,[0,0,alpha])
         b.box(x+d/2,y+dy/2+1.794,v-.028,Math.hypot(d,dy)+.028,.046,.078,red,0,[0,0,alpha])
       }
@@ -146,13 +156,21 @@ function ticketStair(w:World,b:Kit,z:number){
     }
   }
   b.section('M03 · tiled slope and posters',()=>{
-    b.shape(left,0,z-1.439,[[0,-.328],[9.239,-.328],[9.239,3.578],[5.29,5.731],[3.814,5.731],[.01,8.154]],.245,wall(8.916,8.351))
+    b.shape(left,0,z-1.439,[[0,-.328],[9.239,-.328],[9.239,3.578],[flight2,cap],[0,cap]],.245,wall(8.916,cap))
     rails(b,-1)
-    for(let i=0;i<5;i++){
-      const x=-14.912+i*1.679,y=3.681-i*.801
-      posterBox(b,x,y+1.847,z-1.269,1.026,1.221,5+i)
-      w.light.lamp([x,y+2.288,z-.474],i?'f7e5cf':'e3f3ff',i?1.736:2.796,3.559)
+    for(let i=0;i<4;i++){
+      const x=-14.912+i*1.679,y=Math.min(cap-.831,5.528-i*.801)
+      posterBox(b,x,y,z-1.269,1.026,1.221,5+i)
+      w.light.lamp([x,y+.441,z-.474],i?'f7e5cf':'e3f3ff',i?1.736:2.796,3.559)
     }
+    // Fix the exit plaque to the exposed face, clear of the posters,
+    // the handrail and the sloping tile band.
+    const sign=-8.018
+    b.box(sign,2.755,z-1.242,2.116,.856,.083,steel)
+    b.label(sign,2.921,z-1.193,1.975,.42,'← 梅里口 １',ink,honey,.339)
+    b.label(sign,2.558,z-1.193,1.973,.304,'Umezato Exit',ivory,ink,.278)
+    b.box(sign,3.208,z-1.217,2.147,.075,.186,lit('fff4cb',.846))
+    w.light.lamp([sign,3.012,z-.474],'f7e5cf',1.736,3.559)
   },.625)
   // An opaque, recessed tile return keeps the stairs in the ground.
   // Only the lining above each riser belongs to the street aperture.
@@ -170,75 +188,81 @@ function ticketStair(w:World,b:Kit,z:number){
     }
   }
   b.section('M03 · downhill handrail',()=>rails(b,1),.51)
-  w.height=(x,v)=>{
-    if(Math.abs(z-v)>1.217)return 0
-    const d=x-left
-    if(d<=3.809)return 2*h+stepValue(d/3.809,13,-h)
-    if(d<5.257)return h
-    return h+stepValue((d-5.257)/3.809,13,-h)
+}
+/** The stair ends at the last tread. Sideways approaches use the full
+ * ticket hall until then. The platform opening runs between its two pillars. */
+function umeFloor(w:World){
+  w.bounds=[stairTop,-2.124,2.677,11.229]
+  w.height=(x,z)=>{
+    if(Math.abs(z-stairZ)>1.217||x>=foot)return 0
+    const d=x-stairTop
+    if(d<=run)return 2*rise+stepValue(d/run,13,-rise)
+    if(d<flight2)return rise
+    return rise+stepValue((d-flight2)/run,13,-rise)
+  }
+  w.restrict=(x,v)=>{
+    if(x<foot&&v>7.615)return Math.abs(v-stairZ)<=1.073
+    if(x< -8.82)return false
+    if(v<3.05&&Math.abs(x-xGate)>2.872)return false
+    // End the side guards flush with the readers. Even a few cm of
+    // extra depth can stop short steps before guideReaders can engage.
+    if(Math.abs(v-gateZ)<gateLength*.5+.158&&Math.abs(x-xGate)>2.072)return false
+    return true
   }
 }
 export function umeone(w:World){
-  const x=xGate,b=w.kit,z=9.472
+  const x=xGate,b=w.kit,z=stairZ
   w.entry={x,z:z-.793,dir:4}
-  w.bounds=[-15.982,-2.124,2.677,11.229]
-  w.restrict=(x,v)=>{
-    if(x< -6.917&&Math.abs(z-v)<1.073)return true
-    if(x< -8.82||x< -6.918&&Math.abs(v)>7.615)return false
-    if(Math.abs(v)<3.439&&Math.abs(x-xGate)>2.35)return false
-    if(Math.abs(v-5.768)<1.051&&Math.abs(x-xGate)>2.072)return false
-    return true
-  }
+  umeFloor(w)
   stationAmbience(w,[x-.37,2.422,z],21.531,'ffe7c7')
   w.camera([x-.348,1.463,z-.426],9.879,27.055,-13.412,{followX:.98,followZ:.907,xMin:-15.977,xMax:-3.853,zMin:-10.657,zMax:9.823,fov:26.795})
   stationHallFloor(b,-4.382,7.078,5.095,8.798)
   stationHallFloor(b,-8.038,5.346,2.214,5.331)
+  // Each long wall leaves as soon as the lens looks in from its side. As
+  // long as they waited to hide a face, they hid the hall up to the waist.
   b.section('Ume: east return',()=>{
     b.box(-1.742,1.691,7.072,.228,3.522,8.827,wall(.22,3.541))
     b.box(-1.884,1.698,7.072,.082,.246,8.827,red)
-  },{padding:.502})
+  },{padding:.502,open:()=>Math.sin(w.streetYaw)>.5})
   b.box(-1.877,.139,7.072,.084,.278,8.824,steel)
   b.section('Ume: west return',()=>{
     b.box(-9.117,1.666,5.341,.097,.231,5.365,red)
     b.box(-9.257,1.723,5.342,.224,3.476,5.337,wall(.234,3.49))
-  },{padding:.518})
+  },{padding:.518,open:()=>Math.sin(w.streetYaw)<-.5})
   b.box(-9.101,.182,5.332,.113,.364,5.369,steel)
   ticketStair(w,b,z)
-  {
-    b.box(-4.383,.304,z+2.109,5.232,.636,.289,wall(5.21,.641))
-    b.box(-4.381,.642,z+2.109,5.238,.06,.327,steel)
-    b.section('Ume: exit sign',()=>{
-      b.box(-8.001,1.738,z-1.592,2.207,3.473,.247,wall(2.208,3.426))
-      b.label(-7.994,1.974,z-1.431,1.975,.42,'← 梅里口 １',ink,honey,.339)
-      b.label(-7.994,1.615,z-1.432,1.973,.304,'Umezato Exit',ivory,ink,.278)
-      b.box(-8,2.309,z-1.319,2.147,.075,.236,lit('fff4cb',.846))
-    },{padding:.515})
-  }
+  b.box(-4.383,.304,z+2.109,5.232,.636,.289,wall(5.21,.641))
+  b.box(-4.381,.642,z+2.109,5.238,.06,.327,steel)
 
-  icGate(w,x,5.768,0,3,1.401,0,'197c86')
-  for(let j of [-1,1]){
-    const dx=x+j*2.331
-    b.box(dx,.572,5.761,.238,1.18,2.347,white)
-    b.box(dx,1.193,5.763,.267,.082,2.392,steel)
-    b.box(dx,.94,5.774,.244,.138,2.373,jade)
+  icGate(w,x,gateZ,0,3,1.401,0,'197c86',gateLength)
+  for(const j of [-1,1]){
+    const dx=x+j*2.385
+    b.box(dx,.572,gateZ,.238,1.18,gateLength,white)
+    b.box(dx,1.193,gateZ,.267,.082,gateLength+.045,steel)
+    b.box(dx,.94,gateZ,.244,.138,gateLength+.026,jade)
   }
   b.section('M03 · office and hatch',()=>{
     b.box(-2.488,1.026,5.778,1.232,2.099,2.276,wall(1.224,2.066))
     b.box(-2.455,.972,5.771,1.437,.126,2.479,steel)
     b.box(-2.435,1.587,5.772,1.451,1.169,2.207,paint('73909e','glass',.322,.188))
     b.box(-2.511,2.181,5.772,1.506,.209,2.34,steel)
-    b.box(-2.468,2.304,5.776,1.643,.061,2.412,tube)
+    // The hall is cut open above it, so the office needs a roof of its own:
+    // sheet metal with a cooler, and the light under the eave of the hatch.
+    b.box(-2.468,2.309,5.776,1.643,.072,2.412,steel)
+    b.box(-2.468,2.351,5.776,1.541,.021,2.31,repeat('8b8a94','concrete',1.5,2.3))
+    b.box(-2.31,2.497,5.234,.671,.271,.813,white,.02)
+    b.box(-2.31,2.64,5.234,.527,.018,.655,repeat('464551','blinds',.53,.65))
+    b.rod([-2.02,2.401,5.64],[-2.02,2.401,6.86],.035,silver)
+    b.box(-3.239,2.262,5.776,.052,.024,2.216,tube)
+    b.label(-2.516,1.562,6.925,1.04,.561,'ご案内','eee9dc','1d7e80',.539)
+    b.label(-3.173,1.471,5.776,1.579,.488,' ご案内 ⓵',ivory,'1d7e80',.388,-half)
   },{padding:0.574})
-  b.label(-2.516,1.562,5.776+1.127,1.04,.561,'ご案内','eee9dc','1d7e80',.539)
-  b.label(-3.173,1.471,5.776,1.579,.488,' ご案内 ⓵',ivory,'1d7e80',.388,-half)
   w.block(-2.479,5.775,1.372,2.331,.181)
   b.box(-8.461,.566,5.774,1.21,1.14,.503,steel)
   b.box(-8.462,1.263,5.774,.668,1.458,.37,white)
   b.box(-8.421,1.53,5.77,.64,.418,.481,jade)
   b.label(-8.433,1.568,5.77+.254,.484,.281,'IC',ivory,'',.341)
   w.block(-8.454,5.761,1.21,.514)
-  // There is no lintel across the passenger's face. The backlit exit
-  // plaque sits beside the stairs and points toward the real opening.
   b.section('M03 · ticket machine',()=>{
     fareMachine(b,-2.124,0,9.328,-half,jade)
     w.block(-2.188,9.324,1.251,1.385,.214)
@@ -260,9 +284,9 @@ export function umeone(w:World){
     const v=(3.614+3.3*i)
     w.light.lamp([x+.245,3.014,v],i===1?'fff9eb':'cdeaff',2.843,5.161)
   }
-  timeline(b,x,.021,9.355,half,21)
-  timeline(b,-6.762,.018,z,0,4,true)
-  floorGuide(b,-5.714,.034,z-.788,'← 出口 1',red,1.537)
+  timeline(b,x,.021,8*.328,-half,21)
+  timeline(b,x-3*.328,.021,29*.328,0,4,true)
+  floorGuide(b,-4.267,.034,z,'← 出口 1',red,1.537)
   floorGuide(b,-4.267,.024,z-1.477,'↑ 電車','247367',1.229)
   w.frames.push((dt,t)=>{
     if(w.endPhoto)return
@@ -273,5 +297,5 @@ export function umeone(w:World){
     v.pitch=damp(v.pitch,29.477-3.794*u,6.331,dt)
     v.yaw=damp(v.yaw,7.131*(1-u)-u*14.926,6.958,dt)
   })
-  w.inspect('末班车时间表',-2.728,9.374,['黏在时刻表上的纸条写着校庆当天的乐队集合时间。','没有人问我，我也偷偷记下来了。'],'列车时刻表')
+  w.inspect('末班车时间表',-3.154,9.374,['黏在时刻表上的纸条写着校庆当天的乐队集合时间。','没有人问我，我也偷偷记下来了。'],'列车时刻表')
 }

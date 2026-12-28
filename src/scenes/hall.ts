@@ -4,7 +4,7 @@ import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
 import {paint,metal,lit,repeat} from '../engine/art'
 import {half,PI,clamp,damp,type V2} from '../engine/math'
-import {cutaway,glow,beam,occluder} from '../engine/effects'
+import {cutaway,glow,beam} from '../engine/effects'
 import {caseStand} from './instruments'
 import {notice,campusWindow,campusLight,campusFacade,classroomPartition,schoolDoor} from './campus'
 import {chair,bottle} from './venueProps'
@@ -143,19 +143,21 @@ function corridor(w:World){
     // The truss spans two load-bearing walls. Never leave a bright bar
     // hanging across a cut, even when looking diagonally into the stair.
     const east=z<-4?divider:glazing
-    b.section('Corridor light truss '+i,()=>{
+    // The open stair bay has no wall to carry a crossbeam.
+    if(z<-4||z>3.78)b.section('Corridor light truss '+i,()=>{
       b.box(1.947,4.117,z,4.314,.565,.422,'e1d9c6')
       b.box(1.882,3.875,z-.531,.287,.13,1.888,trim)
       for(let j of [-1,1])b.box(1.882+j*.066,3.798,z-.529,.047,.039,1.773,lit('f9f0d7',-1.976))
     },{padding:.762,open:()=>east.weight<.999||
-      (z<-4?doors.weight:z>3.78?w.light.sight.visibility(clinic):1)<.999||
+      (z<-4?doors.weight:w.light.sight.visibility(clinic))<.999||
       (w.player.z-z)*Math.cos(w.streetYaw)<1.671||Math.abs(Math.sin(w.streetYaw))>.445})
     if(i%2===0){
       const light=w.light.lamp([1.884,3.367,z-.682],'ffe5c4',1,6.912)
       w.tune(m=>light.dim((m==='day'?.341:m==='night'?2.487:m==='rain'?1.768:.652)*(z<-4?1.7:1)))
     }
   }
-  w.block(.204,7.804,.731,1.471)
+  // The recycling bins sit beyond the sickbay jamb, not in the doorway.
+  w.block(.204,7.93,.534,1.476,.154)
   w.block(.274,-13.911,.714,1.137)
   // Council box. A folded submission disappears through the actual slot.
   const ballot=b.section('Hall: festival ballot',()=>{
@@ -195,7 +197,10 @@ function noticeSide(b:Kit,z:number){
   b.at(-.159,0,z,half,()=>notice(b,0,1.744,.03,2.041,1.273,16,'556e64'))
 }
 
-const run=.393,rise=level/7,start=-.52
+const steps=7,run=.393,rise=level/steps,start=-.52,landing=start-run*steps
+export function hallGround(x:number,z:number){
+  return z<-.597?clamp(Math.ceil((start-x)/run),0,steps)*rise:0
+}
 function stair(w:World){
   const b=w.kit
   b.box(-3.776,-.169,-.188,7.232,.322,8.236,'574849')
@@ -212,30 +217,35 @@ function stair(w:World){
   jamb(-3.775,1.172,-3.2)
   jamb(1.198,5.334,-1.458)
   b.box(-7.317,level*.5,-2.329,.188,level,1.72,'e0d2b9')
-  b.box(-5.256,level/2,-2.504,4.032,level,3.394,wood)
-  b.flat(-5.263,level+.002,-2.504,4.02,3.388,repeat('a57552','floor',2.091,1.857,.374))
-  for(let i=0;i<7;i++){
+  // A single ground-supported run, with a solid cheek on the practice
+  // side. Keep the entry, each riser and the landing on the walking grid.
+  const back=-7.27,width=landing-back,mid=(back+landing)/2,side=paint('d1b899','stucco')
+  b.base(mid,0,-2.504,width,level,3.394,wood)
+  b.flat(mid,level+.002,-2.504,width,3.388,repeat('a57552','floor',2.091,1.857,.374))
+  b.base(mid,0,-.585,width,level,.474,side)
+  b.box(mid,level,-.585,width,.057,.487,grip)
+  for(let i=0;i<steps;i++){
     const x=start-(i+.5)*run,h=rise*(i+1)
-    b.base(x,-.016,-2.501,run+.013,h+.016,3.407,paint('8d5243','wood',.361))
-    b.box(x,h-.016,-2.498,run+.023,.039,3.418,paint('ac7350','wood',.223))
+    b.base(x,-.016,-2.501,run,h+.016,3.407,paint('8d5243','wood',.361))
+    b.base(x,0,-.583,run,h,.467,side)
+    b.box(x,h-.016,-2.267,run+.012,.039,3.88,paint('ac7350','wood',.223))
     b.box(x+run*.469,h+.006,-2.498,.045,.014,3.408,rail)
     b.ao(x,.003+h,-2.501,run*1.37,4.762,.457,true)
   }
-  for(let v of [-4.016,-.883]){
+  b.flat(.693,.014,-2.329,1.831,.693,b.art.label('◀  屋 上','fff5dd','356c63',.137,2.732,36))
+  for(const v of [-4.016,-.883]){
     b.section('Hall: stair rail '+v,()=>{
-      for(let i=0;i<7;i++){
-        const x=start-(i+.5)*run,h=rise*(i+1)
-        b.rod([x,h,v],[x,h+.918,v],.022,trim)
+      const foot=start-run/2,top=landing+run/2
+      for(let i=0;i<steps;i++){
+        const x=foot-i*run,h=rise*(i+1)
+        b.rod([x,h,v],[x,h+.98,v],.022,trim)
       }
-      b.line([[-.257,1.067,v],[-.622,1.064,v],[-3.334,2.304,v],[-6.951,2.304,v]],.048,grip)
-      b.line([[-.257,.981,v],[-.642,.982,v],[-3.378,2.214,v],[-6.987,2.214,v]],.036,trim)
-      for(let j=0;j<11;j++)b.cyl(-3.261-.354*j,level+.491,v,.021,.982,trim)
+      for(const [height,radius,finish] of [[.98,.048,grip],[.884,.036,trim]] as const){
+        b.line([[start+.14,rise+height,v],[foot,rise+height,v],[top,level+height,v],[-6.951,level+height,v]],radius,finish)
+      }
+      for(let j=0;j<=11;j++)b.cyl(landing+(-6.951-landing)*j/11,level+.49,v,.021,.98,trim)
     },{padding:.475,releasePadding:.177})
   }
-  b.section('Hall: return board',()=>{
-    b.box(-5.117,1.968,-.782,4.23,.069,.094,trim)
-    b.box(-5.063,.651,-.699,4.346,1.303,.158,paint('b08650','stucco'))
-  },.631)
   b.box(-3.748,.091,-4.283,7.276,.235,.194,'a58363')
   const windowSlot=b.section('Hall: landing windows',()=>{
     b.box(-3.748,2.535,-4.283,7.276,4.646,.194,cream)
@@ -264,7 +274,7 @@ function stair(w:World){
   })
   b.section('Hall: recycling bins',()=>recycle(b,-5.384,level,-3.561,0),.515)
   w.block(-5.387,-3.617,1.684,.605)
-  w.block(-3.773,-.736,7.254,.214,.089)
+  w.block(-3.773,-.609,7.254,.614,.149)
   w.block(-3.821,-4.047,7.326,.154,.109)
   // Rooftop steel bulkhead door (portal id 'roofdoor', swings east into hall, flush at x = -7.317)
   const steelFrame=metal('767880',.44)
@@ -281,16 +291,20 @@ function stair(w:World){
   const leaf=b.sight.register({label:'Roof access · door',padding:.332,releasePadding:.14,boxes:[panel]})
   const roofLeaf=w.moving(b=>b.sight.part(leaf,'shell',()=>{
     b.box(.035,1.23,.8,.07,2.44,1.62,metal('cfd2d4',.26),.012)
-    b.box(.072,1.62,1.02,.04,1.12,.38,steelFrame)
-    b.face(.096,1.62,1.02,.32,1.04,lit('dff1fa',.56),half)
-    b.box(.078,.12,.8,.02,.18,1.56,'9ea0a4')
-    b.box(.095,1.12,1.42,.05,.24,.09,metal('5c5f68',.5))
-    b.rod([.12,1.12,1.42],[.12,1.12,1.28],.018,rail,6)
+    // The roof face turns toward the corridor as the door swings open.
+    for(const side of [-1,1]){
+      b.box(.035+.037*side,1.62,1.02,.04,1.12,.38,steelFrame)
+      b.face(.035+.061*side,1.62,1.02,.32,1.04,lit('dff1fa',.56),half*side)
+      b.box(.035+.043*side,.12,.8,.02,.18,1.56,'9ea0a4')
+      b.box(.035+.06*side,1.12,1.42,.05,.24,.09,metal('5c5f68',.5))
+      const handle=.035+.085*side
+      b.rod([handle,1.12,1.42],[handle,1.12,1.28],.018,rail,6)
+    }
   }))
   roofLeaf.position.set(-7.25,level,-3.13)
   w.frames.push(()=>{
     const open=w.threshold('roofdoor')?.angle??0
-    const angle=roofLeaf.rotation.y=open*1.45
+    const angle=roofLeaf.rotation.y=open*half
     panel[0]=-7.25+.80*Math.sin(angle)+.035*Math.cos(angle)
     panel[1]=-3.13+.80*Math.cos(angle)-.035*Math.sin(angle)
     panel[6]=angle
@@ -302,56 +316,6 @@ function stair(w:World){
 function nook(w:World){
   const b=w.kit
   b.box(-3.673,.104,3.887,7.166,.213,.125,'d8c7ab')
-  const sep=w.moving(b=>{
-    b.section('Hall: storeroom partition',()=>{
-      b.box(-3.811,1.377,-.536,6.85,2.773,.141,paint('c6a565','stucco'))
-      b.box(-3.811,.083,-.426,6.817,.166,.094,'724f3d')
-      b.box(-5.631,1.267,-.451,1.428,2.513,.141,paint('623831','wood'))
-      b.box(-5.631,1.239,-.376,1.296,2.436,.073,paint('845242','wood'))
-      b.box(-6.113,1.078,-.31,.091,.193,.046,rail)
-      b.line([[-6.111,1.108,-.29],[-6.111,1.108,-.241],[-5.931,1.108,-.241]],.021,rail)
-      b.label(-5.616,2.019,-.33,.59,.143,'倉　庫','3d3342','ae8f66',.064)
-      b.box(-.379,1.498,-.462,.218,3.004,.321,trim)
-      b.box(-.471,1.332,-.281,.163,.248,.063,'d9c4a6')
-      b.box(-.471,1.343,-.244,.116,.078,.026,grip)
-      b.ao(-3.716,.003,-.388,8.697,1.684,.742,true)
-    },{padding:.598,releasePadding:.26})
-  })
-  // Keep the steps legible as the camera crosses the gap.
-  cutaway(w,sep,()=>clamp((w.player.z+1.746)*.986+Math.max(0,w.player.x)/3,0,1))
-  const cap=w.moving(b=>{
-    b.section('Hall: return flight over alcove',()=>{
-      b.box(-5.869,2.945,1.546,2.931,.396,4.116,'d1bea7')
-      for(let j=0;j<10;j++){
-        const x=-4.243+.401*j,y=3.071+.173*j
-        b.box(x,y-.157,1.576,.408,.326,4.109,wood)
-        b.box(x-.171,y,1.552,.051,.02,4.092,rail)
-        b.cyl(x,y+.491,.011,.022,.982,trim)
-        b.cyl(x,y+.491,3.493,.022,.982,trim)
-      }
-      // Finish the cut at a real landing. The handrail returns to a
-      // newel on both sides, with a visible tread all the way to the beam.
-      b.box(-.3,4.398,1.555,.689,.407,4.123,cream)
-      b.box(-.206,4.621,1.554,.517,.065,4.128,wood)
-      b.box(.06,4.356,1.551,.108,.516,4.151,trim)
-      for(const j of [.011,3.488]){
-        b.rod([-4.291,4.023,j],[-.312,5.746,j],.061,grip)
-        b.rod([-.318,5.746,j],[-.104,5.746,j],.061,grip)
-        b.box(-.126,5.164,j,.127,1.247,.132,trim)
-        b.box(-.126,5.796,j,.153,.081,.154,grip)
-        b.rod([-6.96,4.025,j],[-4.291,4.025,j],.061,grip)
-        for(let i=0;i<7;i++)b.box(-6.934+i*.389,3.563,j,.046,.892,.046,trim)
-      }
-      b.label(.122,4.381,1.574,1.133,.268,'３ Ｆ   ↑','fff4d8','487475',.17,half)
-      b.box(-2.454,3.47,1.527,4.489,.341,4.186,cream,0,[0,0,.405])
-      b.box(-.509,2.165,3.403,.419,4.365,.427,cream)
-      b.box(-.503,2.926,3.631,1.326,.397,.08,rail)
-      b.label(-.503,2.926,3.679,1.296,.354,'階 段 ↑','36584a','efeacf',.083)
-    },{padding:.705,releasePadding:.251})
-  })
-  cutaway(w,cap,()=>clamp((w.player.x-.91)*.944,0,1))
-  // Shadow of the second flight stays even when the camera removes the top.
-  occluder(w,[-3.964,2.836,1.57],[6.189,.277,4.138],[0,0,.211])
   b.flat(-3.713,.001,1.698,6.966,4.226,repeat('b09b99','cloth',3,2))
   b.box(-7.128,.114,1.688,.141,.224,4.357,grip)
   b.ao(-7.119,.005,1.636,1.571,5.071,.711,true)
@@ -378,7 +342,10 @@ function nook(w:World){
   b.flat(-3.542,.021,1.133,.267,.382,scorePaper(b),-.521)
   b.flat(-3.298,.021,1.29,.272,.384,scorePaper(b),.177)
   bottle(b,-6.293,0,1.602,'aa6036','fffadc',1.47)
-  w.block(-2.372,.078,3.839,.848,.121)
+  // Separate the folded chairs from the spare desk facing the landing.
+  // Its desktop extends into the nook. The chairs stop at the wall.
+  w.block(-2.866,-.043,2.384,.597,.134)
+  w.block(-.953,.495,1.115,1.201,.122)
   w.block(-6.052,.868,.507,.544,.13)
   w.block(-4.332,.866,.507,.544,.13)
   for(let x of [-2.835,-6.516])w.block(x,2.986,1.044,1.221,.131)
@@ -442,17 +409,16 @@ function classroomExterior(w:World){
 }
 
 export function hall(w:World){
-  // Arrive beside the folding chairs, with the practice partners in
-  // view and a clear path back to the corridor. Walking between floors
-  // still uses the landing at the far end of the windows.
-  w.entry={x:-2.683,z:1.537,dir:6}
+  // The map drops visitors at the mouth of the practice alcove. Both
+  // ends of the corridor and the seats to the west are straight walks.
+  w.entry={x:1.47,z:1.537,dir:6}
   w.bounds=[-7.32,3.747,-17.958,11.322]
   w.restrict=(x,z)=>{
     if(z<-17.622)return Math.abs(x-1.946)<1.388
-    if(x<-6.717)return Math.abs(z+2.329)<.78
+    if(x<-6.717)return z<-.597&&x> -6.967&&z> -3.888
     return x>.317||(z>-3.888&&z<3.373)
   }
-  w.height=(x,z)=>z<-.597?clamp(Math.ceil((start-x)/run),0,7)*rise:0
+  w.height=hallGround
   w.camera([1.866,1.047,3.558],6.89,12.723,-.561,{fov:26,followX:.945,followZ:.954,xMin:-5.227,xMax:2.201,zMin:-16.871,zMax:11.21})
   corridor(w);stair(w);nook(w);classroomExterior(w)
   passer(w,7,[[2.836,-8.817,1.746,0],[2.893,9.691],[2.961,10.679,4,4],[3.04,-12.292],[2.485,-12.329,1.9,4]],1.223)

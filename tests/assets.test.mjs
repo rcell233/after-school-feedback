@@ -13,8 +13,8 @@ function expectFiles(dir,expected){
 }
 
 test('the public tree contains only shipped assets and notices',async()=>{
-  expectFiles('',['art','audio','cast','licenses','views'])
-  expectFiles('licenses',['three.txt','archivo-black.txt','barlow-condensed.txt'])
+  expectFiles('',['art','audio','cast','licenses','maps','memories','views'])
+  expectFiles('licenses',['three.txt','zcool-kuaile.txt','fusion-pixel.txt'])
   const [{preloadTextures}]=await loadModules('engine/art')
   const paths=preloadTextures.map(([,path])=>path)
   const art=paths.filter(path=>path.startsWith('art/'))
@@ -24,14 +24,16 @@ test('the public tree contains only shipped assets and notices',async()=>{
 
 // Check the grid without a native image library. The browser smoke test
 // separately exercises decoding, including the optional large sheets.
-function grid(name){
-  const fd=openSync('public/cast/'+name,'r')
+function grid(name,dir='cast'){
+  const fd=openSync('public/'+dir+'/'+name,'r')
   const header=Buffer.alloc(32)
   try{assert.equal(readSync(fd,header),header.length)}finally{closeSync(fd)}
   if(name.endsWith('.png')){
     assert.equal(header.toString('ascii',12,16),'IHDR')
     return [header.readUInt32BE(16),header.readUInt32BE(20)]
   }
+  // Rooms are cut out, so their files say first that they can be seen through.
+  if(dir==='maps'&&header.toString('ascii',12,16)==='VP8X')return [1+header.readUIntLE(24,3),1+header.readUIntLE(27,3)]
   assert.equal(header.toString('ascii',12,16),'VP8L',name+' must use lossless WebP')
   const bits=header.readUInt32LE(21)
   return [1+(bits&16383),1+((bits>>>14)&16383)]
@@ -40,6 +42,13 @@ function grid(name){
 test('every scene has one registered postcard',()=>{
   assert.deepEqual([...viewCards].sort(),[...ids].sort())
   expectFiles('views',ids.map(id=>id+'.webp'))
+})
+
+test('every map of a town or a floor is there at all its sizes, cell for cell',async()=>{
+  const [{sheets,floorSheets,stamps}]=await loadModules('ui/mapSheets'),files=[...Object.entries(sheets).flatMap(([name,{at}])=>at.map(([k,,,w,h])=>[name+'-'+k+'.webp',w,h])),...Object.entries(stamps).flatMap(([name,at])=>at.map(([k,,,w,h])=>[name+'-s'+k+'.webp',w,h]))]
+  expectFiles('maps',files.map(([name])=>name))
+  for(const [name,w,h] of files)assert.deepEqual(grid(name,'maps'),[w,h],name)
+  for(const id of Object.values(floorSheets))assert.ok(sheets['in-'+id],id)
 })
 
 test('both sprite modes cover the same actors and costumes, including NPCs',()=>{

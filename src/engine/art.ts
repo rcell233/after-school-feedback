@@ -59,6 +59,14 @@ export const preloadTextures=[
   ...['flyers','sky','shops','crowns','rooms'].map(n=>[n,'art/'+n+'.webp'])
 ]
 
+/** A thin connection loses a file now and then. Each has two more tries before the whole game is given up for it. */
+async function arrive(url:string){
+  for(let left=2;;left--){
+    try{return await new T.TextureLoader().loadAsync(url)}
+    catch(e){if(!left)throw e}
+    await new Promise(r=>setTimeout(r,700))
+  }
+}
 /** Shared maps and actor atlases outlive the active set. A sign atlas is local to one set. */
 export class Assets {
   readonly originals=new ExtraCast()
@@ -67,7 +75,7 @@ export class Assets {
   async load(progress:(n:number)=>void){
     let ready=0
     await Promise.all(preloadTextures.map(async([id,path])=>{
-      const t=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+path)
+      const t=await arrive(import.meta.env.BASE_URL+path)
       if(id==='crowns'){
         // Read a small mip of the cutout atlas once at preload. Keep it
         // bottom-up like the UVs and share it between all street sheets.

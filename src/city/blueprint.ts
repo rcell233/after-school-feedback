@@ -8,7 +8,7 @@ export type Polygon=V2[]
 export type Footprint=Rect|Polygon
 export type Facing='N'|'S'|'E'|'W'
 export type PlotKind='house'|'row'|'apartments'|'bakery'|'food'|'records'|'repair'|'studio'|'mart'|'warehouse'|'cafe'|'inn'|'fish'|'books'|'clinic'|'laundry'|'bath'|'nursery'|'tea'|'florist'|'shutter'|'boathouse'
-export type Material='parkMesh'|'rail'|'brick'|'hedge'|'fence'|'curb'|'bulkhead'|'bamboo'|'bank'|'screen'|'stone'|'trunk'|'concrete'|'steel'|'steps'|'built'
+export type Material='parkMesh'|'barrier'|'gate'|'rail'|'brick'|'hedge'|'fence'|'curb'|'bulkhead'|'bamboo'|'bank'|'stone'|'trunk'|'concrete'|'steel'|'steps'|'built'
 /** Clockwise yaw in the same convention as the mesh builder. Width and
  * depth are the unturned x and z spans, independent of the entrance side. */
 export interface LotTurn {
@@ -25,6 +25,8 @@ export interface Lot {
   turn?:LotTurn
   /** A low street frontage such as a detached house or a corner tea shop. */
   singleStorey?:boolean
+  /** Where people stop with this roof right below the lens. */
+  yields?:Rect[]
   face:Facing
   entry?:number|false
   /** Landmark that owns interactions on the accessible sales floor. */
@@ -115,13 +117,6 @@ export function offset([x,z]:V2,[u,v]:V2,w:number,ext=0):Polygon{
   return [[x+dx-ext*c,z+dz-ext*s],[u+dx+ext*c,v+dz+ext*s],[u-dx+ext*c,v-dz+ext*s],[x-dx-ext*c,z-dz-ext*s]]
 }
 export const middle=(f:Rect):V2=>[(f[0]+f[1])/2,(f[2]+f[3])/2]
-export function turnLot(r:Rect,yaw:number):LotTurn|undefined{
-  if(Math.abs(yaw)<1e-7)return
-  const c=Math.cos(yaw),s=Math.sin(yaw),[x,z]=middle(r)
-  const width=r[1]-r[0],depth=r[3]-r[2]
-  const corners=rectShape(r).map(([a,b]):V2=>[x+(a-x)*c+(b-z)*s,z-(a-x)*s+(b-z)*c])
-  return {yaw,c,s,width,depth,corners}
-}
 export const lotArea=(lot:Lot):Footprint=>lot.turn?.corners??lot.bounds
 export function along([x,z]:V2,[u,v]:V2):number{return Math.atan2(z-v,u-x)}
 export function distance(x:number,z:number,[a,b,c,d]:Rect):number{

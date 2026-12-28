@@ -5,6 +5,7 @@ import {half,PI} from '../engine/math'
 import {lit,metal,paint,repeat} from '../engine/art'
 import {routeBearings,seasidePiers,seasideZ,seasideFirst,seasideLast,seasideBed,throat,railHead,parked,buffers,carPose,trackPitch,tyreOffset} from '../city/seasideCourse'
 import {reflect} from '../engine/water'
+import {cutaway} from '../engine/effects'
 
 const rail=metal('817470',.48),concrete=paint('c8b8ae','concrete',.14)
 const darkSteel=metal('635e6b',.432)
@@ -93,8 +94,8 @@ export function guideway(w:World){
     }
   })
   reflect(columns)
-  w.moving(b=>{
-    for(let j=1;j<routeBearings.length;j++){
+  const spans=(b:Kit,first:number,last:number)=>{
+    for(let j=first;j<=last;j++){
       const [a,g]=routeBearings[j-1],[c,h]=routeBearings[j]
       const length=Math.hypot(c-a,h-g),pitch=Math.atan2(h-g,c-a)
       b.section('Seaside Line deck '+j,()=>anchor(b,(a+c)/2,(g+h)/2,pitch,()=>{
@@ -111,12 +112,19 @@ export function guideway(w:World){
         if(j>1)b.box(-length*.5,.166,0,.099,.602,3.481,'756368')
       }),{overhead:true,minOpacity:.24,releasePadding:.083})
     }
+  }
+  w.moving(b=>spans(b,2,routeBearings.length-1))
+  // The head of the line hangs over the Keikyu tracks, right in front of
+  // the lens above the platform there.
+  const head=w.moving(b=>{
+    spans(b,1,1)
     // The bumper at the head of the siding faces out towards the bay.
     anchor(b,seasideFirst,seasideBed,0,()=>{
       b.box(0,.881,0,.343,1.125,3.382,'5f5356')
       for(let i=-2;i<=2;i++)b.box(.183,1.058,.61*i,.05,.462,.303,'f4b74e')
     })
   })
+  cutaway(w,head,()=>(w.observer==='kk50'||w.observer==='train')&&Math.sin(w.streetYaw+f.angle)>.5?0:1)
   const consist=[-1,0,1].map(i=>{
     const box:Brick=[0,0,5.612,2.083,0,0,-f.angle]
     const id=sight.register({label:'Seaside Line carriage '+i,boxes:[box],minOpacity:.26,padding:.088,hold:.065})

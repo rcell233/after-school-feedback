@@ -4,17 +4,16 @@ import {lit,metal,paint,repeat} from '../engine/art'
 import {half,PI,rng,sample} from '../engine/math'
 import type {Rect} from '../city/blueprint'
 import {gardenY,shrineY} from '../city/enoshimaSite'
-import {benchSquare,forkTemple,memorial,monument,parkBed,sunsetBench,sunsetCafe,wildflower} from '../city/enoshimaEastPlan'
+import {parkBed,stoneBasin,sunsetBench,sunsetCafe,trailPost} from '../city/enoshimaEastPlan'
 import {basin,gardenLantern,hydrangea,rock} from '../city/terraceGarden'
-import {blackPine,evergreen,foliage,hedge,tree,verge} from './green'
+import {blackPine,evergreen,foliage,tree,verge} from './green'
 import {woodBench} from './recreation'
-import {stoneGate} from './enoshimaEast'
 
 const sawn=paint('967047','wood',.164),elm=paint('644b3e','wood',.144)
 const zinc=metal('9aa8a8',.426),dark=metal('4d585a',.361),barrel=paint('726662','wood')
 const granite=paint('a79e91','sandstone',.151),limestone=paint('d0cabc','sandstone',.117)
 const center=([l,r,n,s]:Rect):[number,number]=>[(l+r)*.5,(n+s)*.5]
-const forkY=6.521
+
 /** Hilltop beds use the exact footprint of each retaining course. The
  * square by the old cemetery has native woodland planting rather than
  * the terraces of annuals near the western lookout. */
@@ -96,82 +95,16 @@ function trailMarker(b:Kit,x:number,y:number,z:number,angle:number,t1:string,t2:
   })
 }
 
-/** The uphill route in early summer 2022 passes a construction frontage,
- * with no public passage into Kodama Shrine. A visible mesh gate meets
- * the setback of the collision wall. */
-function mountainJunction(w:World){
-  const b=w.kit,y=forkY
-  const [u,v]=center(forkTemple)
-  b.at(u,y,v,0,()=>{
-    b.box(0,.179,0,4.701,.417,1.79,repeat('878379','sandstone',3.117,.527),.015)
-    for(let j=0;j<3;j++)b.box(0,.078+.129*j,.783-.236*j,2.459,.169,.253,limestone,.016)
-    b.at(0,.385,.102,0,()=>stoneGate(b,2.623,3.032,'c6c5bf'))
-    for(const s of [-1,1]){
-      b.cyl(s*1.968,1.212,-.119,.089,1.749,granite,9)
-      b.cyl(s*1.968,2.106,-.119,.117,.087,dark,9)
-      b.box(s*1.709,.74,-.013,.667,.055,.177,sawn,.012)
-      b.box(s*1.763,1.345,-.018,.547,1.196,.065,paint('dbe3da','wood'),.009)
-      b.label(s*1.763,1.756,.022,.448,.106,'工事中','753c36')
-      b.label(s*1.763,1.509,.022,.456,.082,'ご協力のお願い','264765')
-      for(let j=0;j<7;j++)b.box(s*1.763,1.372-.055*j,.024,.413-.092*(j%3),.012,.007,'647474')
-      b.at(s*1.187,.371,.731,0,()=>{
-        b.box(0,.027,0,.314,.069,.307,'414048',.007)
-        b.cyl(0,.301,0,.127,.529,paint('df4b37','steel',.231),8,.034)
-        b.cyl(0,.379,0,.079,.109,'fff4da',8,.063)
-      })
-    }
-    b.box(0,1.332,-.343,4.675,1.943,.068,paint('438399','steel',.279))
-    for(let i=-7;i<=7;i++){
-      b.box(i*.307,1.34,-.291,.033,1.936,.061,metal('5e9eac',.396))
-      b.box(i*.307,1.34,-.399,.033,1.936,.061,metal('507280',.245))
-    }
-    b.box(0,1.848,.383,1.584,.514,.095,elm,.014)
-    b.label(0,1.857,.435,1.462,.361,'児 玉 神 社','ffedc0','',.091,0,0,'serif')
-    for(const x of [-.556,.556])b.rod([x,2.105,.377],[x,2.777,.102],.013,dark,5)
-    b.box(0,.956,.517,2.342,.123,.11,'ddac4d',.007)
-    for(let i=-5;i<=5;i++)b.box(i*.218,.957,.574,.071,.128,.009,'433e47',0,[0,0,-.287])
-    for(const s of [-1,1])b.rod([s*1.117,.408,.487],[s*1.117,.993,.506],.023,zinc,6)
-    b.label(0,1.083,.588,.981,.223,'立 入 禁 止','a33e2c','fff7e7',.172)
-    b.ao(0,.006,0,5.234,2.428,.641,true)
-  })
-  const [cx,cz]=center(memorial)
-  b.at(cx,y,cz,half,()=>{
-    // The cemetery edge is behind a low cut granite wall and cypress.
-    const d=memorial[1]-memorial[0],W=memorial[3]-memorial[2]
-    b.box(0,.368,0,W,.782,d,repeat('7c786d','brick',W*.431,.706),.026)
-    b.box(0,.823,0,W,.142,d,granite,.015)
-    b.box(0,.943,0,W-.239,.16,d-.224,paint('687449','grass'))
-    for(let j=0;j<3;j++){
-      const u=(j-1)*1.089
-      b.box(u,1.104,.103,.896,.213,.739,'77716a',.011)
-      b.box(u,1.282,.103,.691,.156,.537,limestone,.023)
-      b.box(u,1.781,.102,.459,.914,.306,granite,.029)
-      b.box(u,2.293,.104,.53,.133,.397,limestone,.015)
-      b.box(u,2.384,.103,.472,.089,.337,granite,.011)
-      b.box(u,1.034,.677,.912,.111,.149,granite)
-    }
-    for(let s of [-1,1])b.rooted(cx-.698,y+.98,cz-1.066*s,.597,()=>evergreen(b,1.066*s,.98,-.698,3.511+s*.538,32+s))
-    hedge(b,0,1.016,.822,3.451,.622,true,74,.432)
-    b.ao(0,.007,0,W+.829,d+.565,.596,true)
-  })
-  trailMarker(b,-70.185,y,-179.076,.079,'← 中津宮広場','参道・東町 →')
-  w.inspect('林间岔道',-69.894,-178.795,['往山上走是中津宫广场。往东町的石阶，从墓园这一侧下去。','如果想回到红鸟居，沿神社围栏往前走，再沿第二段台阶下山。'],'坡上的三岔路',1.426)
+/** Stairs and the second escalator leave the lower court side by side.
+ * The signpost stands on the rail between them. */
+function crossing(w:World){
+  const [x,z]=trailPost
+  trailMarker(w.kit,x,shrineY,z,0,'← 中津宮　石段','エスカー二区 →')
+  w.inspect('林间岔道',x-.119,z+.947,['左边是石阶，右边是扶梯，两条路都通向中津宫广场。','如果想回到红鸟居，往瑞心门的方向走，再沿石阶下山。'],'坡上的三岔路',1.426)
 }
-function forestCourt(w:World){
-  const b=w.kit,y=shrineY
-  wildflower.forEach((r,i)=>bed(b,r,y,i+1,false))
-  const [sx,sz]=center(benchSquare)
-  b.at(sx,y,sz,PI,()=>woodBench(b,0,0,0,0,1.822,'446558'),[1,1,.693])
-  const [x,z]=center(monument)
-  b.at(x,y,z,0,()=>{
-    b.box(0,.109,0,.769,.242,.727,granite,.023)
-    b.box(0,.296,0,.641,.173,.617,limestone,.012)
-    b.lathe(0,.391,0,[[.296,0],[.266,.148],[.233,1.078],[.114,1.182],[0,1.223]],paint('817c75','sandstone',.124),7)
-    for(const [i,ch]of [...'江之島'].entries())b.label(0,1.256-i*.209,.275,.157,.164,ch,'41404c','',.043,0,0,'serif')
-    b.ao(0,.003,0,1.434,1.427,.661)
-  })
-  const u=-76.269,v=-193.483
-  b.at(u,y,v,0,()=>{
+function shadedBasin(w:World){
+  const b=w.kit,{x,z,scale}=stoneBasin
+  b.at(x,shrineY,z,0,()=>{
     b.box(0,.058,0,2.467,.173,2.963,repeat('979688','sandstone',1.633,1.891),.017)
     b.box(0,.164,0,2.316,.042,2.795,paint('727c55','grass'))
     basin(b,.163,.184,.287)
@@ -180,8 +113,8 @@ function forestCourt(w:World){
     rock(b,-.742,.193,.547,.699,.326,.781,745)
     hydrangea(b,.768,.173,-.869,.924,3,376)
     b.ao(0,.006,0,3.087,3.652,.588,true)
-  })
-  w.inspect('灌木中的水钵',-74.632,-192.396,['没有蝉声的间隙，能听见一滴水接着下一滴。','好慢的节拍器。再过一会儿，也许就能跟上。'],'林间的慢拍',1.427)
+  },scale)
+  w.inspect('灌木中的水钵',x+1.397,z+.163,['没有蝉声的间隙，能听见一滴水接着下一滴。','好慢的节拍器。再过一会儿，也许就能跟上。'],'林间的慢拍',1.427)
 }
 
 /** The counter opens to the paved terrace. At the back there is a service
@@ -315,7 +248,7 @@ function lookout(w:World){
   w.inspect('龟之冈展望台',-39.457,-240.236,['来的时候，海风从背后吹。走到岛的另一面，才发现迎面而来的也是风。','沿花坛回去，能看见海之烛的白色塔身。'],'岛的另一面',1.514)
 }
 export function summitTerrace(w:World){
-  mountainJunction(w)
-  forestCourt(w)
+  crossing(w)
+  shadedBasin(w)
   lookout(w)
 }

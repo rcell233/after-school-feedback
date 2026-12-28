@@ -1,6 +1,6 @@
 import type {Kit} from '../engine/geometry'
 import {paint,metal,lit,repeat,stall,sticker} from '../engine/art'
-import {half,TAU,rng,sample,type V3} from '../engine/math'
+import {half,TAU,rng,sample,type V2,type V3} from '../engine/math'
 import {patch} from './textiles'
 import {cinnabar,vermilion,plaster,gold} from './temple'
 import {pane} from './architecture'
@@ -243,12 +243,18 @@ export function ticketOffice(b:Kit){
     }
   }
   b.box(0,2.839,.197,7.115,.24,.411,cinnabar)
-  b.box(0,3.378,-1.796,6.805,1.214,3.998,plaster)
-  for(let i=-2;i<=2;i++)b.box(i*1.189,3.426,.279,.146,1.263,.131,cinnabar)
-  b.box(0,3.544,.341,6.96,.117,.131,cinnabar)
-  b.shape(0,3.913,.09,[[-3.421,-.382],[0,1.026],[3.421,-.382]],.393,plaster)
-  for(let i of [-1,1])b.box(i*.498,3.182,.251,.764,.396,.111,paint('d3d8d4','blinds'))
+  // Loft and gable follow the hollow line of the roof from below.
   const curve=(s:number)=>3.387+1.564*(1-Math.abs(s))**1.612
+  const under=(half:number,foot:number,gap:number):V2[]=>[[-half,foot],[half,foot],
+    ...Array.from({length:15},(_,i):V2=>{const x=half*(1-i/7);return [x,curve(x/4.171)-gap]})]
+  b.shape(0,0,-1.796,under(3.4025,2.771,.063),3.998,plaster)
+  for(let i=-2;i<=2;i++){
+    const top=Math.min(4.057,curve(i*1.189/4.171)-.117)
+    b.box(i*1.189,(2.795+top)*.5,.279,.146,top-2.795,.131,cinnabar)
+  }
+  b.box(0,3.457,.341,6.197,.107,.131,cinnabar)
+  b.shape(0,0,.09,under(3.421,3.297,.049),.393,plaster)
+  for(let i of [-1,1])b.box(i*.498,3.182,.251,.764,.396,.111,paint('d3d8d4','blinds'))
   for(let s of [-1,1]){
     patch(b,14,2,(u,v)=>[u*s*4.171,curve(u),1.061-5.991*v],metal('535c67',.423))
     patch(b,14,1,(u,v)=>[u*s*4.174,curve(u)-.271+v*.276,1.061],cinnabar)

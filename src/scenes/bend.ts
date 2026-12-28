@@ -205,7 +205,7 @@ export function bend(w:World){
   b.at(-5.844,0,6.471,0,()=>landmark(w,b,'loft above the light well',[
     [-5.083,-3.4065,6.534,13.787,-.087,9.724],
     [1.017,-7.1065,5.666,6.387,-.087,9.724]
-  ],()=>crown(b),.577))
+  ],()=>crown(b),.577,0,[[44.6,49.2,9.6,30]]))
   liveSigns(w)
   const [x,z]=w.frame.local(...smallTheatre)
   b.at(x,0,z,-w.frame.angle,()=>{

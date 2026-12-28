@@ -45,11 +45,11 @@ export const shortNames:Partial<Record<Place,string>>={
  steps:'STARRY 入口',saka:'山手石阶',rotary:'东口站前',bay:'海边路演',shuka:'秀华高校',fair:'校庆中庭',
  skywalk:'京急检票口',eastin:'京王中央口',station:'西口道口',shimoeast:'中央口广场',
  donguri:'摇马公园',ichiban:'一番街',lookstreet:'LOOK 商店街',mural:'合照墙',
- bend:'剧场后街',guitars:'乐器店',guitars2:'乐器店 2F',hall:'长廊',festival:'体育馆舞台',
+ bend:'剧场后街',seto:'站前路口',guitars:'乐器店',guitars2:'乐器店 2F',hall:'长廊',festival:'体育馆舞台',
  westmb:'京王西口'
 }
 export function shortName(id:Place){
- if(isPlatform(id))return railNames[id][3].replace(' ','')+' '+railNames[id][1]
+ if(isPlatform(id))return railNames[id][1]+'月台'
  return shortNames[id]??atlas[id].title.replace(/ · /g,' ')
 }
 export const supported=(id:Place)=>id==='train'||!!districtFor(id)
@@ -104,9 +104,6 @@ export function doorName(gate:Threshold,id:Place){
    umeexit:'1 号口 · 梅里',dragon:'片濑站口',lantern:'海之烛门厅'
  }
  return title[gate.id]??shortName(dest)
-}
-export function gateSides(d:District,id:Place){
- return d.joins.filter(t=>t.from===id||t.to===id).map(g=>({gate:g,dest:g.from===id?g.to:g.from,sign:g.from===id?1:-1}))
 }
 export const nearDoor=(g:Threshold,id:Place,dist=.425):V2=>{
  const k=g.from===id?-dist:dist

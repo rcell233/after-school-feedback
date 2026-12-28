@@ -4,12 +4,10 @@ import {districtOf,actual,gap,position,hereLevel,nearDoor,furnishing,standable,t
 import {districtFor} from '../world/layout'
 import {clamp,type V2} from '../engine/math'
 import {localPins} from './cartographyPlaces'
-import {Radar} from './radar'
 
 /** One itinerary. Only the inset map paints it. Navigation is independent
  * of HUD visibility, and a keyboard step never moves the player on its own. */
 export class WalkGuide{
-  private radar:Radar
   private trace?:Trace
   private seen=''
   private layout=0
@@ -22,10 +20,15 @@ export class WalkGuide{
   private leg?:AtlasLeg
   private remaining=0
   private next=0
-  constructor(private g:Game){
-    this.radar=new Radar(g)
+  constructor(private g:Game){}
+  /** What the inset map draws, in metres of the district or of the car. */
+  get trail(){return this.linePoints}
+  /** Metres left on every part of the way that is walked. */
+  get rest(){
+    const legs=this.trace?.legs,at=this.leg&&legs?.indexOf(this.leg)
+    if(!legs||at===undefined||at<0||!this.localPath)return 0
+    return legs.slice(at+1).reduce((n,l)=>n+(l.length??0),this.remaining)
   }
-  toggleMap(){this.radar.toggle()}
   private key(){
     const g=this.g,w=g.w,q=g.traffic?.signal
     const space=w.city?'city/'+g.area?.plan.name:w.id
@@ -110,7 +113,7 @@ export class WalkGuide{
   update(){
     const g=this.g,dest=g.destination,w=g.w
     if(g.panel!=='free'||g.busy)return
-    if(!dest){this.radar.update();return}
+    if(!dest)return
     const layout=furnishing(g)
     if(layout!==this.layout){
       this.layout=layout
@@ -123,13 +126,11 @@ export class WalkGuide{
           g.cancelNavigation()
           g.ui.toast('布置已改变，原目标暂不可用','pin')
         }else g.setDestination(replacement)
-        this.radar.update()
         return
       }
     }
     if(w.lift){
       this.seen='';this.linePoints=this.localPath=undefined
-      this.radar.update()
       return
     }
     const key=this.key(),where=actual(g),aboard=w.id==='train'
@@ -138,7 +139,5 @@ export class WalkGuide{
       this.next=g.t+.041;this.lastAt=here
       this.route(dest,key,here,aboard)
     }
-    if(!g.ui.visible)return
-    this.radar.update(this.linePoints)
   }
 }

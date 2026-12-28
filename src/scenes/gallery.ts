@@ -111,30 +111,48 @@ function bridge(w:World){
     bunting(b,[.139,2.918,-1.821],[.14,2.94,1.796],12,.361,4)
   },.603))
   cutaway(w,cover,()=>smoothstep(w.player.x,.787,3.296))
-  for(const [x,width] of [[-4.151,8.329],[-12.731,5.086]]){
+  // The gallery owns both faces of this partition. The yard used to
+  // draw another pair of walls and a lintel through the same door.
+  const rear=()=>w.observer==='yard'||Math.cos(w.streetYaw)<.25?1:0
+  for(const [start,end,solid] of [[-15.249,-13.591,0],[-13.591,-10.211,1],[-8.309,-5.014,1],[-5.014,0,0]]){
+    const x=(start+end)/2,width=end-start
     b.box(x,.121,1.813,width,.225,.156,rail)
     const ledge=w.moving(b=>b.section('Gallery: courtyard balustrade',()=>{
+      if(solid){
+        b.box(x,1.77,1.841,width,3.23,.178,repeat('a7a39d','stucco',2.1,2.542,.177))
+        return
+      }
       b.box(x,.711,1.836,width,1.072,.164,plaster)
       b.box(x,1.199,1.819,width,.111,.23,rail)
-      b.box(x,2.669,1.841,width,1.026,.127,plaster)
+      b.box(x,2.77,1.841,width,1.23,.127,plaster)
+      for(const side of [-1,1])b.box(x+side*(width*.5-.046),1.69,1.819,.092,1.053,.197,rail)
     },.598))
-    cutaway(w,ledge,()=>smoothstep(w.player.z,.536,1.419)*(1-smoothstep(w.player.z,1.824,2.272)))
+    cutaway(w,ledge,rear)
   }
-  schoolSlide(w,'backsteps',-9.26,1.846,0,1.697,'裏 口','裏 口',true,()=>smoothstep(w.player.z,.367,1.641)*smoothstep(Math.cos(w.streetYaw)*(w.player.z-1.846),-.116,.451))
+  const lintel=w.moving(b=>b.box(-9.26,3.258,1.841,1.902,.254,.178,plaster))
+  cutaway(w,lintel,rear)
+  schoolSlide(w,'backsteps',-9.26,1.846,0,1.697,'裏 口','裏 口',true,rear)
   b.flat(-9.275,.029,1.171,1.353,.436,b.art.label('裏 口 ↓',ivory,'336e74',.159,3.024,39))
   b.flat(-4.432,.022,-.127,2.286,.573,b.art.label('◀ 体育館',ivory,'ad454a',.224,4.072,37))
   b.flat(-12.361,.022,.136,1.819,.557,b.art.label('中 庭 ▶',ivory,'386362',.207,3.34,32))
-  flight(b,-13.483,.013,-1.157,1.056,.674,.683,.071,9)
-  flight(b,-13.474,.702,-1.162,1.019,.391,.606,-.053,3)
-  w.block(-13.479,-1.162,1.104,.675,.172)
-  pot(b,-.517,0,-1.265,1.277,'b56658',4)
-  w.block(-.516,-1.256,.456,.389,.13)
+  // Keep both entrance mats clear, including the first stride in from
+  // either jamb. The equipment remains under the programme by the wall.
+  flight(b,-12.514,.013,-1.157,1.056,.674,.683,.071,9)
+  flight(b,-12.505,.702,-1.162,1.019,.391,.606,-.053,3)
+  w.block(-12.51,-1.162,1.104,.675,.172)
+  pot(b,-2.683,0,-1.316,1.277,'b56658',4)
+  w.block(-2.683,-1.316,.456,.389,.13)
 }
 
 function beyond(w:World){
   const b=w.kit
   b.box(-9.2,-.73,-7.511,29.0,.437,11.494,repeat('a5a7a2','pavement',14,6))
-  b.section('Passage: facing wing',()=>{
+  // The school yard goes on to all sides and is lost in the haze. The strips
+  // beside the walkway used to end like the edge of a table.
+  b.flat(-7.6,-.549,2.1,118,118,repeat('a3a39f','concrete',43,43,.2))
+  // Only the face of the front wing towards the walkway. Seen from the other
+  // side it would be a wall with no house behind it.
+  const wing=w.moving(b=>b.section('Passage: facing wing',()=>{
     for(let j=0;j<3;j++){
       const y=3.161*j
       b.box(-6.8,y+1.341,-9.098,19.2,3.233,.723,repeat('aea8a9','stucco',8,2))
@@ -143,7 +161,8 @@ function beyond(w:World){
     }
     ac(b,-6.146,3.358,-8.129);ac(b,-7.621,3.357,-8.166)
     spout(b,-10.011,-8.616,6.614)
-  },0.536)
+  },0.536))
+  cutaway(w,wing,()=>Math.cos(w.streetYaw)<-.24?0:1)
   hedge(b,-8.642,-.514,-6.282,12.921,1.477,true,51)
   b.section('Passage: zelkova',()=>{
     tree(b,-8.677,-.501,-5.318,6.942,161,1,.861)
@@ -181,10 +200,12 @@ function beyond(w:World){
     b.rod([-3.88,g+.58,z],[-3.88,g+.02,z],.024,aluminium,6)
   }
   hedge(b,2.6,g,12.8,12.4,1.55,true,728,1.04)
+  // Seen from the south they stand between the lens and the way from the
+  // court to the walkway. One step used to bring them back in front of it.
   b.section('Passage: south trees',()=>{
     tree(b,-.8,g,8.9,6.2,711,0,.82)
     tree(b,3.8,g,7.4,6.8,823,1,.86)
-  },0.536)
+  },{padding:.536,open:()=>Math.cos(w.streetYaw)>.31&&(w.observer==='fair'||w.observer==='gallery'&&w.player.x>-7.6)})
   // South-west service strip between yard (x=-13.66) and festival (x=-15.08) + far south lawn
   b.flat(-14.36,g+.005,5.0,1.44,6.3,repeat('969894','concrete',1.2,4,.22))
   b.flat(-19.5,g+.006,12.4,12.2,8.6,repeat('78916b','grass',7,5))
@@ -194,7 +215,7 @@ export function gallery(w:World){
   // Spawn just west of fair's alpha-fade threshold (-8.076) so fair never ghosts translucent tents in the upper-right sky
   w.entry={x:-8.12,z:.182,dir:6}
   w.bounds=[-15.249,0,-1.526,1.846]
-  w.restrict=(x,z)=>z<1.448||Math.abs(x+9.26)<.71
+  w.restrict=(x,z)=>z<=1.505&&x>=-14.91&&x<=-.302
   w.camera([-7.45,1.153,-.264],10.193,21.126,13.727,{followX:.952,followZ:.667,xMin:-14.861,xMax:.473,zMin:-1.164,zMax:1.782,fov:25.266})
   w.light.center.set(-7.821,1.879,-.044);w.light.span=22.512
   occluder(w,[-7.653,3.405,.016],[15.319,.211,3.786])
@@ -212,9 +233,9 @@ export function gallery(w:World){
   })
   bridge(w);beyond(w)
   w.inspect('体育馆的节目表',-10.392,-1.482,['前面是舞蹈部，后面是闭幕式。','「结束乐队」四个字的底下，被人用粉色记号笔描了两遍。'],'闭幕式之前',1.557)
-  w.inspect('送错地方的器材',-13.464,-.949,['盖子上贴着灯光组的绿胶带。两排插头、一捆线，最底下躺着一根断掉的吉他弦。'],'绿胶带',1.191)
+  w.inspect('送错地方的器材',-12.495,-.949,['盖子上贴着灯光组的绿胶带。两排插头、一捆线，最底下躺着一根断掉的吉他弦。'],'绿胶带',1.191)
   w.hot('最后一组',-4.217,-1.412,{r:1.468,kind:'listen',lines:['脚下一阵轻响。隔着木地板，脚跟和脚尖也能分清底鼓和军鼓。']})
-  passer(w,13,[[-1.144,-.641,2.726,0],[-5.516,-.941],[-7.327,-.986],[-10.242,-1.013,2.332,4],[-12.381,-.878],[-12.561,-.877,4.913,6],[-9.699,-.704],[-4.526,-.572]],1.247,.974)
+  passer(w,13,[[-1.144,-.641,2.726,0],[-5.516,-.941],[-7.327,-.986],[-10.242,-1.013,2.332,4],[-11.312,-.878],[-11.492,-.877,4.913,6],[-9.699,-.704],[-4.526,-.572]],1.247,.974)
   w.frames.push(dt=>{
     const k=smoothstep(-w.player.x,8.217,13.834)
     w.view.yaw=damp(w.view.yaw,13.727+5.996*k,4.761,dt)

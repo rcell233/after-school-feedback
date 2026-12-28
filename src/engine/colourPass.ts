@@ -11,7 +11,7 @@ import type * as T from 'three'
  * must run outside this scope. The final layer resolves both depth and HDR.
  * scripts/resolve-layers.mjs compares this with per-layer resolves.
  */
-export function colourLayer(r:T.WebGLRenderer,target:T.WebGLRenderTarget,scene:T.Scene,camera:T.Camera,last:boolean){
+export function colourLayer(r:T.WebGLRenderer,target:T.WebGLRenderTarget,scene:T.Object3D,camera:T.Camera,last:boolean){
   const samples=target.samples
   if(last||!samples){r.render(scene,camera);return}
   target.samples=0

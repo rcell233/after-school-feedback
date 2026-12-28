@@ -87,7 +87,8 @@ export const surfaceLight=/* glsl */`
   void main(){
     #ifdef WATER_STRAIT
       // The structure below R134 is lower than the mean sea level.
-      if(P.x>-44.226&&P.x<-27.565&&P.z>-24.106&&P.z<-5.213)discard;
+      if(P.x>-39.2&&P.x<-29.4&&P.z>-18.2&&P.z<-10.6)discard;
+      if(P.x>-36.17&&P.x<-32.47&&P.z>-24.106&&P.z<-5.213)discard;
     #endif
     vec2 a=P.xz;
     vec2 p=(floor(a*46.)+.5)/46.;

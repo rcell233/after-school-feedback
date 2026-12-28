@@ -75,8 +75,24 @@ export function backstage(w:World){
     w.paint({top:on?'9a9eae':'646c87',bottom:'482e42',direction:[3,8,1.5],sun:on?'fff1c9':'bebcff',power:on?.63:.394,
         fog:'40334b',fogNear:18,fogFar:31,actor:.79,bloom:.26,vignette:.56,focus:1.07,blur:1.63,exposure:1.025})
   })
-  b.base(0,-.21,0,9.6,.204,7,'251d2d')
-  b.flat(0,0,0,9.6,7,repeat('d4c6af','check',4.83,3.38,.16))
+  // The floor carries the long counter in front, half of which hung over
+  // its edge, and ends at a wall that is there for whoever looks back.
+  b.base(0,-.21,.32,9.6,.204,7.64,'251d2d')
+  b.flat(0,0,.32,9.6,7.64,repeat('d4c6af','check',4.83,3.69,.16))
+  const front=wallSide(w,w.id+' front wall','z',[0,4.2,9.74,.24,.1,3.82],-.3)
+  front.part(()=>{
+    b.box(0,1.81,4.21,9.75,3.66,.17,paint(blue,'cloth'))
+    b.box(0,.111,4.09,9.4,.233,.09,dark)
+    b.box(0,2.99,4.09,9.4,.103,.08,steel)
+    for(const s of [-1,1]){
+      b.box(s*4.756,1.87,3.63,.135,3.741,1.11,paint('b39b8b','concrete'))
+      b.box(s*4.608,.111,3.63,.13,.233,1.11,dark)
+    }
+    b.at(0,0,4.12,Math.PI,()=>{
+      posters(b,-2.63,1.93,.006,5,3,.59,6)
+      posters(b,2.87,2.04,.006,3,2,.62,14)
+    })
+  })
   const rear=wallSide(w,w.id+' back wall','-z',[0,-3.022,9.74,.21,.334,3.82],.673)
   // A leaf, its jamb and the return wall share the same sight slot. Start
   // clearing it before the sprite reaches the door, also on the way out.
@@ -156,8 +172,10 @@ export function backstage(w:World){
     },{padding:.88,releasePadding:.29})
     b.section('Dressing room: box',()=>mango(b,-1.611,.011,2.796,-.116,.85),.74)
     b.section('Dressing room: guitar cases',()=>{
-    for(let i=0;i<6;i++)b.ring(3.174,1.29+i*.059,3.27,.482-i*.013,.037,dark,[half,0,0])
-    flight(b,3.01,.01,3.216,1.59,1.23,.798,.172,5)
+    // Knee-high, with the coil lying on it: the door of the studio is right
+    // behind, and a tall case hid whoever came through it.
+    for(let i=0;i<4;i++)b.ring(3.174,.727+i*.059,3.27,.43-i*.013,.037,dark,[half,0,0])
+    flight(b,3.01,.01,3.216,1.59,.667,.798,.172,5)
     caseStand(b,4.429,.03,3.265,'302b3f',.23,1.316)
     },{padding:.86,releasePadding:.31})
   })
@@ -208,8 +226,10 @@ export function studio(w:World){
       fog:'726975',fogNear:17,fogFar:35,actor:.781,bloom:.31,vignette:.54,focus:1.14,blur:1.56})
   })
   // Meeting of the red and blue acoustic walls, oak rub rails around all three sides.
-  b.base(0,-.224,.04,9.6,.22,6.794,dark)
-  b.flat(0,0,.04,6.785,9.6,repeat('c28a5e','floor',2.2,3.25,.23),half)
+  // The floor reaches under the shelf and the cases in front, which stood
+  // half over its edge, and up to the wall behind the lens.
+  b.base(0,-.224,.33,9.6,.22,7.374,dark)
+  b.flat(0,0,.33,7.365,9.6,repeat('c28a5e','floor',2.39,3.25,.23),half)
   const wall=(x:number,z:number,yaw:number,width:number,c:string)=>{
     b.at(x,0,z,yaw,()=>{
       b.box(0,1.937,0,width,4.118,.148,repeat(c,'cloth',2,1.6))
@@ -233,6 +253,13 @@ export function studio(w:World){
   rear.part(()=>{
     wall(-2.891,-2.919,0,3.998,'445d7d')
     wall(2.009,-2.918,0,5.939,'bc4449')
+  })
+  // Only for whoever looks back at it: the usual lens is outside of it.
+  wallSide(w,w.id+' front wall','z',[0,4.03,9.74,.24,.144,4.218],-.3).part(()=>{
+    wall(-2.891,4.01,Math.PI,3.998,'445d7d')
+    wall(2.009,4.01,Math.PI,5.939,'bc4449')
+    for(const s of [-1,1])b.box(s*4.735,1.937,3.8,.148,4.118,.36,repeat(s<0?'445d7d':'aa3344','cloth',.12,1.6))
+    b.at(1.9,0,3.93,Math.PI,()=>posters(b,0,2.18,.004,4,2,.58,9))
   })
   left.part(()=>{
     wall(-4.735,-.872,half,4.2,'445d7d')
@@ -304,7 +331,8 @@ export function studio(w:World){
       // Park the road case beside the cabinet, square to the wall.
       // The previous angled case crossed the cabinet and the door return.
       flight(b,-2.981,.02,2.958,1.345,.863,.783,.036,2)
-      cabinet(b,-4.139,.012,2.981,.857,1.361,false)
+      // A low one: a tall cabinet hid whoever came in through the door.
+      cabinet(b,-4.139,.012,2.981,.857,.742,false)
     },.94)
     b.section('Studio: front shelf',()=>{
     b.box(-.58,.464,3.425,2.819,.87,.97,'311f33',.045)

@@ -142,11 +142,11 @@ export const guardLines:[number,number][]=[
 ]
 function streets(d:Builder){
   const {plan,land,pad,shop,prop,line,mask,sight,mark}=d
-  land([-44.2,39.9,-3.55,41.6],[-11.0,39.9,41.2,75.75],[-10.8,10.8,-56.606,-3.545],[-27.52,23.991,-70.027,-56.347])
-  pad('ocha.paving',[-44.2,39.9,-3.55,41.6],0,'c9b8aa')
-  pad('ocha.paving',[-11.0,39.9,41.2,75.75],0,'c9b8aa')
-  pad('ocha.bridge',plan.land[2],0,'c6b8a3')
-  pad('ocha.bank',plan.land[3],0,'bcaba1')
+  land([-44.2,39.9,-3.55,17.9],[-44.2,40.9,17.8,41.6],[-11.0,40.9,41.2,74.71],[-10.8,10.8,-56.606,-3.545],[-27.52,23.991,-70.027,-56.347])
+  pad('ocha.paving',[-44.2,40.9,-3.55,41.6],0,'c9b8aa')
+  pad('ocha.paving',[-11.0,40.9,41.2,75.75],0,'c9b8aa')
+  pad('ocha.bridge',plan.land[3],0,'c6b8a3')
+  pad('ocha.bank',plan.land[4],0,'bcaba1')
   for(const a of lanes)pad('ocha.road',a,-.074,'767484')
   for(const [key,label,p,r,v] of ochaMarks)mark(marker(key),label,p,r,v)
   for(const t of ochaRows){
@@ -203,18 +203,21 @@ function streets(d:Builder){
   mask('駅舎南壁',[10.8,25.369,-3.574,-3.453])
   line('fence',1.764,.182,[-43.8,-3.413],[-10.724,-3.413])
   line('fence',1.866,.152,[25.349,-3.421],[39.9,-3.421])
-  line('steel',1.02,.14,[39.85,-3.55],[39.85,23.25])
-  line('hedge',1.15,.36,[39.85,23.25],[39.85,26.95])
-  line('steel',1.02,.14,[39.85,26.95],[39.85,75.65])
-  // Low waist-high Tokyo pedestrian guardrails & lush greenery closing the south intersection
-  // and Suruga alley cleanly with 0% player occlusion (replacing the 2.2m concrete hoarding trap).
-  line('rail',.82,.12,[-10.95,75.65],[-6.25,75.65])
-  line('rail',.76,.10,[-6.05,75.65],[6.05,75.65])
-  line('rail',.82,.12,[6.25,75.65],[39.85,75.65])
-  line('hedge',.88,.36,[-10.95,71.45],[-10.95,75.65])
-  line('rail',.82,.12,[-43.35,41.35],[-25.25,41.35])
-  line('hedge',.92,.42,[11.2,82.1],[24.0,82.1])
-  line('hedge',.92,.42,[25.6,82.1],[38.8,82.1])
+  // The shops on the east side open onto the alley. A railing only stands
+  // where there is no house, a board fence in the slits between them.
+  line('steel',1.02,.14,[39.85,-3.55],[39.85,17.87],[40.71,17.87])
+  for(const [a,b] of [[28.9,29.56],[37.9,38.48],[44.65,45.2],[54,54.6],[63.8,64.4]])line('fence',1.41,.09,[40.93,a],[40.93,b])
+  line('steel',1.02,.14,[40.88,73.2],[40.88,74.61])
+  // Guard rails follow the kerb of the crossing in the south. On the
+  // carriageway stand the trestles of the road works.
+  line('rail',.82,.12,[-10.95,74.61],[-6.25,74.61])
+  line('barrier',1.31,.547,[-5.93,74.42],[5.93,74.42])
+  line('rail',.82,.12,[6.25,74.61],[40.81,74.61])
+  line('hedge',.88,.36,[-10.95,71.45],[-10.95,74.42])
+  // The book alley goes on behind a folding gate.
+  line('hedge',.88,.36,[-36.62,41.35],[-32.63,41.35])
+  line('gate',1.213,.171,[-32.51,41.35],[-29.6,41.35])
+  line('hedge',.88,.36,[-29.48,41.35],[-25.4,41.35])
   line('steel',1.193,.147,[-27.096,-56.468],[-10.717,-56.468])
   line('steel',1.193,.147,[10.72,-56.468],[23.651,-56.468])
   for(const x of riverPits)mask('欄干の樹枡',[x-.408,x+.408,-57.171,-56.54])

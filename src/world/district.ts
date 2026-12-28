@@ -40,6 +40,7 @@ export class Neighbourhood {
   private waterTimer=0
   private waterFlow=.16
   private sections=new Sections()
+  private outlook=new Sections()
   private inHouse=false
   private frustum=new T.Frustum()
   private projScreen=new T.Matrix4()
@@ -122,6 +123,13 @@ export class Neighbourhood {
     b.dispose()
     return true
   }
+  /** Whether someone standing there can be seen in the picture. */
+  inShot(w:World,x:number,z:number){
+    const a=this.current,up=w.frame.y-a.frame.y,[cx,cz]=a.frame.local(...w.frame.global(x,z))
+    this.cullBox.min.set(cx-.88,up-.2,cz-.88)
+    this.cullBox.max.set(cx+.88,up+1.75,cz+.88)
+    return w.visibleMix>.002&&this.frustum.intersectsBox(this.cullBox)
+  }
   // The two concourses open on opposite sides of the tracks. Decide the
   // meeting point before emerging, independent of which shop loads first.
   // Someone who has already joined the walk never moves to a second copy.
@@ -173,10 +181,7 @@ export class Neighbourhood {
       if(approach+2.2>=Math.hypot(x-u,z-v))return
       // A custom wide view can include the distant side of the water.
       // Prefer a handoff out of shot, but keep close encounters playable.
-      const [cx,cz]=a.frame.local(u,v)
-      this.cullBox.min.set(cx-.88,old.frame.y-a.frame.y-.2,cz-.88)
-      this.cullBox.max.set(cx+.88,old.frame.y-a.frame.y+1.75,cz+.88)
-      if(approach>9&&old.visibleMix>.002&&this.frustum.intersectsBox(this.cullBox))return
+      if(approach>9&&this.inShot(old,current.x,current.z))return
     }
     this.mains.set(6,next.id)
     this.cast()
@@ -203,7 +208,8 @@ export class Neighbourhood {
       for(const a of principals(w)){
         const key=w.partners.find(p=>p.actor===a)?.role??a.who
         const photo=this.photoCall
-        const show=photo&&key>0&&key<4?photo.w===w&&(!photo.pair||key===3):this.mains.get(key)===w.id
+        const show=photo&&key>0&&key<4?photo.w===w&&(!photo.pair||key===3):
+          this.mains.get(key)===w.id&&!(w.id==='home'&&this.visit?.away)
         a.root.visible=show
         const spot=w.spots.find(s=>s.who===a.who&&s.kind==='talk')
         if(spot)spot.suppressed=!show
@@ -230,7 +236,7 @@ export class Neighbourhood {
     const previous=[...this.cells.values(),...this.panels.values()].filter(w=>w!==train)
     this.panels.clear()
     this.setStreet(plan)
-    this.sections.reset()
+    this.sections.reset();this.outlook.reset()
     this.plan=plan
     this.cells.clear()
     this.gates.length=0
@@ -324,13 +330,16 @@ export class Neighbourhood {
     const metroMouth=a.id==='umeone'
     const streetAtWell=this.plan.name==='koenji'
       ?metroMouth?Number(p.x< -6.62&&p.z>7.56):Number(outside):0
+    // The town over the fence of the festival court comes and goes with a
+    // breath when somebody steps through one of its two school doors.
+    const court=this.outlook.update('fair',+(a.id==='fair'),dt)
     const windowMix=house?frontStreet:enclosed?0:railView!==undefined?railView:outside||a.id==='candle'?1:
       a.id==='steps'?1:
       a.id==='bar'?0:
       a.id==='westmb'?1:
       a.id==='eastin'?1:
       metroMouth?streetAtWell:
-      a.id==='foyer'?smoothstep(p.x,-5.279,-1.936):a.id==='fair'?1-smoothstep(p.z,1.4,4.4):
+      a.id==='foyer'?Math.max(court,smoothstep(p.x,-5.279,-1.936)):a.id==='fair'||a.id==='gallery'?court:
       musicShop?1:
       a.id==='ochagate'?1:
       a.id==='skywalk'?smoothstep(a.player.z,-23.61,-18.42):diningWindows(a.id,x,z,level)
@@ -402,6 +411,12 @@ export class Neighbourhood {
         if(id==='lachic'||id==='kaomise'||id==='lachicsteps')
           alpha=this.sections.update(id,alpha,dt)
       }
+      if(this.plan.name==='enoshima'&&id==='oe16'&&outside){
+        // The terminus lies open beside the square and the highway. Its
+        // tracks stay in the picture as far as they can be seen from there.
+        const gap=Math.hypot(Math.max(12.25-x,x-58.21,0),Math.max(Math.abs(z)-9,0))
+        alpha=this.sections.update(id,1-smoothstep(gap,22,30),dt)
+      }
       if(this.plan.name==='koenji'){
         const onHall=z-93.929
         if((a.id==='school'||a.id==='clinic')&&id==='hall')alpha=1
@@ -416,7 +431,8 @@ export class Neighbourhood {
         if(a.id==='foyer'&&id==='flight')alpha=smoothstep(p.z,.779,3.736)*(1-smoothstep(p.x,-7.823,-6.315))
         if(a.id==='shuka'&&id==='matsu')alpha=1-smoothstep(-p.x,9.613,12.731)
         if(a.id==='matsu'&&id==='shuka')alpha=smoothstep(p.z,14.956,18.613)
-        if(a.id==='shuka'&&id==='foyer')alpha=smoothstep(a.threshold('arch')?.angle??0,.02,.4)
+        // Glass in the entrance shows the shoe hall before a hand reaches the door.
+        if(a.id==='shuka'&&id==='foyer'&&e)alpha=1-smoothstep(e.distance(p.x,p.z),6.8,9.4)
         if(a.id==='foyer'&&id==='shuka')alpha=1-smoothstep(-p.x,4.677,7.881)
         if(a.id==='shuka'&&id==='fair')alpha=1
         if(a.id==='fair'&&id==='shuka')alpha=1
@@ -550,9 +566,11 @@ export class Neighbourhood {
         for(const {node,area,detail} of panel.scenery){
           if(detail){
             const d=distance(x,z,area),forward=beyond(area)
-            const ready=this.panels.has(detail)
+            // A shell stands in for a street sheet or for a whole place.
+            const place=this.cells.get(detail as Place)
+            const ready=place?place===a||place.visibleMix>.4:this.panels.has(detail)
             const range=this.plan.name==='enoshima'?277.36:49+climb*143
-            node.visible=d<range&&(!ready||d>detailRange(forward)+.08)&&
+            node.visible=d<range&&(!ready||!place&&d>detailRange(forward)+.08)&&
               (forward>=-d*.56||d>=27.434+15.8*climb)&&!offFrustum(area,panel,2.6)
           }else node.visible=(panel.castShadows&&shadesStreet(panel,area,x,level,z))||!offFrustum(area,panel,2.6)
         }

@@ -1,7 +1,5 @@
 import type { Kit } from '../engine/geometry'
 import { paint,repeat,metal } from '../engine/art'
-import { half,rng,sample } from '../engine/math'
-import { pot } from './green'
 
 const silver=metal('afa9a3',.38),dark=metal('4e4854',.31)
 export function pane(b:Kit,x:number,h:number,z:number,w:number,height:number,div=2,c='b9b3ab',litGain=.862,awning=true,guard=false){
@@ -85,28 +83,5 @@ export function gable(b:Kit,x:number,z:number,w:number,d:number,eave:number,rise
     b.box(0,.236,.018,w,.47,.069,repeat('b9b2ac','concrete',3.6,.52))
     b.box(0,.485,.029,w+.026,.071,.109,'a09b99')
     b.ao(0,.002,0,w*1.429,1.85,.547,true)
-  })
-}
-export function neighboringHome(b:Kit,x:number,z:number,w:number,seed:number){
-  const r=rng(seed),eave=5.096+r()*.648,d=5.176+r()*1.081
-  const c=sample(['eee0d3','e6dfcc','eee9e2','f6ecdb','cee0e3'],r())
-  b.at(x,0,z,0,()=>{
-    gable(b,0,0,w,d,eave,1.283,c,'7f7881',r()>.4?'siding':'stucco')
-    for(let i=0;i<2;i++){
-      pane(b,-w*.245,1.42+i*2.538,0,w*.257,1.242,2,'9f9fa9',i===0?.176:.817,true,i>0)
-      if(i)pane(b,w*.237,3.981,0,w*.26,1.381,2,'afa9a3',.193,true,true)
-    }
-    b.box(w*.24,1.267,.02,1.33,2.489,.153,paint('735345','wood'))
-    b.box(w*.299,1.478,.153,.046,1.13,.062,silver)
-    awning(b,w*.239,2.751,.002,2.07,.854,.16,'826e79')
-    for(let s of [-1,1]){
-      b.at(w*.5*s,0,-d*.5,s*half,()=>{
-        pane(b,0,1.386,0,1.751,1.131,2,'9e9ba4',.575)
-        pane(b,0,3.988,0,1.361,1.021,2,'b1ac9d',.075)
-      })
-      spout(b,(w*.5-.094)*s,.198,eave-.408,'827c83',s*.24)
-    }
-    pot(b,w*.035,.013,.395,.835,'ae7654')
-    b.box(0,.073,.407,w+.471,.145,.922,paint('c9b8ad','pavement'))
   })
 }

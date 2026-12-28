@@ -76,7 +76,8 @@ function foundation(d:Builder){
   wall('stone',.593,.31,[-56.528,22.64],[-58.947,22.64])
   line('stone',.42,.32,[-56.528,22.64],[-56.528,33.01],[-56.528,38.55])
   wall('stone',.398,.323,[canalLeft,38.55],[-56.528,38.55])
-  line('brick',1.22,.294,[-93.0,-19.224],[-105.52,-19.224],[-105.52,-21.012])
+  // The west building closes this side itself, a wall is only needed beside it.
+  line('brick',1.22,.294,[-104.053,-19.224],[-105.52,-19.224],[-105.52,-21.012])
   line('brick',1.22,.294,[-105.52,-27.976],[-105.52,-34.99])
   // The north side of the station threads back past Seto's shrine.
   // A small raft landing wraps the eastern tip. The island shrine owns the
@@ -198,7 +199,7 @@ function houses(d:Builder){
   pad('stone',[-2.998,.477,5.929,18.824],.019,'d7ba96')
   pad('gravel',[.311,6.064,8.709,12.906],.017,'c6ac93')
   line('brick',.629,.335,[-8.412,17.736],[-8.412,6.179],[-3.184,6.179])
-  line('hedge',.846,.493,[.448,6.331],[6.126,6.331],[6.126,17.89])
+  line('hedge',.846,.493,[.448,6.331],[6.126,6.331],[6.126,17.313])
   wall('fence',1.168,.148,[-8.306,11.903],[-3.256,11.903])
   wall('bamboo',.963,.134,[-3.279,17.871],[-3.279,12.066])
   wall('hedge',1.094,.451,[7.102,6.362],[12.001,6.362])
@@ -216,7 +217,7 @@ function houses(d:Builder){
   shop('bath','S',135,[-37.92,-28.023,-11.382,-2.229],'松の湯')
   pad('stone',[-38.712,-27.639,-14.159,.248],.022,'b6acaa')
   pad('stone',[-27.626,-21.118,-6.172,.266],.014,'aaa19c')
-  line('hedge',1.149,.393,[-21.437,-13.774],[-27.546,-13.774],[-27.546,-.277])
+  line('hedge',1.149,.393,[-21.893,-13.774],[-27.546,-13.774],[-27.546,-.277])
   wall('concrete',1.711,.224,[-38.049,-14.131],[-27.571,-14.131])
   wall('brick',1.349,.212,[-27.526,-6.066],[-21.28,-6.066])
   wall('brick',.882,.287,[-38.775,-.388],[-36.64,-.388])
@@ -228,7 +229,10 @@ function houses(d:Builder){
   prop('coin',-21.733,.027,.573,1,undefined,.532)
   prop('pot',...alleyPot,.156,.891,undefined,.463)
   // The southern half is staggered. Two passages run through the block.
+  // One storey. Its roof used to fill the lower left of every picture from
+  // the mirror corner and the right of those from the bath house.
   h(138,[-28.712,-21.931,6.981,14.526],'N')
+  d.plan.lots[d.plan.lots.length-1].singleStorey=true
   pad('gravel',[-28.947,-21.266,14.752,18.271],.014,'b4b8a3')
   line('hedge',1.328,.471,[-21.571,6.242],[-21.571,15.152],[-24.369,15.152])
   line('concrete',1.27,.203,[-29.149,6.299],[-29.149,17.98],[-26.667,17.98])
@@ -250,7 +254,7 @@ function traders(d:Builder){
   // by the bridge. Stalls encroach irregularly. Neither end has a door.
   shop('food','E',57,[-54.909,-51.201,-13.921,-7.177],'金沢たまご')
   shop('bakery','S',72,[-54.882,-51.413,-6.987,-1.221],'麦の音')
-  d.plan.lots[d.plan.lots.length-1].entry=false
+  Object.assign(d.plan.lots[d.plan.lots.length-1],{entry:false,singleStorey:true})
   // Keep a real street corner outside the tea room. The former two-storey
   // block ran to the kerb and hid the entire north crossing behind its roof.
   shop('tea','W',19,[-46.521,-43.502,-9.813,-5.476],'茶のはな')
@@ -260,6 +264,7 @@ function traders(d:Builder){
   mask('tea bench',[-46.431,-45.939,-13.456,-11.565])
   mask('tea flowers',[-44.377,-43.589,-10.661,-9.873])
   shop('food','S',64,[-46.069,-43.242,-5.324,-.192],'天むす')
+  d.plan.lots[d.plan.lots.length-1].singleStorey=true
   pad('market',[-51.176,-46.631,-14.327,.627],.017,'d9b699')
   prop('fruit',-50.654,-8.978,1.571,1,undefined,[.987,3.036])
   prop('fruit',-50.517,-12.666,1.571,.92,undefined,[1.056,2.58])

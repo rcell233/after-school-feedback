@@ -124,16 +124,17 @@ function roofs(b:Kit){
     for(let j=0;j<7;j++)b.box(s*(4.637+.755*j),2.376,-1.536,.115,.235,1.647,vermilion)
     for(let j=0;j<5;j++){
       const z=-3.106-j*1.284
-      b.box(s*9.387,3.841,z,.211,2.121,.228,vermilion)
-      b.box(s*9.368,4.529,z,.331,.164,.391,wine)
+      b.box(s*9.387,3.409,z,.211,1.257,.228,vermilion)
+      b.box(s*9.368,3.747,z,.331,.164,.391,wine)
     }
+    // Posts and beams end below the soffit of the great roof.
     b.box(9.416*s,3.149,-5.343,.209,.196,6.326,vermilion)
-    b.box(9.416*s,4.857,-5.343,.247,.22,6.398,cinnabar)
+    b.box(9.416*s,3.929,-5.423,.247,.22,6.021,cinnabar)
     b.box(6.844*s,3.456,-8.454,5.161,.208,.167,vermilion)
-    for(let i=0;i<4;i++)b.box(s*(1.183+2.153*i),4.103,-8.449,.168,1.807,.084,cinnabar)
+    for(let i=0;i<4;i++)b.box(s*(1.183+2.153*i),3.619,-8.449,.168,.839,.084,cinnabar)
     b.box(2.927*s,2.683,-5.493,.319,.098,5.763,lit('fff3cc',1.183))
   }
-  b.box(0,4.826,-8.481,19.016,.203,.198,vermilion)
+  b.box(0,3.934,-8.481,19.016,.203,.198,vermilion)
 }
 function sides(w:World,b:Kit,southWing:number){
   for(const s of [-1,1]){
@@ -388,8 +389,12 @@ export function katase(w:World){
   const b=w.kit
   // A platform handoff doesn't imply a section cut. The front row of
   // the wing can yield on a real obstruction, retaining its plinth.
+  // At the head of the platform the station lies between the lens and the
+  // train, roof and office across half of the picture. Show the way to the
+  // gates there, and the building to whoever looks straight at it.
+  const fromPlatform=()=>w.observer==='oe16'&&w.player.z>-17.2&&Math.cos(w.streetYaw)>-.5
   const southWing=b.sight.register({label:'Ryugu · near wing',
-    boxes:[[7.034,entrance-5.602,4.876,5.724,0,2.828]],padding:.204})
+    boxes:[[7.034,entrance-5.602,4.876,5.724,0,2.828]],padding:.204,yields:fromPlatform})
   b.at(0,0,entrance,0,()=>sides(w,b,southWing))
   b.at(0,0,entrance,0,()=>{
     // The curved eaves extend well beyond the arch. Keep the entrance
@@ -410,7 +415,7 @@ export function katase(w:World){
       b.box(2.143,.158,-1.348,1.189,.316,2.683,plaster,.038)
       b.box(2.143,.347,-1.348,1.211,.074,2.718,wine,.012)
     },{revealUnder:pav})
-    const roof=b.section('Ryugu · main hall roof',()=>roofs(b),{overhead:true,padding:.28,hold:.324})
+    const roof=b.section('Ryugu · main hall roof',()=>roofs(b),{overhead:true,padding:.28,hold:.324,yields:fromPlatform})
     b.section('Ryugu · far eaves',()=>{
       b.box(-6.971,2.872,-5.562,4.937,.259,5.807,vermilion)
       b.box(-6.971,3.032,-5.562,5.071,.116,5.932,cinnabar)
@@ -440,7 +445,7 @@ export function katase(w:World){
   ],{target:[0,3.162,-2.31],pitch:2.46,yaw:0,width:16.91,fov:47.83})})
   w.inspect('通往海里的小窗',-3.294,-kataseDisplays.aquarium.x,['透明的水母收拢小伞，又松开。','上行电车开走了，它们还在同一个地方漂。'],'车站里的水族箱',1.32)
   w.inspect('售票处',-3.524,-kataseDisplays.tickets.x,['纸质车票从机器里吐出来，上面还留着一点热度。','一日往返，要记住回程的时间。'],'龙宫车票',1.756)
-  w.inspect('站前地图',7.766,-4.141,['过桥，在商店街口转向海，穿地下道。东口是沙滩，南口是江之岛弁天桥。','最上面那段上坡路，在图里只有两厘米。'],'参道示意图',1.656)
+  w.inspect('站前地图',7.766,-4.141,['过桥，在商店街口转向海，穿过地下道。出口正对着江之岛弁天桥，左手边过斑马线就是东滨的沙滩。','最上面那段上坡路，在图里只有两厘米。'],'参道示意图',1.656)
   w.hot('来一瓶冰水',9.794,-3.971,{kind:'rest',r:1.274,lines:['水瓶上结了一层细细的雾，正适合贴在晒得发烫的额头上。']})
   w.frames.push(dt=>{
     if(w.endPhoto)return

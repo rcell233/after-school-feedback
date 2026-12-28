@@ -29,8 +29,11 @@ function crest(x:number,z:number){
   const ridge=outer*(.967+.093*folds)*(.21+.79*blend((-z-128)/48.6))
   const natural=seaY-3.156+ridge*25.704+v*.731
   const gap=clearance(x,z)
+  // South of the middle court the ground climbs to the foot of the
+  // lookout, so that its wall is equally high on both sides.
+  const south=13.471+3.94*blend((-z-220.3)/7.1)
   const limit=z> -138.22?.113:z> -155.41?-.222+2.234*blend((-z-138)/15.079):z> -168.032?1.994:z> -187.726?1.161+5.561*blend((-z-171.143)/19.742):
-    z> -195.011?8.165:z>-205.7?8.516+3.385*blend((-z-195.011)/10.69):x< -40.881?13.471:17.411
+    z> -195.011?8.165:x>-36?8.516+8.895*blend((-z-195.011)/17.4):z>-205.7?8.516+3.385*blend((-z-195.011)/10.69):x< -40.881?south:17.411
   const back=.276-.529+2.834*blend((-z-163.228)/6.131)+3.411*blend((-z-171.439)/6.334)+3.185*blend((-z-181.976)/6.226)
   const lowRoad=limit+Math.min(0,back-limit)*blend((-x-52.608)/1.984)
   const cap=lowRoad+Math.max(0,gap-1.896)*.822
@@ -69,8 +72,12 @@ function woods(b:Kit){
     const lean=random()*.518-.237,angle=random()*PI
     const p=sample(['769c59','427049','a6b674','5c9862','6d9873'],random())
     const grove=()=>{
-      if(i%3===0&&dist>5.183)b.oval(x,y+h*.216,z,h*1.216,h*.741,h*1.087,paint(p,'grass',.046),5,[0,angle,.316*lean])
-      if(dist<=5.183){
+      if(dist>5.183){
+        // Leaves only, seen from above as well: a dark spray close to the
+        // ground and a light one over the top. No solid core shows bare.
+        b.face(x,y+h*.217,z,h*1.317,h*1.193,foliage(i%3,p,.021,.063),angle-.519,-lean,-1.313)
+        b.face(x,y+h*.547,z,h*1.213,h*1.071,foliage((i+2)%3,i%2?'c3ddae':'d8e9b8',.043,.107),angle+.673,lean,-1.147)
+      }else{
         const H=h*.625
         b.rod([x,y-.238,z],[x+H*lean,y+H,z+.166],h*.041,'665442',5,h*.013)
         b.rod([x+H*lean*.546,y+H*.546,z+.091],[x-H*.216,y+H*.726,z+.117],h*.025,'635441',5,h*.012)
@@ -127,50 +134,11 @@ function seawardRock(b:Kit){
     })
   }
 }
-function townSilhouette(b:Kit){
-  const rand=rng(5289)
-  // The station's tracks lie in the reserve. Across the north end of the
-  // river this roofscape marks the rise toward the hills of Katase.
-  const profile=(x:number,z:number)=>{
-    if(x>60.78&&z<104.93)return seaY-1.341
-    const d=blend((z-24.33)/58.438),stream=blend((Math.abs(x+18.1+Math.sin(z*.04)*6.17)-6.172)/26.326)
-    return -.148+stream*d*(19.867+8.721*Math.sin(x*.038+z*.057)+wave(.4*x,z*.375)*4.87)-(1-stream)*3.223
-  }
-  b.noCast(()=>{
-    patch(b,98,39,(u,v)=>{
-      const x=-221.272+u*428.813,z=164.922-v*139.863
-      return [x,profile(x,z),z]
-    },repeat('769e68','grass',65.317,31.875,.05))
-    for(let i=0;i<432;i++){
-      const x=-174.971+rand()*281.466,z=32.598+rand()*108.356,y=profile(x,z)
-      if(y<-.718||x>56.391&&z<110.315)continue
-      if(z>69.651||i%5===0){
-        const h=2.917+rand()*7.615
-        b.face(x,y+.311*h,z,1.374*h,h,foliage(i%3,i%2?'a4cda9':'d9e4bd',.03,.109),rand()*.663-.315)
-        b.face(x,y+.288*h,z,h*1.108,h*.869,foliage((i+1)%3,'adc6a2',.031,.089),1.02)
-        continue
-      }
-      const w=4.662+rand()*6.172,h=3.616+rand()*8.318,d=3.313+rand()*5.791
-      const col=sample(['e4d5c0','aca8a6','a89b88','c8d1d1','c3bdb6','c7ad9c'],rand())
-      const slate=sample(['56738a','787e88','98877e','5e666e','866956'],rand())
-      b.at(x,y,z,.187-rand()*.431,()=>{
-        b.base(0,-3.432,0,w,h+3.482,d,repeat(col,'stucco',w/4,h/3,.195))
-        if(i%3===0){
-          b.box(0,h,0,w+.21,.359,d+.311,paint('dadacf','concrete'))
-          b.box(-.191*w,h+.63,.073*d,w*.216,1.31,d*.368,'adacaa')
-        }else{
-          b.shape(0,h,0,[[-w*.539,0],[0,1.204],[w*.539,0]],d+.646,paint(slate,'shingle'))
-        }
-        for(let j=1;j<h-1;j+=2.654)for(const s of [-1,1])b.box(0,j+.643,s*(d*.5+.021),w*.786,.977,.062,paint('697f93','glass',.411,-.614))
-      })
-    }
-  })
-}
 export function forestHeadland(w:World){
   const hill=w.moving(b=>{
     woods(b)
     if(ahead())return
-    seawardRock(b);townSilhouette(b)
+    seawardRock(b)
   })
   reflect(hill)
 }

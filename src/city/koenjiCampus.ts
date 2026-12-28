@@ -1,15 +1,15 @@
 import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
-import {smoothstep} from '../engine/math'
 import {cutaway} from '../engine/effects'
-import {metal,repeat,lit} from '../engine/art'
+import {metal,paint,repeat,lit} from '../engine/art'
 import {middle,type Rect} from './blueprint.ts'
+import {besideSchool} from './koenjiSurvey.ts'
 
 /** The public street continues on all four sides of the school. These
  * closed exterior volumes share the exact seats of the locker hall, gym,
  * covered walk, festival court and rear wing. The school rooms supply the
  * close details through the two real openings. */
-const gym:Rect=[-92.668,-72.38,57.844,76.116]
+const gym:Rect=[-92.668,-72.38,57.414,77.958]
 const gate:Rect=[-63.021,-49.622,56.789,65.643]
 const south:Rect=[-69.831,-58.45,81.401,106.147]
 const classroom:Rect=[-58.489,-46.941,78.873,89.611]
@@ -19,9 +19,25 @@ function classroomBlock(b:Kit,plot:Rect,h:number,count:number,seed:number){
   const [x,z]=middle(plot),W=plot[1]-plot[0],D=plot[3]-plot[2]
   const hall=plot===gym,front=plot===gate
   b.at(x,-.332,z,0,()=>{
-    b.base(0,-.31,0,W,h+.227,D,repeat(hall?'c9bdb1':'e3d9c9','stucco',W*.414,h*.43))
-    b.box(0,1.989,0,W+.063,4.041,D+.061,repeat(hall?'966963':'a6554d','brick',W*.586,2.77))
-    b.box(0,.182,0,W+.172,.416,D+.162,'967f79')
+    const plaster=repeat(hall?'c9bdb1':'e3d9c9','stucco',W*.414,h*.43)
+    const brick=repeat(hall?'966963':'a6554d','brick',W*.586,2.77)
+    if(front){
+      // The east face of the ground floor is the arch in shuka. Leave
+      // the entire lobby hollow, including the plinth under the sliders.
+      // A solid proxy here intersected the inner leaf and filled the glass.
+      b.base(0,4.018,0,W,h-4.101,D,plaster)
+      const skin=(y:number,height:number,extra:number,material:typeof brick|string)=>{
+        const t=.16
+        for(const s of [-1,1])b.box(0,y,s*(D*.5+extra-t*.5),W,height,t,material)
+        b.box(-W*.5-extra+t*.5,y,0,t,height,D+2*extra,material)
+      }
+      skin(1.989,4.041,.031,brick)
+      skin(.182,.416,.081,'967f79')
+    }else{
+      b.base(0,-.31,0,W,h+.227,D,plaster)
+      b.box(0,1.989,0,W+.063,4.041,D+.061,brick)
+      b.box(0,.182,0,W+.172,.416,D+.162,'967f79')
+    }
     b.box(0,4.018,0,W+.197,.196,D+.197,'cdc4b3')
     for(let f=0;f<4;f++){
       if(front&&f===1)continue
@@ -33,7 +49,12 @@ function classroomBlock(b:Kit,plot:Rect,h:number,count:number,seed:number){
           for(let k=0;k<n;k++){
             const u=span*(k-(n-1)/2),r=span*.829,H=hall?2.469:1.711
             b.box(u,y,.066,r+.137,H+.136,.132,sill)
-            b.face(u,y,.139,r,H,{c:hall?'aed2d7':'d8dadd',tile:'rooms',rect:[.335*((seed+k)%3),j?.001:.502,.31,.493],glow:hall?.07:.31})
+            b.face(u,y,.139,r,H,paint(hall?'9fc4cb':(k+j+seed)%3?'7f93a6':'8b9fae','glass',.337,hall?-.12:-.31))
+            // Curtains drawn to the sides of a classroom, some of them half shut.
+            if(!hall)for(const s of [-1,1]){
+              const drawn=r*((k*5+j*3+seed+s)%4===0?.31:.147)
+              b.face(u+s*(r-drawn)*.5,y,.144,drawn,H-.05,repeat('ede3cc','cloth',drawn*3.1,1.7,.1,.05))
+            }
             b.box(u,y+.304,.155,r,.068,.073,trim)
             b.box(u,y,.159,.063,H,.069,trim)
             b.box(u,y-H/2-.069,.142,r+.237,.084,.266,'eee4d2')
@@ -95,9 +116,9 @@ function grounds(b:Kit){
   }
   b.flat(-82.11,-.325,93.226,16.624,.088,'f4e6c4')
   b.flat(-48.515,-.341,71.142,17.648,10.982,repeat('b88b74','paver',9,5))
-  for(const x of [-72.51,-64.18,-58.89]){
-    b.box(x,1.321,73.989,.259,3.331,4.051,'c6b5a5')
-  }
+}
+function passage(b:Kit){
+  // The distant arcade is open end to end, just like the real gallery.
   b.box(middle(link)[0],3.083,middle(link)[1],16.874,.201,4.711,repeat('698887','siding',9,3))
   for(let i=0;i<6;i++){
     const x=-71.427+i*2.658
@@ -107,13 +128,16 @@ function grounds(b:Kit){
 export function campusExterior(w:World){
   const b=w.kit
   grounds(b)
+  // The neighbouring room supplies its own trusses, wall and roof.
+  const arcade=w.moving(passage)
+  cutaway(w,arcade,()=>w.onStreet&&w.observer!=='shuka'?1:0)
   const bodies:[Rect,number,number][]=[[gym,8.219,1],[gate,14.715,4],[south,8.397,2],[classroom,8.397,2]]
   for(const [i,[r,h,n]]of bodies.entries()){
     const g=w.moving(kit=>kit.section('Campus exterior '+i,()=>classroomBlock(kit,r,h,n,i+1),.577))
     cutaway(w,g,()=>{
       if(!w.onStreet)return 0
       const {x,z}=w.player
-      if(r===gate)return smoothstep(x,-48.343,-45.874)+(1-smoothstep(x,-48.343,-45.874))*smoothstep(Math.abs(z-61.199),2.933,5.166)
+      if(r===gate&&besideSchool(x,z,w.streetYaw))return 0
       return 1
     })
   }

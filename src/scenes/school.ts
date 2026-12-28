@@ -119,7 +119,8 @@ function classroom(w:World){
 const cream='f1e5cd',rail=metal('63544f')
 
 export function school(w:World){
-  w.entry={x:-.928,z:-2.84,dir:7}
+  // The same landing must stay in the aisle with the festival tables out.
+  w.entry={x:-.928,z:-2.393,dir:7}
   // Reserve 21 cm in front of the rear locker handles (-4.7915).
   // Both edges of the rear door must open onto that same aisle.
   w.bounds=[-5.134,5.095,-4.581,5.263]
@@ -139,11 +140,11 @@ export function school(w:World){
       w.block(x+.009,z-(seated?.497:.064),.441,.448,.106)
     }
     b.section('Classroom: guitar and satchel',()=>{
-      caseStand(b,-2.31,.004,-3.89,'272b31',.108,1.251)
-      b.ao(-2.307,.002,-3.879,.76,.602,.78)
-      satchel(b,-2.147,.005,-4.141,.302,'684863',true)
+      caseStand(b,-2.369,.004,-3.617,'272b31',.108,1.251)
+      b.ao(-2.347,.002,-3.696,.76,.602,.78)
+      satchel(b,-2.255,.005,-3.88,.302,'684863',true)
     },.475)
-    w.block(-2.293,-3.889,.451,.326,.112)
+    w.block(-2.349,-3.718,.529,.514,.119)
   })
   const kita=w.friend(3,1.827,-3.521,7,['我正好在填申请表，乐队名字这一栏就交给你啦。','写错也没关系，备用的还有三张！'])
   kita.seated='bench';kita.lift=.087;kita.contact.visible=false
@@ -152,7 +153,7 @@ export function school(w:World){
   friend.seated='bench';friend.lift=.094;friend.contact.visible=false
   const deskSeat=()=>{w.player.wear('');w.sit(-1.834,-3.434,0,[-.965,-3.274],.155);w.player.seated='nap'}
   w.hot('最后一排的座位',-1.845,-3.08,{r:1.154,kind:'rest',stamp:'封面朝外的杂志',effect:deskSeat,lines:['把《ROCK JAPON》翻到封面，再往过道挪两厘米。','这下有人会问我喜欢什么乐队了吧……']})
-  w.hot('角落里的琴包',-2.48,-3.891,{r:1.124,kind:'guitar',stamp:'今天也背着吉他',lines:['从家里背到学校，又从学校背回家。','今天放学，去公园坐一会儿吧。']})
+  w.hot('角落里的琴包',-2.477,-3.717,{r:1.124,kind:'guitar',stamp:'今天也背着吉他',lines:['从家里背到学校，又从学校背回家。','今天放学，去公园坐一会儿吧。']})
   w.inspect('通知栏',-4.964,-.401,['最显眼的那张海报上写着「秀华祭，招募演出者」。','申请表请投入学生会室前的箱子。'],'演出申请表',1.338)
   w.inspect('最后一格储物柜',3.926,-4.638,['便签夹在柜门里。记得带拨片，带备用琴弦，带勇气。'],undefined,1.31)
   w.hot('靠窗听风',4.957,-1.514,{kind:'rest',r:1.358,lines:['窗帘轻拂手腕，操场上响起第二遍口哨声。']})

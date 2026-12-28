@@ -7,6 +7,7 @@ import {outdoor,sunShaft,lampPool} from './outside'
 import {canopyShade,hedge,pot,tree} from './green'
 import {fence} from './city'
 import {manhole,lanternPost} from './road'
+import {besideSchool,locator} from '../city/koenjiSurvey'
 import {bicycle,aBoard} from './sidewalk'
 import {passer} from './extras'
 import {birdCutout,poster,bunch,bunting,rosette,schoolSlide,schoolArrow,aluminium,ink,white} from './schoolTrim'
@@ -90,12 +91,14 @@ function facade(w:World){
       b.box(.141,14.689,-.139,9.14,.431,.795,trim)
     },0.536)
   }))
-  cutaway(w,shell,()=>{
-    const dx=archX-w.player.x,dz=Math.abs(w.player.z-archZ)
-    if(w.observer==='foyer'||w.observer==='flight')return 0
-    return 1-smoothstep(dx,-.36,.055)*(1-smoothstep(dz,2.011,4.437))
-  })
-  b.at(archX,0,archZ,half,()=>{
+  const aside=()=>besideSchool(...locator('shuka').at(w.player.x,w.player.z),w.streetYaw)
+  // A closed door is still fully outside, even with the player pressed
+  // against the glass. Only the actual crossing switches to the indoor cut.
+  const exterior=()=>aside()||w.observer==='foyer'||w.observer==='flight'?0:1
+  cutaway(w,shell,exterior)
+  // The piers mark the front for whoever stands in the gateway. Without
+  // the wing behind them they would be two red boards in the open.
+  const piers=w.moving(b=>b.at(archX,0,archZ,half,()=>{
     for(let s of [-1,1]){
       b.section('Arch pier '+s,()=>{
         b.box(s*4.217,2.147,-.316,1.213,4.518,.346,repeat('b64855','stucco',.737,2.361))
@@ -104,11 +107,11 @@ function facade(w:World){
         b.box(s*4.209,4.772,-.024,1.226,.068,.068,trim)
       },.456)
     }
-  })
+  }))
+  cutaway(w,piers,exterior)
   schoolSlide(w,'arch',archX,archZ,half,2.416,'昇 降 口','正 門',true,()=>{
-    const near=Math.abs(w.player.x-archX)<1.96&&Math.abs(w.player.z-archZ)<3.24
-    const opening=w.observer==='foyer'||(w.threshold('arch')?.target??0)>.1
-    return near&&(opening||Math.abs(Math.sin(w.streetYaw))<.573)?0:1
+    // The frame stays in the arch while the glass slides into its pockets.
+    return aside()||w.observer==='flight'?0:1
   })
   const rim=w.light.lamp([archX+1.811,3.013,6.759],'ffcbae',1,6.084)
   w.tune(m=>rim.dim(m==='day'?.356:m==='sunset'?.594:1.183))
@@ -187,16 +190,16 @@ function frontYard(w:World){
 
   b.at(-11.869,.036,2.614,-.197,()=>aBoard(b,0,0,0,0,'案 内','校内マップ','366b68','1 ・ 2 F'))
 
-  b.foreground(-5.162,.564,9.354,2.061,()=>b.at(-5.162,0,9.354,.41,()=>{
-    b.box(0,.259,0,2.616,.508,1.923,repeat('b8775e','brick',2,1))
-    b.box(0,.538,0,2.708,.081,2,trim)
+  b.foreground(-5.142,.564,9.265,2.061,()=>b.at(-5.142,0,9.265,0,()=>{
+    b.box(0,.259,0,2.788,.508,2.354,repeat('b8775e','brick',2,1))
+    b.box(0,.538,0,2.876,.081,2.441,trim)
     hedge(b,0,.439,0,2.662,.645,true,141,1.726)
   }))
 
-  b.box(-13.265,.254,9.917,2.672,.481,.753,repeat('9e6c52','brick',2.8,.347))
+  b.box(-13.265,.254,9.917,2.672,.481,.981,repeat('9e6c52','brick',2.8,.347))
   hedge(b,-13.266,.26,9.913,2.629,.844,true,67,.732)
 
-  schoolArrow(b,-13.018,1.319,9.584,-.572,'中庭・体育館 →','c34c5c',1.875)
+  schoolArrow(b,-13.018,1.319,9.584,0,'中庭・体育館 →','c34c5c',1.875)
   b.box(-13.019,.681,9.563,.079,1.362,.113,edge)
   for(let i=0;i<4;i++)pot(b,-14.088+.534*i,.019,8.81+.07*(i%2),.671+.14*i,i%2?'b66955':'ddd2ac',3+i%3)
 
@@ -210,7 +213,6 @@ function lane(w:World){
     b.section('Shuka entrance tree',()=>tree(b,-5.919,.074,.716,7.792,415,1,.772))
     b.section('Shuka corner tree',()=>tree(b,-12.173,.025,.258,6.414,637,0,.68))
   })
-  b.section('Shuka sycamore east',()=>tree(b,3.924,.081,9.123,7.877,223,1,.993))
   b.section('Shuka sycamore west',()=>tree(b,-4.942,.195,9.539,6.891,355,0,.791))
   b.section('Shuka festival signs',()=>{
     b.box(2.511,1.161,7.989,.064,2.312,.074,'615663')
@@ -218,7 +220,7 @@ function lane(w:World){
     schoolArrow(b,2.487,1.555,7.984,-.291,'駅・公園 ↑','386579',1.279)
   })
 
-  passer(w,7,[[1.364,.119,2.06],[.818,5.317],[-3.936,5.215],[-10.341,4.021],[-12.948,5.116,1.831,6],[-9.315,5.126],[-4.718,5.338],[.531,4.576]],1.32,.994)
+  passer(w,7,[[1.364,.119,2.06],[.818,5.317],[-3.936,5.215],[-10.341,4.021],[-12.948,5.116,1.831,6],[-9.315,5.126],[-4.718,5.838],[-1.862,5.871],[.531,4.576]],1.32,.994)
   passer(w,13,[[-11.74,7.411,4.314,5],[-9.177,8.064],[-9.044,9.553,2.671,7],[-7.146,7.361],[-6.983,5.127],[-11.728,4.362]],1.04,.952)
   sunShaft(w,[-8.317,7.994,2.339],[-6.038,.021,5.213],1.897,.208)
   canopyShade(w,-4.791,4.334,6.722,4.631,87)

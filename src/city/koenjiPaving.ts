@@ -3,7 +3,8 @@ import {middle,offset,shape,type Polygon,type Rect,type StreetPlan} from './blue
 import {intersections} from './junctions.ts'
 import {roadPainter,type RoadPainter} from './shimoMesh.ts'
 import {koenjiPlanes} from './koenjiTerrain.ts'
-import {lanes,wells,campusWells,places,omeRoad,type Lane} from './koenjiSurvey.ts'
+import {lanes,outerLanes,wells,campusWells,places,omeRoad,type Lane} from './koenjiSurvey.ts'
+import {bays} from './koenjiSites.ts'
 
 const paint:Record<string,[number,string,string,number]>={
   entry:[-.002,'b4aea7','concrete',1.17],pocket:[-.001,'c6ada0','paver',1.077],
@@ -11,22 +12,22 @@ const paint:Record<string,[number,string,string,number]>={
   park:[-.001,'ae997c','sand',1.775],yard:[-.001,'bc9e84','brick',1.713],
   service:[.001,'a8a0a6','road',2.213],lane:[.002,'a19ca4','road',2.654],
   paver:[.004,'b89b90','paver',1.587],arcade:[.005,'c4a999','paver',1.929],
-  plaza:[.002,'c6bdb5','pavement',1.625],link:[.003,'baa7a1','pavement',1.93],
-  curve:[.006,'9a96a2','road',2.873],avenue:[.008,'9495a2','road',2.758],
-  works:[.009,'c7a57f','sand',2.11]
+  plaza:[.002,'c6bdb5','pavement',1.625],
+  main:[.006,'9a96a2','road',2.873],avenue:[.008,'9495a2','road',2.758],
+  works:[.009,'c7a57f','sand',2.11],bays:[.002,'8f8f9b','road',2.31]
 }
 function disc(p:V2,r:number):Polygon{
   return Array.from({length:12},(_,i)=>[p[0]+r*Math.cos(i*Math.PI/6),p[1]+r*Math.sin(i*Math.PI/6)])
 }
-const roads=intersections(lanes)
+const streets=[...lanes,...outerLanes],roads=intersections(streets)
 function strip(q:Lane,p:RoadPainter,k:number){
   const {length:l,at,width:w,road}=q,side=w*.5
-  if(road==='avenue'||road==='link')return
+  if(road==='avenue')return
   const {span,cross,yaw}=roads.ends(q)
   const mark=(a:number,b:number,u:number,width:number,h:number,c:string,tile='plain',size=.944)=>{
     if(b-a>.018)p.patch(offset(at(a,u),at(b,u),width),h,c,tile,size,.152,yaw)
   }
-  const half=q.key==='plum'||q.key==='garden'?1:-1,broad=road==='curve',market=road==='arcade'
+  const half=q.key==='plum'||q.key==='garden'?1:-1,broad=road==='main',market=road==='arcade'
   for(const s of [-1,1]){
     const v=s*(side-.217)
     const [a,b]=span(v,.246)
@@ -49,9 +50,9 @@ function strip(q:Lane,p:RoadPainter,k:number){
     }
   }
   if(broad&&q.start!=='Junction'){
-    const start=q.start==='Turn'?Math.max(cross[0],5.2):cross[0]
+    const start=cross[0]
     mark(start,cross[1],0,.124,.011,'dcad59')
-    if(q.start==='Turn')mark(start-.34,start-.08,1.52,2.78,.013,'f1e8d6')
+    if(q.start==='Turn')mark(start+.08,start+.34,1.52,2.78,.013,'f1e8d6')
   }
   if(l>9.321&&cross[1]-cross[0]>4){
     const center=at(cross[0]+(cross[1]-cross[0])*(.42+k%3*.109),.927*half)
@@ -70,22 +71,21 @@ export function koenjiPaving(plan:StreetPlan){
     return {h,c,tile,size}
   })
   beds.push({outline:shape([-154,88,-17.064,4.184]),h:0,c:'c0b2ad',tile:'pavement',size:2.112},
-    {outline:shape([-155,91,-12.609,-.391]),h:.001,c:'8f909f',tile:'road',size:3.114},
-    {outline:offset([-155,58.107],places.WExit,7.573,1.724),h:.003,c:'9c95a2',tile:'road',size:2.873})
-  for(const q of lanes)if(q.road==='curve'||q.road==='arcade'){
-    const extra=q.road==='curve'?4.24:2.946
+    {outline:shape([-155,91,-12.609,-.391]),h:.001,c:'9495a2',tile:'road',size:2.758})
+  for(const q of streets)if(q.road==='main'||q.road==='arcade'){
+    const extra=q.road==='main'?4.24:2.946
     beds.push({outline:offset(q.a,q.b,q.width+extra,.984),h:-.001,
-      c:q.road==='curve'?'c1b2a7':'c4bbae',tile:'pavement',size:1.61,yaw:roads.ends(q).yaw})
+      c:q.road==='main'?'c1b2a7':'c4bbae',tile:'pavement',size:1.61,yaw:roads.ends(q).yaw})
   }
   p.beds(beds)
-  lanes.forEach((q,i)=>strip(q,p,i))
+  streets.forEach((q,i)=>strip(q,p,i))
   const zebra=plan.paving.filter(q=>q.kind==='zebra')
-  const streets=[places.Junction[0],...zebra.map(q=>middle(q.area as Rect)[0])]
+  const crossings=[places.Junction[0],...zebra.map(q=>middle(q.area as Rect)[0])]
   for(const s of [-1,1]){
     const at=(a:number,b:number,t:number,w:number,y:number,c:string,tile='plain')=>
       rect([a,b,-6.5+t*s-w/2,-6.5+t*s+w/2],y,c,tile)
     for(let t=-132;t<65;t+=1.884){
-      if(streets.some(x=>Math.abs(t+.942-x)<4.648))continue
+      if(crossings.some(x=>Math.abs(t+.942-x)<4.648))continue
       at(t,t+1.873,omeRoad.halfWidth,.285,.01,'b3a9a5','concrete')
       at(t,t+1.882,omeRoad.shoulder,.098,.011,'e6dcc9')
       if(Math.round(t)%2===0)at(t,t+1.652,omeRoad.divider,.068,.011,'f1e8d6')
@@ -99,7 +99,9 @@ export function koenjiPaving(plan:StreetPlan){
       rect([l+.048,r-.048,z-.201,z+.201],.015,'efe8da','road',1.716)
     }
     for(const s of [-1,1]){
-      const z=-6.5+s*6.592,u=(s>0?l:r)-.917*s
+      // Traffic keeps left, so either half has its stop line on the side
+      // the cars come from: the north half in the west, the south in the east.
+      const z=-6.5+s*6.592,u=(s>0?r:l)+.917*s
       rect([l+.496,r-.496,z-.186,z+.186],.016,'e3ac4f','paver',.612)
       rect([u-.131,u+.131,-6.5+Math.min(0,s*5.586),-6.5+Math.max(0,s*5.586)],.014,'efe5d5','road')
       for(const aim of r-l>5?[places.Junction[0],places.Stop[0]]:[x]){
@@ -107,6 +109,12 @@ export function koenjiPaving(plan:StreetPlan){
       }
     }
   }
+  // The bays of the car park, open to the garden lane.
+  for(let i=0;i<=bays.x.length;i++){
+    const x=bays.x[0]+(i-.5)*(bays.x[1]-bays.x[0])
+    rect([x-.048,x+.048,50.63,55.37],.009,'e9e2d3','road',1.3)
+  }
+  rect([bays.x[0]-1.33,bays.x[4]+1.33,55.31,55.41],.009,'e9e2d3','road',1.3)
   // Worn crossing stripes immediately in front of the school gate.
   for(let i=0;i<6;i++){
     const x=-34.908+(i-2.5)*.787

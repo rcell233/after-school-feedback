@@ -64,7 +64,35 @@ export function awningDoor(b:Kit,x:number,z:number,w:number,c:string,sign='OPEN'
 
 export interface Shop {
   title:string,style:number,accent:string,trim:string,wall:string,symbol?:string,seed:number,
-  shade?:string,storeys?:number,marquee?:string,plain?:boolean,logotype?:string
+  shade?:string,storeys?:number,marquee?:string,plain?:boolean,logotype?:string,pitched?:boolean
+}
+/** The upper storey is one solid box. Close it with a roof of its own, so
+ * that the cladding of the walls does not run on across the top. */
+function storeRoof(b:Kit,W:number,top:number,s:Shop){
+  const D=4.616,z=-2.193,edge='a39c96'
+  if(s.pitched){
+    const run=D*.5+.283,rise=run*.412,slope=Math.atan2(rise,run),slate=repeat('626e7b','shingle',W*.571,1.583,.093)
+    b.shape(0,top,z,[[-D*.5,0],[D*.5,0],[0,rise-.057]],W-.011,paint(s.wall,'stucco'),0,[0,half,0])
+    for(const t of [-1,1]){
+      b.box(0,top+rise*.5+.021,z+t*run*.5,W+.217,.117,Math.hypot(run,rise)+.043,slate,0,[t*slope,0,0])
+      b.box(0,top+.013,z+t*(run+.003),W+.231,.094,.075,'8b7f78')
+    }
+    b.box(0,top+rise+.071,z,W+.243,.143,.231,'565f6c')
+    return
+  }
+  b.box(0,top+.019,z,W-.137,.061,D-.131,repeat('9c9994','concrete',W*.347,1.593,.071))
+  for(const t of [-1,1]){
+    b.box(0,top+.093,z+t*(D*.5-.057),W+.037,.227,.149,edge)
+    b.box(t*(W*.5-.057),top+.093,z,.149,.227,D-.071,edge)
+  }
+  if(W>3.7){
+    // Compressor and vent of the shop below.
+    const u=(s.seed%2?.217:-.193)*W
+    b.box(u,top+.401,z-.913,.973,.713,.437,'d3d4cc',.021)
+    b.disc(u-.141,top+.407,z-.683,.263,.021,'59626b',14)
+    b.cyl(-u,top+.309,z-.514,.117,.531,'8c9094',9)
+    b.cyl(-u,top+.603,z-.514,.183,.093,'777c82',9,.121)
+  }
 }
 export function store(b:Kit,width:number,s:Shop){
   const r=rng(s.seed*466),W=width,c=s.accent,frame=paint(s.trim,'wood',.211)
@@ -128,6 +156,7 @@ export function store(b:Kit,width:number,s:Shop){
     b.box(0,h+1.401,.199,W+.051,.117,.473,metal('827275'))
     b.box(0,h+1.356,.44,W,.197,.076,paint(s.wall==='ffffff'?'875648':'c4b9ac','steel'))
   }
+  storeRoof(b,W,3.487+floors*2.9065,s)
   spout(b,W*.5-.134,.319,3.494+floors*2.908,'736761')
   if(s.marquee){
     b.box(0,6.377,.466,W*.785,.752,.146,hardware)

@@ -570,7 +570,7 @@ export class Lens {
     this.finish.uniforms.aspect.value=w/h
     this.aa.uniforms.px.value.set(1/w,1/h)
   }
-  render(r:T.WebGLRenderer,scene:T.Scene,c:T.PerspectiveCamera,at:number,look:Look,time:number,panic:number,layers:{scene:T.Scene,followCamera:T.PerspectiveCamera}[],composed=false,backdrop?:T.Scene,grade?:T.Color){
+  render(r:T.WebGLRenderer,scene:T.Scene,c:T.PerspectiveCamera,at:number,look:Look,time:number,panic:number,layers:{scene:T.Scene,followCamera:T.PerspectiveCamera}[],composed=false,backdrop?:T.Scene,grade?:T.Color,front:readonly {draw(target:T.WebGLRenderTarget,fading:readonly T.WebGLRenderTarget[],last:boolean):void}[]=[]){
     r.setRenderTarget(this.beauty)
     if(!composed){
       // Draw every layer through its own rigid view, in physical order.
@@ -581,9 +581,17 @@ export class Lens {
       r.autoClear=false
       try{
         for(const [i,layer] of layers.entries()){
-          colourLayer(r,this.beauty,layer.scene,layer.scene===scene?c:layer.followCamera,i===layers.length-1)
+          colourLayer(r,this.beauty,layer.scene,layer.scene===scene?c:layer.followCamera,i===layers.length-1&&!front.length)
         }
       }finally{r.autoClear=auto}
+    }
+    if(front.length){
+      // A wall that is fading in front of it goes as well.
+      const {hasRoom,hasUnder}=this.resolve.uniforms,fading=this.combined?[this.parts]:[],auto=r.autoClear
+      if(this.combined&&hasRoom.value)fading.push(this.rooms)
+      if(this.combined&&hasUnder.value)fading.push(this.under)
+      r.setRenderTarget(this.beauty);r.autoClear=false
+      try{front.forEach((f,i)=>f.draw(this.beauty,fading,i===front.length-1))}finally{r.autoClear=auto}
     }
     if(this.combined){
       // A stable but dissolving room behind an opaque pedestrian must not

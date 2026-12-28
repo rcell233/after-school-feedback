@@ -1,14 +1,16 @@
+import type {V2} from '../engine/math'
 import {rectShape,type Polygon,type Builder,type Rect} from './blueprint.ts'
 import {northRun,southRun,crossingGates,shimoPorts,atPort,siteFrame,stepsFoot,muralFoot,parcel,around,smallTheatre,rakuenDoor,crossingX,platformX,platformZ} from './shimoPorts.ts'
 import {centralFork,shimoStreets,spot} from './shimoSurvey.ts'
 import {wingSites} from './shimoWings.ts'
 
-// The west approaches are shorter than the theatre loop. The fence follows
-// the parcel backs and garden hedge, rather than a second collision boundary.
+// The west approaches are shorter than the theatre loop. The line runs just
+// behind the house fronts, so nothing stands before a front door. What one
+// sees of it between the houses is in edge() below.
 export const townEdge:Polygon=[
   [-66.5,-15.9],[-12.7,-15.9],[-12.7,-25.5],[-16.5,-25.5],[-16.5,-40.7],
-  [13.759,-40.7],[13.759,-30.91],[22.3,-30.91],[22.3,-33.38],[61.3,-33.38],
-  [61.3,6.72],[67.46,6.72],[67.46,36.35],[50.37,36.35],[50.37,43.18],[-13.64,43.18],[-13.64,15.7],[-66.5,15.7]
+  [13.759,-40.7],[13.759,-30.91],[22.3,-30.91],[22.3,-33.38],[62.9,-33.38],
+  [62.9,6.72],[68.7,6.72],[68.7,36.35],[50.37,36.35],[50.37,43.18],[-13.64,43.18],[-13.64,15.7],[-66.5,15.7]
 ]
 const marquee=siteFrame('street'),crossLane=around(...smallTheatre,0)
 export const theatrePlot=parcel(marquee,-13.2,9.6,3.11,15)
@@ -45,14 +47,30 @@ export const theatreSigns=[
   [44.112,16.334,'↓','串カツ中田'],
   [50.621,29.356,'→','B1F']
 ] as const
+/** The houses are the edge of town. A garden wall or a board fence closes
+ * the gaps between them and never runs on through their rooms. */
+function edge({wall}:Builder){
+  const stone=(a:V2,b:V2)=>wall('stone',1.152,.216,a,b),brick=(a:V2,b:V2)=>wall('brick',1.152,.216,a,b)
+  const hedge=(a:V2,b:V2)=>wall('hedge',1.246,.383,a,b),slit=(a:V2,b:V2)=>wall('fence',1.41,.09,a,b)
+  for(const [l,r] of [[-66.5,-64.73],[-53.65,-53.41],[-45.55,-44.69],[-37.47,-36.68],[-23.43,-22.96],[-15.11,-12.7]])
+    brick([l,-15.62],[r,-15.62])
+  for(const [l,r] of [[-66.5,-64],[-55.57,-54.27],[-43.06,-42.26],[-34.81,-33.74],[-22.04,-21.35]])
+    brick([l,15.7],[r,15.7])
+  // Round the park. A hedge is straight, so it takes each slope by itself.
+  stone([-12.7,-25.5],[-16.5,-25.5])
+  hedge([-16.5,-25.7],[-16.5,-40.7]);hedge([-16.5,-40.7],[-14,-40.7]);hedge([-14,-40.7],[-10,-40.7]);hedge([-10,-40.7],[13.759,-40.7])
+  hedge([13.759,-40.5],[13.759,-30.91]);hedge([13.759,-30.91],[14.11,-30.91])
+  // The yards behind the northern row belong to the houses.
+  stone([21.46,-28.62],[23.05,-28.62]);slit([38.91,-22.67],[39.55,-22.67]);slit([60.26,-22.83],[62.62,-22.83])
+  slit([62.84,-17.36],[62.84,-16.34]);stone([62.79,-7.73],[62.79,6.72]);stone([62.9,6.72],[68.59,6.72])
+  stone([68.59,6.72],[68.59,12.12]);slit([68.62,19.69],[68.62,20.25]);stone([68.59,34.92],[68.59,36.35])
+  hedge([68.4,36.35],[50.37,36.35]);hedge([50.37,36.55],[50.37,43.18]);hedge([50.17,43.18],[-13.64,43.18])
+  hedge([-13.64,42.98],[-13.64,40.72]);slit([-13.62,23.32],[-13.62,22.71])
+}
 export function shimoSites(d:Builder){
   const {mask,pad,wall,land,mark,sight}=d
   land(townEdge)
-  for(let i=0;i<townEdge.length-1;i++){
-    const a=townEdge[i],b=townEdge[i+1]
-    const green=a[1]< -25&&a[0]<14||a[1]>35&&b[1]>35
-    wall(green?'hedge':i===0||i===townEdge.length-2?'brick':'stone',green?1.246:1.152,green?.383:.216,a,b)
-  }
+  edge(d)
   mask('本丸劇場',theatrePlot)
   mask('舞小劇場',stageletPlot)
   mask('串カツ中田',skewerPlot)
@@ -108,7 +126,8 @@ export function shimoSites(d:Builder){
   pad('walkcourt',[8.56,17.7,21.123,29.534])
   pad('forecourt',[17.055,34.26,20.9,28.9])
   pad('brick',[34.26,44.661,21.13,28.34])
-  pad('mews',[61.855,67.37,10.74,31.68])
+  pad('mews',[61.855,68.6,6.8,36.3])
+  pad('citywalk',[60.1,62.7,-22.9,6.7])
   pad('photo',photoApron)
   pad('garden',donguri)
   pad('park',[-10.498,-1.614,-35.459,-30.311])

@@ -42,8 +42,8 @@ function footLight(w:World,x:number,z:number,yaw:number){
 }
 /** Dividers at the end of the currently pedestrianised section. The street
  * continues into the distance, the signs block only the walking strip. */
-function works(b:Kit,x:number,z:number,turn:number){
-  b.at(x,-.083,z,turn,()=>{
+export function works(b:Kit,x:number,z:number,turn:number,y=-.083){
+  b.at(x,y,z,turn,()=>{
     for(let j=-2;j<=2;j++){
       const u=j*2.057
       b.box(u,.396,0,2.064,.784,.129,repeat('866656','steel',1.279,.731))

@@ -179,13 +179,14 @@ function details(w:World,back:ReturnType<typeof wallSide>,side:ReturnType<typeof
       b.box(-6.74,3.855,4.48,13.483,.962,.364,wall)
       b.at(-6.662,0,4.582,0,()=>notice(b,0,2.097,0,3.983,1.566,712,'527773'))
       schoolArrow(b,-2.947,3.31,4.665,0,'校 舎 入 口','ae4b62',2.33)
-      b.box(-2.931,2.973,4.477,2.322,.628,.246,wall)
+      b.box(-2.934,3.263,4.477,2.322,.264,.246,wall)
     },0.536)
   })
-  const facade=()=>w.player.z>4.478?smoothstep(w.player.z,4.52,6.693):0
-  cutaway(w,face,()=>Math.max(facade(),smoothstep(w.player.x,.197,1.663)))
-  schoolSlide(w,'recess',-2.934,4.477,0,2.214,'中 庭 出 口','昇 降 口',true,
-    ()=>w.player.z>4.52||Math.abs(w.player.x+2.934)>2.45?1:0)
+  // The courtyard looks into the shoe hall. The door, lintel and wall
+  // must use the same section even when the walker is close to the glass.
+  const facade=()=>w.observer==='shuka'||(w.player.z-4.477)*Math.cos(w.streetYaw)>=0?1:0
+  cutaway(w,face,facade)
+  schoolSlide(w,'recess',-2.934,4.477,0,2.214,'昇 降 口','中 庭 出 口',true,facade)
   for(let j=0;j<3;j++){
     const x=-2.131-j*4.536
     const v=w.moving(b=>{
@@ -199,8 +200,7 @@ function details(w:World,back:ReturnType<typeof wallSide>,side:ReturnType<typeof
     })
     // Keep the exposed hall in section. A beam can only be visible
     // when the courtyard wall that carries its near end is also present.
-    cutaway(w,v,()=>Math.max(facade(),smoothstep(w.player.x,.197,1.663))*
-      smoothstep(Math.abs(x-w.player.x),1.273,3.322))
+    cutaway(w,v,()=>facade()*smoothstep(Math.abs(x-w.player.x),1.273,3.322))
     const light=w.light.lamp([x,3.588,-1.682],'fff1db',1.841,6.364)
     const lower=w.light.lamp([x,3.322,2.738],'ffd9ab',1.811,5.477)
     w.tune(m=>{light.dim(m==='night'?3.261:1.956);lower.dim(m==='night'?3.023:1.724)})
@@ -234,13 +234,14 @@ function details(w:World,back:ReturnType<typeof wallSide>,side:ReturnType<typeof
 export function foyer(w:World){
   w.entry={x:-7.321,z:-.097,dir:4}
   w.bounds=[-13.218,0,-4.317,4.477]
-  w.restrict=(x,z)=>{
-    if(z>4.134)return Math.abs(x+10.73)<1.342||Math.abs(x+2.934)<.977
-    if(x>-.369)return Math.abs(z)<1.096
-    return true
-  }
+  // The three joined thresholds extend through this setback. Their clear
+  // widths come from the same door spans used when crossing back.
+  w.restrict=(x,z)=>z<=4.134&&x<=-.342
   w.camera([-7.32,1.381,-.857],11.685,22.719,9.828,{followX:.973,followZ:.873,xMin:-11.071,xMax:-.11,zMin:-3.431,zMax:4.437,fov:25.73})
-  campusLight(w,-.058,[-1.821,1.491],9.076,13.638,[-6.711,1.98,-.12])
+  // Window glare belongs inside the shoe hall. The camera-facing glow
+  // cards would otherwise slice the glass as the interior starts drawing.
+  campusLight(w,-.058,[-1.821,1.491],9.076,13.638,[-6.711,1.98,-.12],
+    ()=>1-smoothstep(w.player.x,-1.47,-.18))
   w.tune(m=>w.paint({lights:m==='day'?.553:m==='sunset'?.47:.956,falloff:.941,focus:2.064,blur:1.177,bloom:.257}))
   const back=wallSide(w,'Shoe hall: lockers','-z',[-6.724,-4.374,13.728,.99,.148,4.42])
   const side=wallSide(w,'Shoe hall: reception','-x',[-13.194,-.101,.838,9.248,.119,4.418])

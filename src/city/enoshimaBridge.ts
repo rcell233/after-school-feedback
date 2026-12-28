@@ -3,7 +3,7 @@ import type {Kit} from '../engine/geometry'
 import {PI,half,lerp,damp,type V3} from '../engine/math'
 import {paint,repeat,lit,metal,type Paint} from '../engine/art'
 import {reflect} from '../engine/water'
-import {glow} from '../engine/effects'
+import {cutaway,glow} from '../engine/effects'
 import type {World} from '../world/world'
 import {compact} from '../scenes/city'
 import {carBlocks,approachesFoot} from './roadTraffic'
@@ -11,7 +11,8 @@ import {patch} from '../scenes/textiles'
 import {mooring} from '../scenes/marina'
 import {wheeling} from '../scenes/kites'
 import {seaTraffic} from './enoshimaSea'
-import {bridgeY,bridgeZ,bridgeX,seaWay,islandZ,bentenWidth,bronzeGate,seaY,wayLights,blend,quayY,dockIndex,endPost} from './enoshimaSite'
+import {bridgeY,bridgeZ,bridgeX,seaWay,islandZ,bentenWidth,bronzeGate,seaY,wayLights,blend,quayY,dockIndex,endPost,beachCrossing,underground} from './enoshimaSite'
+import {portBollards,portEnd} from './enoshimaEastPlan'
 
 const depth=islandZ-bridgeZ,halfWidth=bentenWidth/2
 const concrete=paint('b9b1a8','concrete',.157),granite=paint('675f64','sandstone',.128)
@@ -87,19 +88,25 @@ function deck(b:Kit){
     }
   }
   // The vehicle deck continues first to the traffic signal at Route 134
-  // and then fans into the real port-side slip road. Pedestrians approach
-  // it via the signed east arm of the underpass, not through a crash rail.
+  // and then fans into the real port-side slip road. At the signal the
+  // lines pause for the crossing between the bridge head and the beach.
+  // Cars from the island drive on the left and wait short of it.
   for(const [a,c] of [[-18.119,bridgeZ],[islandZ,-120.841]]){
     const x=bridgeX(c)+road,y=bridgeY(a),top=y-(a===islandZ?.002:.021)
     b.box(x,y-.285,(a+c)/2,carWidth,.451,a-c,paint('9e988e','concrete'))
     b.flat(x,top,(a+c)/2,carWidth,a-c,repeat('9895a0','road',2.791,(a-c)*.411,.141))
-    for(const side of [-1,0,1])b.flat(x+side*2.997,top+.007,(a+c)/2,.115,a-c,side?'f1eed8':'f5b36b')
+    const [,,far,near]=beachCrossing,signal=c===bridgeZ
+    for(const [n,s] of signal?[[c,far-.96],[near+.52,a-.64]]:[[c,a]])
+      for(const side of [-1,0,1])b.flat(x+side*2.997,top+.007,(n+s)/2,.115,s-n,side?'f1eed8':'f5b36b')
+    if(!signal)continue
+    for(let i=-3;i<=3;i++)b.flat(x+i*.921,top+.009,(far+near)/2,.463,near-far-.09,'f4f0da')
+    b.flat(x+1.5,top+.008,far-.79,2.94,.31,'faf3e1')
   }
 
   // One continuous T-junction. Keep the mouth of the bridge and both
   // marked pedestrian crossings free of edge stripes and broken paint.
   const mouth=bridgeX(islandZ)+road,walk=bronzeGate.x
-  const lo=-78.592,hi=-19.261
+  const lo=-78.592,hi=portEnd
   const stripe=(l:number,r:number,z:number,d:number)=>b.flat((l+r)/2,quayY+.009,z,r-l,d,'f4f0da')
   b.flat((lo+hi)/2,quayY,-123.449,hi-lo,5.216,repeat('a39da1','road',22.349,2.048,.176))
   for(const [u,v] of [[lo,-73.408],[-69.546,walk-2.489],[walk+2.489,hi]]){
@@ -115,6 +122,13 @@ function deck(b:Kit){
   for(const [x,width] of [[-71.47,3.241],[walk,4.436]]){
     for(let i=0;i<6;i++)stripe(x-width/2,x+width/2,-121.411-i*.815,.373)
     for(const side of [-1,1])b.flat(x+side*(width/2+.511),quayY+.008,-123.449+side*1.244,.199,2.284,'faf3e1')
+  }
+  // The port road ends at a kerb with bollards. Beyond it people fish.
+  b.box(hi+.113,quayY+.049,-123.449,.227,.127,5.217,repeat('cfc6b8','concrete',.11,2.1,.1))
+  for(const z of portBollards){
+    b.cyl(hi+.113,quayY+.473,z,.083,.777,iron,9)
+    b.cyl(hi+.113,quayY+.877,z,.097,.061,'59646f',9,.061)
+    b.cyl(hi+.113,quayY+.703,z,.087,.083,lit('ffe9a4',.213),9)
   }
   for(const [x,z,yaw] of [[-44.086,-20.209,-half],[-37.566,-20.172,half]]){
     b.at(x,0,z,yaw,()=>{
@@ -163,8 +177,8 @@ function fixtures(w:World){
 }
 
 /** A small delivery car shuttles between the quay and the coastal road.
- * All four turns are on the road geometry. In the port and at the two
- * outer zebra crossings it defers to someone walking in front of it. */
+ * All four turns are on the road geometry. In the port and at the beach
+ * crossing it defers to someone walking in front of it. */
 function delivery(w:World){
   const way:Vector3[]=[]
   const add=(x:number,z:number,y=0)=>way.push(new Vector3(x,y,z))
@@ -198,8 +212,11 @@ function delivery(w:World){
   // Only someone on this deck can stop the van or touch its bumpers.
   const sameDeck=()=>Math.abs(w.player.ground-p.y)<.68
   w.roadBlock=(x,z,u,v)=>sameDeck()&&carBlocks(pose,x,z,u,v)
+  // It fades with the slab it drives on while that slab is open.
+  const [left,right,south,north]=underground
+  cutaway(w,car,()=>w.player.ground<-1.2&&p.z>south-1.6&&p.z<north+1.6&&p.x>left-5.6&&p.x<right+5.6?0:1)
   w.frames.push(dt=>{
-    const near=p.z>-24||p.z< -115
+    const near=p.z>beachCrossing[2]-3.4||p.z< -115
     const x=w.player.x-p.x,z=w.player.z-p.z,dot=x*v.x+z*v.z
     const shared=sameDeck()
     const clear=!shared||Math.abs(x*v.z-z*v.x)>1.477||dot<-.184||dot>7.198
@@ -209,7 +226,6 @@ function delivery(w:World){
     else {t=next;pose=trial}
     car.position.copy(p)
     car.rotation.set(-Math.asin(v.y),Math.atan2(v.x,v.z),0,'YXZ')
-    car.visible=shared||!(p.z>-20.981&&p.z<-10.094&&p.x>-47.021&&p.x< -25&&w.player.z>-22.266&&w.player.z< -6.138&&w.player.x> -45.609&&w.player.x< -27.637)
   })
 }
 export function bentenCrossing(w:World){

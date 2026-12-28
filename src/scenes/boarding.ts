@@ -83,7 +83,8 @@ export function marks(w:World,id:StopId){
       lamps.visible=data?.phase!=='warning'||Math.sin(t*12.22)>.1
     })
     for(let [i,x] of doorXs.entries()){
-      b.flat(x,.018,s*1.422,1.35,.326,b.art.label((s<0?'▲ ':'▼ ')+nodes[r.terminal][0]+'  0'+(i+1),chalk,c,.141,4.14,33))
+      // Written for whoever looks across the platform at the open doors.
+      b.at(x,0,s*1.422,s<0?0:Math.PI,()=>b.flat(0,.018,0,1.35,.326,b.art.label('▲ '+nodes[r.terminal][0]+'  0'+(i+1),chalk,c,.141,4.14,33)))
       b.flat(x,.011,s*1.195,1.359,.051,c)
       for(let j of [-1,1]){
         b.flat(x+j*.782,.011,s*1.506,.042,.707,c)
@@ -145,6 +146,11 @@ export function highCanopy(w:World,id:StopId){
   // A terminal canopy ends at the platform head, not over the fare
   // hall. The eaves, lights, trusses and sight box use the same bays.
   const terminal=id==='oe16'||id==='jc03'
+  // The lens looks across the platform at the train to board. The steel
+  // that carries the signs lies on the far side of the walker's head, and
+  // names, departures and clock all face the lens.
+  const near=-dockSide(id),facing=(draw:()=>void)=>b.at(0,0,0,near<0?Math.PI:0,draw)
+  const turned=([x,z,w,d,y,h]:Brick):Brick=>[x*near,z*near,w,d,y,h]
   const west=terminal?-12.481:-15.996,east=15.996
   const cx=(west+east)/2,ww=east-west
   // Test the full depth of the canopy against the walker, including the
@@ -184,24 +190,21 @@ export function highCanopy(w:World,id:StopId){
   })
   // Keep the sign rail on the steelwork when looking under the roof.
   // The LED, clock, enamel plates and knees all share this load path.
-  if(id!=='kk50'){
-    const end=terminal?west+.077:-14.234
-    const tie=id==='jc03'?-1.102:-.084
-    b.box((end+13.946)/2,3.534,tie,13.946-end,.164,.186,steel)
-    b.box((end+13.946)/2,3.458,tie,13.946-end,.042,.227,dark)
-    if(terminal){
-      if(id==='jc03'){
-        // The centre truss is part of the roof on the stair axis. Keep
-        // the knees, sign hangers and the rail on real steel returns when
-        // looking down onto the platform through the open canopy.
-        for(const s of [-1,1])b.box(end,3.527,s*1.683,.187,.17,1.292,steel)
-        b.sight.part(stationCover,'shell',()=>b.box(end,3.527,0,.187,.17,2.074,steel))
-      }else b.box(end,3.527,0,.187,.17,4.658,steel)
-      for(const s of [-1,1]){
-        b.box(end,1.75,s*2.266,.142,3.5,.152,steel)
-        b.box(end,.113,s*2.266,.198,.226,.231,dark)
-        b.rod([end,2.922,s*2.266],[end,3.522,s*1.651],.042,steel,0)
-      }
+  // At Hakkei it starts beyond the foot of the stairs.
+  const end=terminal?west+.077:id==='kk50'?-10.741:-14.234
+  // Seen from the open car it would lie across the seats, so it goes with the signs.
+  const tie=-.084*near,rail=(end+13.946)/2,span=13.946-end
+  const hanger=b.sight.register({label:'Sign rail '+id,open:fromCar,padding:.21,boxes:[[rail,tie,span,.227,3.437,3.616]]})
+  b.sight.part(hanger,'shell',()=>{
+    b.box(rail,3.534,tie,span,.164,.186,steel)
+    b.box(rail,3.458,tie,span,.042,.227,dark)
+  })
+  if(terminal){
+    b.box(end,3.527,0,.187,.17,4.658,steel)
+    for(const s of [-1,1]){
+      b.box(end,1.75,s*2.266,.142,3.5,.152,steel)
+      b.box(end,.113,s*2.266,.198,.226,.231,dark)
+      b.rod([end,2.922,s*2.266],[end,3.522,s*1.651],.042,steel,0)
     }
   }
   for(let x of (id==='platform'?[-14.054,1.251,6.415,12.839]:[-6.415,0,6.415,12.839])){
@@ -219,7 +222,7 @@ export function highCanopy(w:World,id:StopId){
     const pillar=b.sight.register({label:'Platform column '+x,boxes,padding:.558,
       open:()=>fromCar()||!!w.endPhoto&&x===-6.415&&id==='kk50'})
     b.sight.part(pillar,'shell',()=>{
-      girder(b,x,dz-.038,color,railNames[id][0])
+      b.at(x,0,dz-.038,near<0?Math.PI:0,()=>girder(b,0,0,color,railNames[id][0]))
       if(id==='jc03'){
         b.box(x,3.487,-.392,.181,.13,3.484,steel)
         b.rod([x,2.799,dz],[x,3.471,.303],.054,steel,6)
@@ -234,34 +237,10 @@ export function highCanopy(w:World,id:StopId){
     const lamp=w.light.lamp([x+.456,3.21,-.187],'f6f4dc',1.83,6.137)
     w.tune(m=>lamp.dim(m==='night'?3.39:m==='rain'?1.683:.712))
   }
-  if(id==='jc03'){
-    for(const x of [-6.415,6.415])b.section('Chuo enamel '+x,()=>{
-      b.at(x-.229,2.846,-.117,-half,()=>{
-        outdoorSign(b,0,0,0,2.798,'御茶ノ水','Ochanomizu',color,'JC 03',.737)
-        for(const edge of [-1,1])b.box(edge*.895,.577,-.126,.073,.08,.307,steel)
-        b.box(0,-.501,.02,2.771,.276,.095,dark)
-        b.label(0,-.501,.079,2.52,.219,'↓ 橋口　　中央線 快速 →','ffefca','',.24)
-      })
-    })
-    return
-  }
-  if(id==='kk50'){
-    // The station runs north–south. The reader is walking along it.
-    // Replace the edge-on hanging signs with a transverse nameplate
-    // above a pair of fixed pillars and directions on the tactile strip.
-    for(const x of [-6.415,6.415])b.section('Keikyu enamel '+x,()=>{
-      b.at(x-.34,2.598,-.098,-half,()=>{
-        outdoorSign(b,0,0,0,2.657,'金沢八景','Kanazawa-hakkei',color,'KK 50',.736)
-        b.box(0,-.49,.012,2.624,.268,.095,dark)
-        b.label(0,-.49,.068,2.46,.217,'← 横浜方面   改札 ↓','ffedc1','',.187)
-      })
-    })
-    return
-  }
   for(let i=0;i<2;i++){
     let x=i?8.747:-8.928
-    const sign=b.sight.register({label:'Platform sign '+x,open:fromCar,boxes:[[x,0,4.832,.461,2.321,3.919]],padding:.436})
-    b.sight.part(sign,'shell',()=>{
+    const sign=b.sight.register({label:'Platform sign '+x,open:fromCar,boxes:[turned([x,0,4.832,.461,2.321,3.919])],padding:.436})
+    b.sight.part(sign,'shell',()=>facing(()=>{
       const [jp,_,en,n]=railNames[id]
         outdoorSign(b,x,2.852,-.132,3.146,jp,en,color,n,.773)
         b.box(x+1.814,2.826,-.12,.537,.649,.191,dark)
@@ -271,28 +250,28 @@ export function highCanopy(w:World,id:StopId){
           b.label(0,.083,.032,2.914,.295,'改札口　→','ffdd87','',.417)
           b.label(0,-.215,.032,2.694,.123,'Exit   /   江の島・東浜','f5f3e3','',.281)
         })
-    })
+    }))
   }
   const outgoing=[ride(id,nextStops(id)[0])]
   for(let [j,leg] of outgoing.entries()){
-    const {terminal,direction,route}=leg,s=dockSide(id,direction)
+    const {terminal,route}=leg
     const x=j?2.542:-2.534
-    const board=b.sight.register({label:'Platform LED '+x,open:fromCar,boxes:[[x,-.128,3.832,.281,2.497,3.71]],padding:.563})
-    b.sight.part(board,'shell',()=>{
+    const board=b.sight.register({label:'Platform LED '+x,open:fromCar,boxes:[turned([x,-.128,3.832,.281,2.497,3.71])],padding:.563})
+    b.sight.part(board,'shell',()=>facing(()=>{
       b.box(x,2.919,-.146,3.733,.724,.217,steel,.021)
       b.box(x,2.908,-.041,3.614,.604,.061,'201f2c')
       for(let t of [-1,1])b.box(x+t*1.348,3.413,-.139,.038,.512,.092,steel)
-      b.label(x-1.531,2.902,.002,.441,.46,s<0?'↑':'↓',chalk,color,.791)
+      b.label(x-1.531,2.902,.002,.441,.46,'↑',chalk,color,.791)
       b.label(x+.267,3.023,.013,2.813,.218,route.jp+'　'+nodes[terminal][0]+'方面','ffb05c','',1.128)
       b.label(x+.28,2.787,.013,2.821,.167,'→  '+nodes[terminal][0]+'   '+nodes[terminal][2],'7de9ad','',.881)
       b.box(x,2.574,-.051,3.677,.048,.112,color)
-    })
+    }))
   }
-  const clockSlot=b.sight.register({label:'Station clock',open:fromCar,boxes:[[-.73,.067,.644,.334,2.582,3.57]],padding:.407})
-  b.sight.part(clockSlot,'shell',()=>{
+  const clockSlot=b.sight.register({label:'Station clock',open:fromCar,boxes:[turned([-.73,.067,.644,.334,2.582,3.57])],padding:.407})
+  b.sight.part(clockSlot,'shell',()=>facing(()=>{
     b.rod([-.73,3.475,-.073],[-.73,2.967,-.072],.037,dark)
     clock(b,-.73,2.925,.097,.287,'42455a',false,7.743)
-  })
+  }))
 }
 export function openTrack(w:World,id:'kk50'|'oe16'){
   const b=w.kit

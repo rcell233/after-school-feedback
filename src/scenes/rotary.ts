@@ -90,6 +90,11 @@ function structure(w:World){
   // The old enclosed box occupied the running line. Keep a clear throat
   // all the way to the buffer. Here local +Z faces the bus rotary.
   const bay=bridgeOrigin[1]-seasideZ,along=parked-bridgeOrigin[0],length=buffers*2
+  // Looking south the lens hangs right behind the terminal. Its roof would
+  // lie across half the square there, even with the walker in plain view.
+  const north=()=>Math.sin(w.streetYaw)>.42&&w.player.x<5.2
+  // Above the Keikyu platform it hangs right over the end of the line.
+  const lens=()=>north()||(w.observer==='kk50'||w.observer==='train')&&Math.cos(w.streetYaw)>.5
   b.at(bay,seasideBed,along,-half,()=>{
     const platform=1.043
     b.section('Seaside Line elevated platform',()=>{
@@ -109,7 +114,7 @@ function structure(w:World){
         b.box(0,platform+.644,0,2.47,.336,.091,dark)
         b.label(0,platform+.648,.051,2.303,.243,'金 沢 八 景','f0f1dc','',.213)
       })
-    },{below:seasideBed+.352,padding:.411,minOpacity:.24})
+    },{below:seasideBed+.352,padding:.411,open:lens})
     b.section('Seaside Line train shed',()=>{
       const sill=platform+.916,soffit=4.02
       b.box(0,soffit+.146,1.261,length+.291,.293,9.721,silver)
@@ -131,7 +136,7 @@ function structure(w:World){
         b.box(x,4.412,.516,2.269,.344,1.766,cap,.041)
         b.box(x,4.59,.516,2.058,.043,1.528,repeat('5d6571','blinds',3.105,2))
       }
-    },{minOpacity:.265})
+    },{open:lens})
   })
   // Escalator canopy over the upper deck, in the far layer.
   const gable=w.moving(b=>{

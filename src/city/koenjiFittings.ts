@@ -1,7 +1,7 @@
 import type {V2} from '../engine/math'
-import {along,type Builder,type Rect} from './blueprint.ts'
+import {along,distance,type Builder,type Rect} from './blueprint.ts'
 import {Ground,contains} from './surface.ts'
-import {lanes,places} from './koenjiSurvey.ts'
+import {lanes,outerLanes,places} from './koenjiSurvey.ts'
 import {volume} from './mass.ts'
 
 /** The high street has pedestrian crossings and stretches of planted guard
@@ -23,15 +23,10 @@ export function buffer(d:Builder){
 }
 type Address=[string,string,string,number,number]
 const signs:Address[]=[
-  ['WN3','青梅街道 ↓','商店街 →',10,2.81],['Bend','← 高円寺南三','新高円寺駅 ↓',6,3.96],
-  ['Gate','ルック ↑','新高円寺駅 →',12,3.985],['WB','新高円寺駅 →','松ノ木 ↓',2,8.637],
-  ['EN1','← 商店街','青梅街道 ↓',10,2.91],['SouthC','← 梅里横丁','青梅街道 ↑',6,3.33],
-  ['EastWalk','庫裡 →','学校 ↘',10,2.97],['SouthA','駅 ↑','梅里一丁目 →',7,2.963],
-  ['WAve','← 五日市街道','児童遊園 ↓',2,4.833],['WestEnd','公園 →','青梅街道 ↑',6,3.39],
-  ['Garden','公園 →','駅 ↗',10,3.335],['Soccer','正門 →','← 松ノ木',10,3.58],
-  ['Bell','正門 ↑','梅里 →',2,3.49],['Sun','駅・公園 ↑','梅里 →',6,3.648],
-  ['EastLane','← 秀華高校','梅里一丁目 ↑',14,3.391],['EastTurn','← 参道','青梅街道 ↑',6,3.69],
-  ['Orange','松ノ木 ↓','駅 →',10,3.329],['EN4','← 商店街','駅 ↓',6,3.268]
+  ['Bend','← 高円寺南三','新高円寺駅 ↓',6,3.96],
+  ['EastWalk','庫裡 ↗','← 学校',10,2.97],['SouthA','駅 ↑','梅里一丁目 →',7,2.963],
+  ['Garden','公園 →','駅 ↑',10,3.335],['Sun','駅・公園 ↑','梅里 →',6,3.648],
+  ['EastLane','← 秀華高校','梅里一丁目 ↑',14,3.391],['EastTurn','← 参道','青梅街道 ↑',6,3.69]
 ]
 export const signsPlaced:{point:V2,a:string,b:string}[]=[]
 export const wiresPlaced:V2[][]=[]
@@ -93,8 +88,8 @@ export function furniture(d:Builder){
   }
   for(const [k,q]of lanes.entries()){
     const {length,width,at}=q
-    if(length<7.55||q.key==='ome'||q.road==='link'||q.key==='school'&&q.a[1]<64)continue
-    const busy=q.key==='look',wide=q.road==='curve'
+    if(length<7.55||q.key==='ome'||q.key==='school'&&q.a[1]<64)continue
+    const busy=q.key==='look',wide=q.road==='main'
     const side=k%3===2?1:-1
     if(!busy&&length>17){
       const cable:V2[]=[],n=Math.ceil(length/16.162)
@@ -152,6 +147,33 @@ export function furniture(d:Builder){
       }
     }
     if(seed%3===1)add(seed%5?'hose':'laundry',v.point(0,-v.depth-1.177),yaw+Math.PI,.811,dims(.79,.611),undefined,.669)
+  }
+  // The avenue keeps its trees and lamps on the way out, and there is green
+  // between the houses that only look on.
+  const beyond=(p:V2,r:number)=>{
+    if(g.things.some(t=>contains(t,...p,r))||g.land.some(t=>contains(t,...p,r+.6)))return false
+    if(outerLanes.some(q=>{
+      const t=Math.min(q.length,Math.max(0,(p[0]-q.a[0])*q.dx+(p[1]-q.a[1])*q.dz))
+      return dist(p,q.at(t))<q.width/2+(q.road==='main'?2.1:.3)+r
+    }))return false
+    return !items.some(item=>dist(p,item.p)<item.r+r+1.9)
+  }
+  const plant=(style:string,p:V2,yaw:number,size:number,r:number)=>{
+    if(!beyond(p,r))return
+    d.prop(style,...p,yaw,size)
+    items.push({p,r})
+  }
+  for(let i=0;i<24;i++)for(const side of [-1,1]){
+    const x=-125.484+i*7.896+.69*side
+    if(x>-107&&x<57){
+      plant('tree',[x,-6.5+7.443*side],0,.993+.041*(i%4),.3)
+      if(i%2===0)plant('twin',[x+3.923,-6.5+7.344*side],side*Math.PI/2,1,.2)
+    }
+  }
+  for(let k=0;k<420;k++){
+    const x=-104+160*((k*.6180339+.317)%1),z=-96+212*((k*.819273+.171)%1)
+    if(Math.abs(z+6.5)<12.3||d.plan.lots.every(l=>distance(x,z,l.bounds)>4.1))continue
+    plant('tree',[x,z],0,.871+.077*(k%5),.55)
   }
   // Clusters follow the western ridgeline and sheltered garden courts.
   for(let k=0;k<294;k++){

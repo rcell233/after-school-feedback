@@ -38,6 +38,22 @@ export const galleryWalls:Rect[]=[
 ]
 export const porchSteps=3,going=(porch[3]-porch[2])/porchSteps,rise=(porchY-gateY)/porchSteps
 function containsRect(x:number,z:number,[l,r,n,s]:Rect){return x>=l&&x<=r&&z>=n&&z<=s}
+const ease=(n:number)=>{const f=Math.max(0,Math.min(1,n));return f*f*(3-2*f)}
+/** The park stands on a retaining wall beside the tracks. The hill runs
+ * out to the north and the south, and the wall comes down with it. */
+export const hillEnds:V2=[-104,4],plainY=.717
+const flank=(z:number)=>Math.min(ease((z-hillEnds[0])/42),ease((hillEnds[1]-z)/20.8))
+export const wallTop=(z:number)=>plainY+(gateY-.247-plainY)*flank(z)
+export function hillside(x:number,z:number){
+  const west=Math.max(0,-143.966-x),north=Math.max(0,-45.042-z)*ease((-129.1-x)/11.7)
+  const d=Math.sqrt(.18*west*west+.14*north*north)
+  const swale=.6*Math.sin(z*.48+x*.241)+.4*Math.cos(z*.29-x*.41)
+  const hill=gateY-.247+Math.min(d,12.1)+ease(d/3.22)*swale
+  const plain=plainY+8.7*ease((-149.5-x)/37)+.23*Math.sin(x*.21+z*.083)*ease((-131-x)/4)
+  // The raised lawn beside the pergola is the crest of the south bank.
+  const crest=1.13*ease((x+146.4)/2.6)*ease((-130.2-x)/3.4)*ease((z+16.99)/.19)*ease((-8.7-z)/8)
+  return plain+(hill-plain)*flank(z)+crest
+}
 export function gongenY(x:number,z:number){
   if(!containsRect(x,z,gongenBounds))return 0
   if(containsRect(x,z,porch))return gateY+rise*Math.min(porchSteps,1+Math.floor((porch[3]-z)/going+1e-7))

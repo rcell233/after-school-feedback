@@ -22,7 +22,9 @@ export default defineConfig({
         manualChunks(id, {getModuleInfo}) {
           const p = id.replace(/\\/g, '/')
           if (p.includes('/node_modules/three/')) return 'three'
-          if (p.includes('/src/ui/')) return 'cartography'
+          // Only the plain map tables. The pages of the interface use the live
+          // world and belong to the entry.
+          if (/\/src\/ui\/(cartography\w*|atlasRoute|mapSheets)\.ts$/.test(p)) return 'cartography'
           // Shared primitives are used by both the baked streets and the
           // live sets. Rollup otherwise chooses the first importing chunk,
           // which can create a city <-> scenes initialization cycle.

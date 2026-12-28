@@ -7,6 +7,7 @@ import {aluminium,white} from './schoolTrim'
 import {hedge,tree,pot} from './green'
 import {pane} from './architecture'
 import {fence} from './city'
+import {house} from '../city/outskirts'
 
 const trim=metal('cbc5bd'),cream='f6efdd'
 
@@ -16,6 +17,21 @@ const trim=metal('cbc5bd'),cream='f6efdd'
 function grounds(b:Kit){
     // Ground-level campus slab spanning beneath the west wing, stairwell & east courtyard
     b.box(0,-.38,15.5,64,.36,74,repeat('d7ccb4','pavement',18,16))
+    // South of the wing: the garden, the wall of the school, the street
+    // behind it and the first row of houses. The ground broke off here in
+    // front of whoever looked down the corridor.
+    b.box(0,-.38,72.5,64,.36,40,repeat('d7ccb4','pavement',18,8.65))
+    b.flat(-14.4,-.15,46.1,33,11.6,repeat('7d9670','grass',17.4,6))
+    b.flat(-6.8,-.14,42.6,14.2,2.2,repeat('dcd2ba','paver',9,1.8,.18))
+    b.flat(13.6,-.15,46.1,17,11.6,repeat('7d9670','grass',9,6))
+    hedge(b,-7,-.15,44.6,12.6,1.25,true,427,.88)
+    hedge(b,12.6,-.15,51.4,14.2,1.25,true,163,.88)
+    for(const [x,z,h,seed] of [[-21.4,46.3,8.1,734],[-13.1,49.2,7.4,845],[-4.8,49.8,7.9,618],[5.2,48.1,6.8,233],[17.9,47.2,7.7,391]])tree(b,x,-.15,z,h,seed,seed%2,.88)
+    b.box(0,.72,54.4,64,1.86,.26,repeat('cdbfae','concrete',18,.6))
+    b.box(0,1.69,54.4,64,.09,.39,trim)
+    b.flat(0,-.17,59.1,64,6.2,repeat('8a8894','road',17,1.7))
+    for(const z of [56.3,61.9])b.flat(0,-.16,z,64,.13,cream)
+    for(let i=0;i<7;i++)house(b,-27.3+i*9.1,-.2,68.4+(i%3)*.7,7.7,5.6+(i*5%3)*.6,7.9,0,31+i)
     // West wing. The parapet meets the stair enclosure at x = -2.
     b.box(-8.2,1.65,7.8,12.4,3.7,15.4,repeat('e2d8c5','stucco',6,2))
     b.flat(-8.2,3.52,7.8,12.4,15.4,repeat('b2afa8','concrete',7,8))

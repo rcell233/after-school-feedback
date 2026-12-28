@@ -13,7 +13,7 @@ const rise=.183,run=.306,landing=1.338,lower=.62,per=12
 const halfHigh=per*rise,halfRun=per*run,upper=lower+halfRun+landing,high=halfHigh*2
 const exit=10.295
 export function flightGround(z:number){
-  return (clamp(Math.ceil((z-lower)/run),0,12)+clamp(Math.ceil((z-upper)/run),0,12))*rise
+  return (clamp(Math.ceil((z-lower)/run),0,per)+clamp(Math.ceil((z-upper)/run),0,per))*rise
 }
 function treads(b:Kit){
   for(let i=0;i<2;i++){
@@ -30,7 +30,7 @@ function treads(b:Kit){
       b.line([[x,h+.907,origin-.594],[x,h+.907,origin],[x,h+halfHigh+.907,origin+halfRun],[x,h+halfHigh+.907,origin+halfRun+.717]],.022,steel)
       for(let z of [origin,origin+halfRun])b.cyl(x,h+(origin===z?1.012:1.012+halfHigh),z,.049,.086,steel,9)
     },{padding:.423,releasePadding:.213}))
-    for(let j=0;j<12;j++){
+    for(let j=0;j<per;j++){
       const y=h+(j+1)*rise,z=origin+(j+.5)*run
       const cap=.029,body=rise-cap*.5
       b.box(0,y-rise+body*.5,z,3.478,body,run,repeat('9c5847','wood',2,.414,.274))

@@ -134,7 +134,8 @@ export function westPass(w:World){
         b.label(x,y-.159,climb+.093,width-.214,.127,key,'f7f4db','',.779)
       }
     },.651)
-    b.flat(highEast,baseDeck+.016,-23.327,.722,1.328,b.art.label('西 口 →','ffffe8','478076',.11,2.643,51),-half)
+    // Read across the railway, like the gates: the flight to the west exit is on the left.
+    b.flat(highEast,baseDeck+.016,-23.327,1.328,.502,b.art.label('← 西 口','ffffe8','478076',.11,2.643,51),half)
     terminalRoof(b)
     b.section('West passage portal',()=>{
       for(let s of [-1,1]){

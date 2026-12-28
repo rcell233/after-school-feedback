@@ -229,9 +229,10 @@ export function ochagate(w:World){
   timeline(b,.161,.008,.008,0,16)
   timeline(b,5.085,.008,-.334,half,13)
   timeline(b,5.406,.008,-4.271,0,3)
-  b.at(4.614,0,-2.741,-half,()=>{
-    floorGuide(b,0,.016,0,'← 中央線　　出口 →','356050',3.029)
-  })
+  // Read across the railway like every sign below, one on either side of
+  // the tactile line and clear of the office: platforms left, street right.
+  for(const [x,z,text] of [[4.387,-1.066,'出口 →'],[4.387,-4.271,'← 中央線']] as const)
+    b.at(x,.035,z,PI,()=>b.flat(0,0,0,1.146,.402,b.art.label(text,'f6f4df','356050',.134,2.851,44)))
   for(const [i,z] of bridges.entries()){
     gateStairs(b,z)
     b.section('Gate to platforms '+i,()=>{
@@ -329,7 +330,7 @@ export function jc03(w:World){
   w.entry={x:-9.672,z:.227,dir:0}
   w.bounds=[-12.562,17.072,-2.114,2.114]
   w.restrict=(x,z)=>x> -12.379||Math.abs(z)<1.039
-  w.camera([-9.038,1.427,-.561],11.441,30.943,3.346,{fov:26.318,followX:.972,followZ:.458,xMin:-12.251,xMax:16.942,zMin:-1.202,zMax:1.161})
+  w.camera([-9.038,1.427,.561],11.441,30.943,183.346,{fov:26.318,followX:.972,followZ:.458,xMin:-12.251,xMax:16.942,zMin:-1.161,zMax:1.202})
   outdoor(w,{center:[-1.624,1.729,0],span:38.414,focus:1.358,falloff:1.121,blur:1.352,fog:[23.611,58.833],
     look:m=>({exposure:1.072,actor:.814,bloom:.239,power:m==='night'?.411:m==='sunset'?1.619:1.327})})
   // The track centres are surveyed in the street coordinate system and
@@ -345,16 +346,16 @@ export function jc03(w:World){
   b.box(5.061,-.021,2.441,35.243,.048,.478,repeat('c1bdb7','blinds',72,.417))
   b.box(5.061,-.003,2.441,35.243,.031,.072,'fff4ce')
   for(let x=-9.624;x<10;x+=6.416){
-    b.flat(x,.022,2.158,.441,.118,b.art.label('4','ffffff',orange,.24,2.1,22))
+    b.at(x,0,2.158,PI,()=>b.flat(0,.022,0,.441,.118,b.art.label('4','ffffff',orange,.24,2.1,22)))
   }
   b.box(-4.984,-1.773,0,140,.665,11.503,repeat('897d77','road',54.8,4.482))
   jrCutting(b)
   marks(w,id)
   highCanopy(w,id)
   lineTraffic(w,2)
-  stationBench(w,14.535,.024,'846c5a')
+  stationBench(w,14.535,.024,'846c5a',-1)
   for(const x of [-10.698,-3.194,3.194,9.61])
-    b.at(x,0,-.247,-half,()=>floorGuide(b,0,.016,0,'↓ 御茶ノ水橋口','376353',2.364))
+    b.at(x,0,-.247,PI,()=>floorGuide(b,0,.016,0,'御茶ノ水橋口 →','376353',2.364))
   parapet(b,17.368,.004,-2.145,4.29,0,-half,true)
   b.at(17.288,.709,.057,-half,()=>b.label(0,0,0,1.867,.341,'ホーム延伸工事','fdf9d3','d3663c',.237))
   b.section('Exit to bridge',()=>{
@@ -390,8 +391,10 @@ export function jc03(w:World){
   })
   const color=straw
   for(let x of [-6.415,0,6.415]){
-    b.box(x-.107,2.089,-.875,.204,.273,.082,color)
-    b.label(x-.106,2.091,-.829,.167,.175,'4','fff4d6','',.5)
+    b.at(x,0,-1.102,PI,()=>{
+      b.box(-.107,2.089,.227,.204,.273,.082,color)
+      b.label(-.106,2.091,.273,.167,.175,'4','fff4d6','',.5)
+    })
   }
-  w.inspect('御茶之水的站名牌',5.894,.313,['楼梯尽头向左走就是御茶之水桥口。要找乐器店，出站后沿着大路往南。'],'神田川上的车站',1.257)
+  w.inspect('御茶之水的站名牌',8.928,.313,['楼梯尽头向左走就是御茶之水桥口。要找乐器店，出站后沿着大路往南。'],'神田川上的车站',1.257)
 }

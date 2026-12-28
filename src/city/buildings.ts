@@ -10,6 +10,7 @@ import {contactEdges,streetGrade} from './housingGrade'
 import {volume,type Volume} from './mass'
 import {surugaRoom} from './surugaRooms'
 import {lightCase} from './shimoCraft'
+import {underLens} from './underLens'
 import {balconyDepth,shellSide} from './housing'
 import {roof} from './roofs'
 import {colours,type Colours} from './housingStyle'
@@ -84,6 +85,7 @@ export function townBuilding(w:World,lot:Lot){
       m.foundation+m.ceiling-.15,m.foundation+m.eave-1.29,side.yaw])
   }
   const id=s.register({label:lot.kind+'/'+lot.seed,boxes,entered,anticipate:true,
+    yields:lot.yields&&underLens(w,boxes,lot.yields),
     walkIn:lot.interior?'room':door?'kiosk':undefined,
     padding:lot.interior?.681:undefined,releasePadding:lot.interior?.291:undefined})
   const front=frontLayers(s,m,id)

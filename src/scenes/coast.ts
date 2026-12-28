@@ -105,7 +105,8 @@ export function umiNoIe(w:World){
       b.disc(-halfW+.726,.548,-4.097,.317,.027,'6c858a')
       for(let j=-4;j<=4;j++)b.box(-halfW+.726,.549+j*.063,-4.118,.578,.014,.026,chrome)
       b.face(-.671,1.536,-3.957,1.461,.664,sticker(8+i),PI)
-      b.label(-.101,h-.145,-3.94,width*.61,.276,name+' · EAST BEACH','fff6d7',accent,.3,PI)
+      // Below the eaves and clear of the lintel over the service door.
+      b.label(-.713,2.107,-3.957,width*.42,.268,name+' · EAST BEACH','fff6d7',accent,.3,PI)
       b.box(0,.658,-.263,width-.169,.862,.458,repeat('9a7760','wood',3,.716))
       b.box(0,1.126,-.247,width-.111,.102,.602,'e3caa0')
       b.face(-.143,1.554,-1.737,width*.819,1.793,shelf(i))
@@ -129,7 +130,11 @@ export function umiNoIe(w:World){
       const p=w.player
       const line=1-blend((Math.abs(p.x-u)-9.636)/5.326)
       const dir=blend((Math.cos(w.streetYaw)-.436)/.293)
-      return 1-line*dir*blend((p.z+5.821)/3.614)*(1-blend((p.z-7.036)/3.294))
+      // Out on the sand the whole row clears the foreground. Right at the
+      // counter only the hut that would hide the customer does.
+      const out=v-p.z,close=1-blend((Math.abs(p.x-u)-width*.5-.713)/1.217)
+      const row=line*blend((p.z+5.821)/3.614)*(1-blend((p.z-7.036)/3.294))
+      return 1-dir*Math.max(row,close*blend((out+.347)/.513)*(1-blend((out-9.2)/3.1)))
     })
     if(i===1||i===4)w.inspect(i===1?'夏天的价目表':'冰镇柠檬水',u,v-.496,i===1?
       ['浮圈、沙滩椅、淋浴间。','全套租一个下午，刚好是一天打工的钱。']:

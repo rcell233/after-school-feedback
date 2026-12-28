@@ -2,7 +2,7 @@ import {landmark} from '../city/landmarkShell'
 import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
 import {PI,half} from '../engine/math'
-import {lit,metal,paint,repeat} from '../engine/art'
+import {lit,metal,paint,repeat,type Paint} from '../engine/art'
 import {bronzeGate,gateGardens,islandBlocks,outerApproach,quayY,streetY,enoshimaY} from '../city/enoshimaSite'
 import {store} from './shops'
 import {passer} from './extras'
@@ -68,6 +68,18 @@ function seido(w:World){
   }),{overhead:true,hold:.32})
   w.inspect('青铜鸟居',x+bronzeGate.plaque[0],z+bronzeGate.plaque[1],['从桥上往山里看，先看见铜绿，后看见朱红。','抬起头，匾上写着「江島大明神」。'],'参道的铜绿',1.344)
 }
+const wingRise=(d:number)=>Math.min(1.137,d*.247)
+/** Two pitches of slate over a block that stands behind its own front.
+ * The ridge follows the street, like those of the shops before it. */
+function gable(b:Kit,w:number,d:number,y:number,rise:number,wall:Paint){
+  const run=d*.5+.217,k=Math.atan2(rise,run),slate=repeat('6b6466','shingle',w*.47,run*.73,.109)
+  b.shape(0,y,-d*.5,[[-d*.5,0],[d*.5,0],[0,rise-.053]],w-.013,wall,0,[0,half,0])
+  for(const s of [-1,1]){
+    b.box(0,y+rise*.5+.029,-d*.5+s*run*.5,w+.187,.113,Math.hypot(run,rise)+.047,slate,0,[s*k,0,0])
+    b.box(0,y+.019,-d*.5+s*(run-.011),w+.197,.089,.077,'8b7f78')
+  }
+  b.box(0,y+rise+.073,-d*.5,w+.211,.127,.207,'5b5a62')
+}
 /** A whole block behind the counter, with a service door and tiled eave.
  * The lower plinth absorbs the rise of the shopping street. */
 function wing(b:Kit,w:number,d:number,h:number,seed:number){
@@ -76,7 +88,7 @@ function wing(b:Kit,w:number,d:number,h:number,seed:number){
   b.box(0,1.899,-d*.5,w,3.941,d,tile)
   b.box(0,h*.392+.426,-d*.5,w-.119,h*.891,d-.047,tile)
   b.box(0,.412,-d*.5,w+.016,.931,d+.028,repeat('837970','concrete',w*.471,d*.373))
-  b.box(0,h,-d*.5,w+.104,.237,d+.147,repeat('796c65','shingle',w*.41,d*.372,.109))
+  gable(b,w,d,h-.043,wingRise(d),paint(col,'stucco'))
   b.at(0,0,-d-.012,PI,()=>{
     b.box(-w*.244,1.087,0,1.132,2.134,.085,'716c70')
     b.box(-w*.244,1.082,.074,.949,2.021,.072,repeat('a5a3a1','steel',1,2))
@@ -111,10 +123,10 @@ export function openingStreet(w:World){
     const y=enoshimaY(x-40,z-163.4)-streetY
     b.at(x-sign*.692,y,z,sign*half,()=>{
       b.box(0,-.459,-d/2,width,1.014,d,repeat('958677','sandstone',4,2))
-      landmark(w,b,title,[[0,-d/2,width-.036,d,0,6.834]],()=>{
+      landmark(w,b,title,[[0,-d/2,width-.036,d,0,7.624]],()=>{
       b.at(0,.044,0,0,()=>store(b,width-.073,{
         title,style:[8,4,7,10][i],accent,trim:'573d39',wall:i%2?'e8dfca':'e2c69c',shade:accent,
-        symbol:['江ノ島細工','生しらす','夫婦饅頭','湘南銘菓'][i],seed:[189,254,633,516][i],storeys:1,logotype:'KaiTi'
+        symbol:['江ノ島細工','生しらす','夫婦饅頭','湘南銘菓'][i],seed:[189,254,633,516][i],storeys:1,logotype:'KaiTi',pitched:true
       }))
       b.at(0,.008,-4.301,0,()=>wing(b,width-.038,d-4.301,4.814+i*.241,238+i))
       },.834,.315)
@@ -129,7 +141,7 @@ export function openingStreet(w:World){
     const east=i%2===0,front=east?r:l,d=r-l,width=s-n
     b.at(front+40,0,(n+s)/2+163.4,east?half:-half,()=>{
       const depth=Math.max(.47,d-4.103)
-      b.at(0,0,-d+depth,0,()=>landmark(w,b,'仲見世裏 '+i,[[0,-depth/2,width-.017,depth,0,6.221]],
+      b.at(0,0,-d+depth,0,()=>landmark(w,b,'仲見世裏 '+i,[[0,-depth/2,width-.017,depth,0,(i%3===0?4.377:5.828)+wingRise(depth)+.147]],
         ()=>wing(b,width-.017,depth,i%3===0?4.377:5.828,611+i),.782,.193))
     })
   }

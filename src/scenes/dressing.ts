@@ -114,11 +114,6 @@ export function lampStrip(w:World,x:number,y:number,z:number,length:number,c='ff
     for(let i=0;i<5;i++)glow(w,b.point(length*.2*(i-2),-.108,.046),1.33,c,.21)
   })
 }
-export function clockRadio(b:Kit,x:number,y:number,z:number){
-  b.base(x,y,z,.612,.208,.268,'3c3444',.018)
-  b.label(x,y+.114,z+.14,.46,.138,'18:42','ff8865','1d1525',1.67)
-  for(let i=0;i<4;i++) b.box(x-.171+i*.106,y+.21,z,.073,.021,.042,chrome)
-}
 export function ac(b:Kit,x:number,y:number,z:number){
   b.box(x,y,z,1.84,.573,.394,'d8d7db',.071)
   b.box(x,y+.042,z+.187,1.739,.304,.044,'f1ebde',.018)

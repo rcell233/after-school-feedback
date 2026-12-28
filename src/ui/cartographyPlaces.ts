@@ -18,7 +18,9 @@ import {survey} from '../city/surface'
 export type Kind='city'|'place'|'door'|'stair'|'shop'|'spot'|'free'
 export type Pin={
  key:string,kind:Kind,target:Target,label:string,sub:string,mark:V2,
- layer:string,country:District,rank:number,tone:string,icon:string,search:string
+ layer:string,country:District,rank:number,tone:string,icon:string,search:string,
+ /** Any point of the map: it has nothing to be called by. */
+ bare?:boolean
 }
 const glyphs:Partial<Record<Place,string>>={
  stage:'music',festival:'music',studio:'music',bar:'cup',backstage:'music',guitars:'music',guitars2:'music',
@@ -167,7 +169,7 @@ export function mapPoint(g:Game,d:District,layer:string,id:Place,point:V2):Pin|u
  const at=standable(id,target,layer===towerBase,.518,g)
  if(!at)return
  const label=guard?'道口等候区':'自选位置'
- return {key:'point',kind:'free',target:{id,at,title:label,base:layer===towerBase},label,mark:global(id,at),layer,country:d,rank:120,tone:rose,
+ return {key:'point',kind:'free',bare:!guard,target:{id,at,title:guard?label:undefined,base:layer===towerBase},label,mark:global(id,at),layer,country:d,rank:120,tone:rose,
    sub:shortName(id)+' · '+layer,icon:'pin',search:''}
 }
 export const targetLayer=(target:Target)=>layerOf(target.id,atBase(target))

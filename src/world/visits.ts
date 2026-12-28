@@ -95,13 +95,18 @@ export class Journey {
   }
 }
 
+const bedroom=(id:string)=>id==='room'||id==='closet'
 /** Episode 7. Both paths pass through the same door leaves as the player.
  * Leave the front of the fusuma clear for the walk to the amp. */
 export class Visit {
   members:Journey[]=[]
   upstairs=false
   host=0
+  /** From the bedroom the two at the gate are only hair in the corner of
+   * the picture. They come once it looks elsewhere, or on the way down. */
+  away:boolean
   constructor(private area:Neighbourhood){
+    this.away=bedroom(area.current.id)
     const home=area.cells.get('home')!,room=area.cells.get('room')!
     const shared:Mark[]=[
       ['home',2.722,1.34],['home',2.692,-1.899],
@@ -133,6 +138,12 @@ export class Visit {
   step(dt:number,s:Screen,canWalk:boolean){
     const w=this.area.current
     if(!canWalk||w.endPhoto)return
+    if(this.away!==bedroom(w.id)){
+      const home=this.area.cells.get('home'),below=!bedroom(w.id)&&w.id!=='upperhall'
+      if(below||!home||!this.members.some(m=>m.distance<.01&&this.area.inShot(home,m.a.x,m.a.z))){
+        this.away=bedroom(w.id);this.area.cast()
+      }
+    }
     if(this.upstairs){
       if(w.id==='genkan'||w.id==='living')this.host=Math.max(this.host,1)
       if(w.id==='upstairs')this.host=Math.max(this.host,2)

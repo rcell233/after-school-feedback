@@ -2,11 +2,9 @@ import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
 import {half,PI,rng} from '../engine/math'
 import {paint,repeat,metal} from '../engine/art'
-import {gutter,manhole} from './road'
-import {pot,blackPine,hedge} from './green'
 import {passer} from './extras'
 import {vermilion,cinnabar,brackets,palaceRoof,karahafu} from './temple'
-import {berthProps} from '../city/enoshimaEastPlan'
+import {alleyNotice,berthProps,blessing} from '../city/enoshimaEastPlan'
 import {quayY,streetY,seaY} from '../city/enoshimaSite'
 
 const metalCap=metal('687079',.437)
@@ -97,7 +95,8 @@ export function stoneGate(b:Kit,w:number,height:number,c='d8d5c8'){
   b.box(0,h+.022,0,w*1.483,.057,.337,'acafa8')
 }
 function prayerCourt(b:Kit){
-  b.at(-80.225,quayY,-149.749,0,()=>{
+  // Cars drive up to the gate at the end of the port road.
+  b.at(blessing.x,quayY,blessing.z,half,()=>{
     b.box(0,.041,-2.566,3.847,.119,5.061,repeat('c7b9a9','sandstone',2.764,3.946,.11))
     stoneGate(b,3.179,3.546)
     for(const s of [-1,1]){
@@ -134,39 +133,30 @@ function prayerCourt(b:Kit){
     b.flat(-1.412,1.023,-2.284,.64,.386,metal('69979a',.6))
   })
 }
-function street(b:Kit){
-  for(const [x,z,w,d]of [[-70.743,-145.427,30.517,3.156],[-76.525,-154.274,2.617,14.592],[-62.679,-141.24,4.02,11.76],[-65.555,-155.13,19.273,1.546]]){
-    b.flat(x,quayY-.009,z,w,d,repeat('b6a9a2','pavement',w*.638,d*.616,.194))
-  }
-  for(const k of [-146.817,-143.947])gutter(b,-70.784,quayY-.004,k,30.664)
-  for(const [x,z]of [[-71.471,-145.616],[-76.693,-155.994],[-63.317,-139.641]])manhole(b,x,quayY+.002,z,.337)
-  b.at(-76.481,quayY-.012,-154.559,half,()=>gutter(b,0,.013,-1.191,13.743))
-  // A white trail notice on the drain side of the alley. It faces people
-  // arriving from the harbour and remains legible on the return journey.
-  b.at(-75.356,quayY,-148.412,-1.042,()=>{
+/** A white trail notice at the mouth of the alley. It faces people who
+ * arrive from the harbour and remains legible on the return journey. */
+function alleySign(b:Kit){
+  const [x,z]=alleyNotice
+  b.at(x,quayY,z,.069,()=>{
     b.cyl(0,1.168,0,.072,2.336,'51555a',8)
     b.box(0,1.388,0,.336,1.664,.149,'f6f1de',.01)
     for(let i=0;i<6;i++)b.label(.006,2.042-i*.239,.081,.219,.234,'頂上へ行く道'[i],'363131','',.049,0,0,'KaiTi')
-    b.label(0,.762,.082,.221,.164,'↑','495262','',.148)
-    b.label(0,2.047,-.085,.273,.234,'東町','294059','',.032,PI)
+    b.label(0,.762,.082,.221,.164,'↗','495262','',.148)
+    b.label(0,2.047,-.085,.273,.234,'漁港','294059','',.032,PI)
     b.box(0,.188,0,.147,.379,.139,'858385')
-  })
-  b.at(-84.377,quayY,-153.067,0,()=>{
-    b.box(0,.205,0,2.288,.416,4.563,paint('8a877e','brick'))
-    b.flat(0,.416,0,2.173,4.511,paint('84a357','grass'))
-    b.rooted(-84.612,quayY+.344,-153.561,1.033,()=>blackPine(b,-.235,.344,-.494,5.827,655,.184))
-    hedge(b,0,.341,1.247,1.989,.776,true,861,.997)
-    pot(b,.424,.411,-1.476,.532,'a66e59')
+    b.ao(0,.004,0,.617,.443,.592)
   })
 }
 export function fishingDistrict(w:World){
   w.kit.at(40,-streetY,163.4,0,()=>{
     quayside(w.kit)
     prayerCourt(w.kit)
-    street(w.kit)
+    alleySign(w.kit)
   })
   const r=(x:number,z:number,t?:number,dir?:number):[number,number,number?,number?]=>[x+40,z+163.4,t,dir]
-  passer(w,11,[r(-68.57,-145.12,2.713,0),r(-75.891,-145.533),r(-76.535,-153.963),r(-76.691,-159.332,3.941,6),
-    r(-76.539,-155.176),r(-64.477,-155.328),r(-63.233,-155.091),r(-63.16,-145.78),r(-61.423,-144.742,2.048,4)],1.166)
-  w.inspect('墙柱上的小路标',-35.771,15.2,['写着「上山的路」。从这里穿过人家的后巷，越过石阶，就能到中津宫广场。','另一条岔路通向朱鸟居。'],'渔村的近路',1.144)
+  // From the berths through the alley to the slope, and back again.
+  passer(w,11,[r(-66.31,-119.247,2.713,4),r(-56.917,-119.632),r(-54.379,-126.713),r(-54.487,-138.624),r(-54.62,-152.013),
+    r(-52.916,-152.208),r(-43.914,-152.271,3.941,2),r(-52.704,-152.193),r(-54.447,-151.948),r(-54.516,-138.241),r(-54.327,-126.349),
+    r(-58.126,-119.927),r(-73.214,-119.419,2.048,4)],1.166)
+  w.inspect('墙柱上的小路标',alleyNotice[0]+41.127,alleyNotice[1]+164.219,['写着「上山的路」。从这里穿过店铺的后巷，绕开仲见世的人群，就能从半坡上冒出来。','再往上走，是朱红的鸟居。'],'渔村的近路',1.144)
 }

@@ -4,7 +4,6 @@ export const ids=['stage','bar','backstage','studio','steps','street','mural','p
 export type Place=typeof ids[number]
 export type Mode='day'|'sunset'|'night'|'rain'
 export const modes:Mode[]=['day','sunset','night','rain']
-export type Direction=0|1|2|3|4|5|6|7
 export type Maker=(w:World)=>void
 export type HotKind='talk'|'inspect'|'door'|'play'|'box'|'snap'|'ride'|'cat'|'light'|'listen'|'rest'|'guitar'|'closet'|'spot'
 export type Hot={

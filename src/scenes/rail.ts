@@ -256,7 +256,7 @@ export function track(b:Kit,z:number,y:number,span:number,roadWidth=0){
     }
   }
 }
-function gantry(b:Kit,p:Portal,y:number,h:number){
+function gantry(b:Kit,p:Portal,y:number,h:number,whole=false){
   const {x,left,right}=p,z=(left+right)*.5,width=right-left
   // A bearer across the ends of the sleepers ties both pole feet into
   // the track bed, even on curves and on narrow elevated decks.
@@ -279,7 +279,8 @@ function gantry(b:Kit,p:Portal,y:number,h:number){
         b.lathe(x,y+h+.692,v,postInsulator,'8b9287',7)
       }
     }
-    b.section('Rail mast '+x+'/'+s,support,{minOpacity:.35,hold:.11})
+    if(whole)support()
+    else b.section('Rail mast '+x+'/'+s,support,{minOpacity:.35,hold:.11})
   }
   for(let s of [-1,1]){
     for(let v of [y+h-.391,y+h])b.box(x+s*.151,v,z,.074,.065,width,beam)
@@ -294,12 +295,24 @@ const insulator:[number,number][]=[[0,0]]
 for(let i=0;i<6;i++)insulator.push([.094,.055*i+.009],[.048,.055*i+.053])
 insulator.push([0,.331])
 // Keep short ironwork on the truss. The contact and messenger leave the
-// same shoe in either direction. Include both terminal hangers.
-export function overheadLine(b:Kit,y:number,portals:Portal[],contact=normalContact){
+// same shoe in either direction. Include both terminal hangers. Over a
+// viaduct the portals are as high as the lens. With aside such a portal
+// comes out as a whole, masts, truss and hangers.
+export function overheadLine(b:Kit,y:number,portals:Portal[],contact=normalContact,aside?:(p:Portal)=>()=>boolean){
   const h=y+contact
   for(const [i,p] of portals.entries()){
-    if(!p.underDeck)gantry(b,p,y,contact+1.269)
     const {x,tracks}=p
+    const hanger=(z:number)=>{
+      b.box(x,h+.878,z,.388,.071,.139,steel)
+      b.lathe(x,h+.546,z,insulator,'887f82',7)
+      b.rod([x,h+.067,z],[x+.229,h+.814,z+.626],.022,line,5)
+      b.rod([x+.229,h+.814,z+.626],[x+.151,h+.879,z+.626],.027,steel,5)
+    }
+    if(aside&&!p.underDeck)b.section('Rail portal '+x,()=>{
+      gantry(b,p,y,contact+1.269,true)
+      tracks.forEach(hanger)
+    },{open:aside(p)})
+    else if(!p.underDeck)gantry(b,p,y,contact+1.269)
     for(const [j,z] of tracks.entries()){
       const lift=p.underDeck?.lift??.547
       if(p.underDeck){
@@ -309,12 +322,7 @@ export function overheadLine(b:Kit,y:number,portals:Portal[],contact=normalConta
         b.box(x,h+(start+end)*.5,z,.181,end-start,.137,steel)
         b.cyl(x,h+lift+.054,z,.062,.127,dark,8)
         for(const k of [0,1])b.cyl(x,h+lift+.034+k*.057,z,.09,.034,'a1a098',8)
-      }else{
-        b.box(x,h+.878,z,.388,.071,.139,steel)
-        b.lathe(x,h+.546,z,insulator,'887f82',7)
-        b.rod([x,h+.067,z],[x+.229,h+.814,z+.626],.022,line,5)
-        b.rod([x+.229,h+.814,z+.626],[x+.151,h+.879,z+.626],.027,steel,5)
-      }
+      }else if(!aside)hanger(z)
       b.box(x,h+lift,z,.14,.066,.093,dark)
       b.rod([x,h,z],[x,h+lift,z],.012,tar,5)
       if(!i)continue

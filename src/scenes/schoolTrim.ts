@@ -134,9 +134,18 @@ export function schoolSlide(w:World,id:string,x:number,z:number,yaw:number,width
   const shed=id==='backsteps'
   const h=glass?2.589:2.432
   const pane=paint('8c9fa9','glass',.581,-.234)
+  // Keep the track and jamb feet on the floor when a cut passes through
+  // the door. A visible rail ends exactly where the adjacent wall begins.
+  const sill=w.kit
+  sill.sight.fixed(()=>sill.at(x,0,z,yaw,()=>{
+    sill.box(0,.01,0,width+.212,.044,.356,aluminium)
+    for(const s of [-1,1]){
+      sill.box(0,.034,.053*s,width+.187,.012,.019,ink)
+      sill.box(s*(width*.5+.058),.105,0,.119,.21,.36,ink)
+      sill.box(s*(width*.5+.058),.214,0,.124,.029,.366,aluminium)
+    }
+  }))
   const frame=w.moving(b=>b.at(x,0,z,yaw,()=>{
-    b.box(0,.01,.013,width+.212,.044,.356,aluminium)
-    for(const s of [-1,1])b.box(0,.034,.053*s,width+.187,.012,.013,ink)
     const framing=(name:string,draw:()=>void,padding:number)=>{
       if(wall===undefined)b.section(id+' '+name,draw,{padding,releasePadding:.19})
       else b.sight.part(wall,'shell',draw)
@@ -171,30 +180,37 @@ export function schoolSlide(w:World,id:string,x:number,z:number,yaw:number,width
     const leaf=w.moving(b=>sight.part(slot,'shell',()=>{
       if(glass){
         for(let d of [-1,1])b.box(d*(u/2-.039),h*.492,0,.067,h-.051,.095,aluminium)
-        for(let y of [.099,1.019,h-.079])b.box(0,y,0,u-.016,y===.099?.14:.074,.097,aluminium)
+        for(let y of [1.019,h-.079])b.box(0,y,0,u-.016,.074,.097,aluminium)
         b.box(0,shed?.639:.541,0,u-.118,shed?1.214:.827,.045,repeat(shed?'616b70':'aeb9b8','blinds',2,1.26,.358))
-        b.face(0,1.762,.003,u-.128,h-1.159,{c:'91b2bb',tile:'plain',blend:true,glow:.176})
+        // The entrance uses the same frosted glass as its transom. Both
+        // leaves write depth, so a later pass for the shoe hall cannot
+        // replace one pane with a bright wall or a beam of light.
+        b.face(0,1.762,.003,u-.128,h-1.159,id==='arch'?pane:{c:'91b2bb',tile:'plain',blend:true,glow:.176})
         b.box(0,shed?1.228:1.325,0,u-.144,shed?.093:.062,.065,shed?ink:lit('cde8e7',.314))
       }else{
         b.box(0,h*.5,0,u-.024,h-.059,.09,metal('d8d6cf',.215),.02)
-        b.box(0,.139,0,u-.03,.137,.106,aluminium)
         b.box(-sign*u*.216,1.684,0,.197,1.309,.138,aluminium)
         b.box(-sign*u*.216,1.684,0,.139,1.25,.144,paint('a5b5c3','glass',.497,-.439))
       }
       const v=sign*((shed?.062:.144)-u/2)
       for(let s of [-1,1]){
-        if(shed){
-          b.box(v,1.122,.056*s,.055,.244,.042,ink)
-          b.box(v,1.12,.071*s,.022,.201,.033,aluminium)
+        // A recessed pull slides fully into the partition. Projecting
+        // handles poked through the noticeboard when the door was open.
+        if(!glass||shed){
+          b.box(v,1.122,.056*s,.079,.299,.027,ink)
+          b.box(v,1.12,.071*s,.028,.233,.024,aluminium)
           continue
         }
         b.line([[v,.844,.059*s],[v,.844,.171*s],[v,1.471,.171*s],[v,1.471,.056*s]],.024,aluminium)
         b.cyl(v,1.162,.17*s,.031,.395,paint('b06a41','wood',.364))
-        if(glass)b.label(0,1.461,.037*s,.469,.168,'← 開 →','fffbf4','497777',.145,s<0?PI:0)
+        b.label(0,1.461,.037*s,.469,.168,'← 開 →','fffbf4','497777',.145,s<0?PI:0)
       }
     }))
     if(fade)cutaway(w,leaf,fade)
-    leaf.rotation.y=yaw
+    // The bottom rail shows whether the opening is free even from the
+    // cut side of the room. Only its part outside the pocket is exposed.
+    const shoe=w.moving(b=>sight.fixed(()=>b.box(0,glass?.099:.139,0,u-.016,glass?.14:.137,.106,aluminium)))
+    shoe.rotation.y=leaf.rotation.y=yaw
     w.frames.push(()=>{
       const q=w.threshold(id)?.angle??0
       const d=(glass?sign*u*.5:0)+q*sign*(u+.067)
@@ -202,6 +218,10 @@ export function schoolSlide(w:World,id:string,x:number,z:number,yaw:number,width
       box[0]=x+Math.cos(yaw)*d+Math.sin(yaw)*t
       box[1]=z-Math.sin(yaw)*d+Math.cos(yaw)*t
       leaf.position.set(box[0],0,box[1])
+      const travel=q*(u+.067)
+      shoe.visible=travel<u-.01
+      shoe.scale.x=Math.max(0,1-travel/u)
+      shoe.position.set(box[0]-Math.cos(yaw)*sign*travel*.5,0,box[1]+Math.sin(yaw)*sign*travel*.5)
     })
   }
 }

@@ -57,11 +57,12 @@ export function shimoBlocks(d:Builder){
   // North of the railway. The cues at each junction are distinct even
   // when walking back: a bakery clock, bicycle repair, strings and records.
   building(211698,'bakery','E',[-6.51,-1.268,-16.995,-13.689],'パン工房',true)
-  building(194798,'repair','W',[-6.478,-1.018,-23.71,-21.69],'北沢輪店',true)
+  // Its roof is right below the lens of somebody in the park.
+  building(194798,'repair','W',[-6.478,-1.018,-23.71,-21.69],'北沢輪店',true).yields=[[-16,3.7,-40,-28.3]]
   building(6557,'row','E',[-14.861,-12.187,-25.28,-16.17])
   building(6567,'house','S',[-16.21,-8.1,-49.41,-42.41])
   building(6571,'nursery','S',[-6.71,4.85,-51.31,-42.21],'小さな庭')
-  building(6576,'row','W',[14.11,21.46,-40.14,-28.21])
+  building(6576,'row','S',[14.11,21.46,-40.14,-28.21])
   building(6582,'apartments','S',[24.05,36.8,-42.38,-33.44])
   building(220900,'shutter','W',[31.25,38.91,-30.57,-21.79],'赤い弦')
   building(6601,'house','S',[52.94,60.26,-31.42,-22.42])

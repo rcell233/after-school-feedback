@@ -134,14 +134,21 @@ export function umehill(w:World){
     const a=gx+side*1.561,h=w.height(a,gz)
     b.section('Umesato: gate pillar '+side,()=>{
       b.box(a,h+.132,gz,.518,.438,.492,plinth,.03)
-      b.box(a,h+1.576,gz,.292,2.762,.296,walnut)
-      b.box(a,h+2.224,gz,.446,.211,.444,cedar)
-      b.rod([a,h+1.838,gz],[a-side*.711,h+2.573,gz],.069,cedar,7)
+      b.box(a,h+1.082,gz,.292,1.774,.296,walnut)
+      b.box(a,h+1.984,gz,.317,.037,.321,cedar)
       b.box(a,h+1.456,gz+.181,.181,.886,.147,'96724e')
       b.label(a,h+1.458,gz+.262,.152,.744,side>0?'梅  林':'静  寂','ffe5b1','',.223,0,half,'serif')
     },.584)
   }
   const cap=w.moving(q=>q.section('Umesato: gate roof',()=>{
+    // The brackets go with the roof they carry. Left on their own they are
+    // two posts holding up their arms.
+    for(const side of [-1,1]){
+      const a=gx+side*1.561,h=w.height(a,gz)
+      q.box(a,h+2.463,gz,.292,.988,.296,walnut)
+      q.box(a,h+2.224,gz,.446,.211,.444,cedar)
+      q.rod([a,h+1.991,gz],[a-side*.683,h+2.573,gz],.069,cedar,7)
+    }
     q.box(gx,2.584,gz,4.171,.277,.389,walnut)
     roof(q,gx,2.926,gz,4.926,1.946,.584)
   },.461))
@@ -161,5 +168,5 @@ export function umehill(w:World){
   animal(w,1,[[u,v-.111],[u+.592,v-2.019],[u+2.013,v-2.141],[u+2.378,v-.216],[u,v+.488]],'钟楼下的猫',.908)
   sunShaft(w,[x+3.716,7.776,z+6.52],[u-.012,.138,v-.411],1.832,.197)
   const [px,pz]=local(w,[4.915,23.312])
-  passer(w,12,[[px,pz],[px+1.659,pz+7.366],[px+3.654,pz+19.668],[px+3.447,pz+13.54,1.61],[px+1.035,pz+4.518]],1.138,.991)
+  passer(w,12,[[px-.41,pz],[px-.362,pz+7.366],[px-.31,pz+17.471],[px+4.854,pz+19.668,1.61],[px+.147,pz+20.713],[px-.507,pz+4.518]],1.138,.991)
 }

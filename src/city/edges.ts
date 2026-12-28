@@ -85,6 +85,72 @@ export function divider(w:World,e:Divider){
       hedge(b,0,.299,0,L,h-.177,seed%3===0,seed,d*1.174)
       verge(b,0,.003,d*.461,L,.291,Math.ceil(L*4.91),seed)
       if(L>6)for(let i=0;i<L;i+=1.841)b.box(i-L/2,.434,0,.099,.872,d+.017,'786459')
+    }else if(style==='barrier'){
+      // Striped trestles close a street that goes on. They stand on the
+      // paving side by side, and a board in the middle says why.
+      const n=Math.max(1,Math.round(L/1.53)),pitch=L/n
+      const stripes=b.art.make('trestle',260,40,d=>{
+        d.fillStyle='#fff6e2';d.fillRect(0,0,260,40)
+        d.fillStyle='#ee7a32'
+        for(let j=-1;j<7;j++){
+          d.beginPath();d.moveTo(j*44,40);d.lineTo(j*44+22,40);d.lineTo(j*44+46,0);d.lineTo(j*44+24,0);d.fill()
+        }
+      },-.147)
+      for(let i=0;i<n;i++)b.at(((i+.5)/n-.5)*L,0,(i%2-.5)*.067,(r()-.5)*.061,()=>{
+        const w=Math.min(1.32,pitch-.13)
+        for(const s of [-1,1]){
+          for(const t of [-1,1])b.rod([s*(w*.5-.13),.021,t*.237],[s*(w*.5-.117),.873,t*.019],.021,metal('d9793c',.231),6)
+          b.box(s*(w*.5-.13),.036,0,.061,.052,.547,post)
+          b.cyl(s*(w*.5-.117),.913,0,.047,.085,lit('ffb347',.283),8,.039)
+        }
+        for(const [v,k] of [[.713,.203],[.423,.156]]){
+          b.box(0,v,0,w,k,.031,'dfd4bf')
+          b.face(0,v,.069,w,k,stripes)
+          b.face(0,v,-.069,w,k,stripes,PI)
+          b.box(0,v,0,w,k-.011,.131,'eadfc9')
+        }
+        b.ao(0,.004,0,w+.23,.853,.457,true)
+      })
+      if(L>3.9){
+        const u=n%2?pitch*.5:0
+        // It stands behind the trestles and is read over the top board.
+        b.at(u,0,.317,0,()=>{
+          for(const s of [-1,1]){
+            b.rod([s*.273,.017,0],[s*.273,1.647,0],.018,alloy,6)
+            b.box(s*.273,.031,0,.054,.043,.373,post)
+          }
+          b.box(0,1.269,0,.677,.838,.034,'fbf4e1',.011)
+          for(const s of [-1,1]){
+            const turn=s>0?0:PI,z=s*.0205
+            b.label(0,1.566,z,.613,.169,'通 行 止','fff4e4','cd4a39',.113,turn)
+            b.label(0,1.365,z,.597,.122,'歩道工事中','3a4157','',.061,turn)
+            b.label(0,1.197,z,.597,.079,'ご協力をお願いします','4d566b','',.061,turn)
+            b.box(0,1.016,z,.541,.152,.004,'f2c84e')
+            for(let j=-2;j<=2;j++)b.box(j*.112,1.016,z+s*.003,.041,.152,.004,'443f49',0,[0,0,-.517])
+          }
+        })
+      }
+    }else if(style==='gate'){
+      // A folding gate closes a private lane. The bars cross in a lattice,
+      // so the lane behind stays in view, and a plate says whose it is.
+      const bar=metal('aeb5b6',.514),n=Math.max(4,Math.round(L/.437)),pitch=(L-.31)/n,from=-L*.5+.155
+      for(const s of [-1,1]){
+        b.box(s*(L*.5-.061),h*.547,0,.122,h*1.094,.147,metal('6b7076',.42),.017)
+        b.box(s*(L*.5-.061),h*1.107,0,.143,.043,.168,'4f535c')
+      }
+      for(let i=0;i<=n;i++){
+        b.box(from+pitch*i,h*.5,0,.027,h*.853,.041,bar)
+        if(i%2===0)b.cyl(from+pitch*i,.047,0,.043,.037,'3c3f48',8,.043,[0,0,PI/2])
+      }
+      const rise=h*.731,span=pitch*2,k=Math.hypot(span,rise),tilt=Math.atan2(rise,span)
+      for(let i=0;i+2<=n;i++)for(const s of [-1,1])
+        b.box(from+pitch*(i+1),h*.5,s*.022,k,.021,.013,bar,0,[0,0,s*tilt])
+      for(const v of [h*.079,h*.921])b.box(0,v,0,L-.29,.033,.049,bar)
+      for(const s of [-1,1]){
+        b.box(0,h*.59,s*.047,1.063,.386,.013,'f4efe2')
+        b.label(0,h*.655,s*.055,.973,.141,'私 道 に つ き','b43f39','',.067,s>0?0:PI)
+        b.label(0,h*.521,s*.055,.973,.117,'通り抜けできません','37414f','',.067,s>0?0:PI)
+      }
     }else if(style==='rail'||style==='steel'){
       const guard=style==='rail'&&h<.976,iron=guard?metal('96867a'):alloy
       b.box(0,.068,0,L,.119,d+.033,'beb1a6')
@@ -120,18 +186,6 @@ export function divider(w:World,e:Divider){
         b.cyl(u,.5*k,.094,.046,k,sample(['b4aa6f','999964','d2b770'],r()),6)
         if(i%3===0)b.box(u,h*.776,.141,.058,.105,.034,'5a493c')
       }
-    }else if(style==='screen'){
-      const terraced=z>20.19
-      const colour=terraced?'b3b1a9':'a4adae'
-      b.box(0,h*.5,0,L,h,d,repeat(colour,'siding',L/1.527,h/1.346))
-      b.box(0,h,0,L+.027,.117,d+.097,post)
-      const n=Math.round(L/2.121)
-      for(let i=0;i<=n;i++){
-        const u=((i/(n||1))-.5)*L
-        b.box(u,h*.5,0,.113,h+.084,d+.143,metal('898895'))
-        if(i%4===2)b.face(u+.812,h*.63,-.161,1.376,.626,b.art.label(terraced?'緑地整備工事':'京 浜 急 行','34716e','f4f3e0',.161,2.563),PI)
-      }
-      verge(b,0,.006,-.167,L,.177,Math.ceil(L*7.819),seed)
     }else if(style==='bank'){
       b.box(0,.381*h,0,L,h*1.32,.91,repeat('92877e','sandstone',L/1.457,h*.871))
       b.box(0,h,0,L,.127,.981,'89756b')
@@ -168,7 +222,7 @@ export function divider(w:World,e:Divider){
     b.ao(0,.009,0,L*1.224,d+1.072,.463,true)
   })
   const picket=style==='rail'||style==='steel'
-  const solid=park||picket||planted||style==='hedge'||style==='screen'||style==='concrete'||style==='bamboo'||style==='brick'||style==='fence'
+  const solid=park||picket||planted||style==='hedge'||style==='concrete'||style==='bamboo'||style==='brick'||style==='fence'
   // Short rails on a raised quay can be at head height on the path below.
   // Test both the reflector and the lowest post against the sight corridor.
   const returnHeight=h+(style==='rail'&&h<.976?.257:.162)

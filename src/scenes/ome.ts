@@ -36,12 +36,13 @@ function umezato(w:World){
     b.box(0,1.253,-6.758,3.146,.074,.291,silver)
     b.box(0,.924,-6.624,3.061,.143,.048,red)
   })
-  // Camera-facing nameplate and wall lamps run along the north side.
-  // Keep the tall nameplate clear of the view into the actual stair.
-  b.at(front+.303,0,z-1.632,0,()=>{
+  // Cantilever the sign over the north rail, clear of the kiosk awning.
+  // Its posts stay behind the tile return and outside the stair opening.
+  b.at(front+.303,0,z-1.27,0,()=>{
     for(const u of [0,3.521]){
-      b.box(u,1.586,0,.141,3.164,.158,metal('aaa6ad'))
-      b.box(u,.367,0,.272,.724,.268,repeat('aaa49e','concrete',.3,.66))
+      b.box(u,1.586,-.362,.141,3.164,.158,metal('aaa6ad'))
+      b.box(u,.367,-.362,.272,.724,.268,repeat('aaa49e','concrete',.3,.66))
+      for(const y of [2.417,3.061])b.box(u,y,-.214,.141,.091,.315,steel)
     }
     b.box(1.757,2.739,0,3.971,1.083,.189,dark,.03)
     b.box(1.757,2.739,.101,3.898,1.007,.074,lit('eee9df',-.36))
@@ -61,7 +62,7 @@ function umezato(w:World){
   w.light.lamp([front+1.9,2.09,z-.981],warm,1.84,5.127)
   b.section('M03 · blue dispenser',()=>vending(w,5.872,.005,z-2.981,0,'3761b0',12,'WATER'))
   w.inspect('车站旁的自动贩卖机',5.586,z-2.18,['探进取物口，是一瓶没见过的弹珠汽水。','和昨天一样，她把硬币按顺序排在手心里。'],'上学的零钱',1.288)
-  timeline(b,1.607,.013,z,0,13)
+  timeline(b,front-.539-13*.328,.013,z,0,13)
   floorGuide(b,3.387,.038,z-1.001,'→ 梅里口','2b6d91',1.763)
 }
 const white=metal('efeadf')
@@ -73,10 +74,10 @@ export function ome(w:World){
   w.camera([1.416,1.807,7.6],13.603,19.194,-24.0,{followX:.799,followZ:.962,xMin:-128,xMax:93,zMin:-89,zMax:147,fov:25.64})
   outdoor(w,{span:46.763,center:[-.557,1.711,.08],fog:[26.717,58.776],focus:2.007,falloff:.934,blur:1.41,horizon:.687})
   umezato(w)
-  floorGuide(b,-.491,.038,16.86,'↙ 秀華高校 ・ 松ノ木','865060',2.717)
-  w.inspect('五日市街道的方向',-3.827,13.853,['青梅街道从这里分出一条斜路。','沿右侧人行道走到邮筒，再往里拐就是松之木。穿校服的人也往那边走。'],'校门外的岔路',1.723)
+  floorGuide(b,1.124,.038,16.634,'← 秀華高校 ・ 松ノ木','865060',2.717)
+  w.inspect('五日市街道的方向',-.491,16.86,['五日市街道从青梅街道一路向南。','沿街往南走，到路口右转，再往左拐。经过红邮筒和松之木公园，前面就是校门。'],'校门外的岔路',1.723)
   b.noCast(()=>{
-    b.section('Ome junction overhead sign',()=>locator(b,-7.46,5.61,-5.962,.238,'市ヶ谷　新宿','← 五日市街道　梅里','2c73bb',1.048,3.175),.67)
+    b.section('Ome junction overhead sign',()=>locator(b,-7.46,5.61,-5.962,0,'市ヶ谷　新宿 →','五日市街道　梅里 ↓','2c73bb',1.048,3.175),.67)
     b.cyl(-7.514,2.484,-5.949,.061,5.702,steel,9)
   })
   const [stopX,stopZ]=omeBusStop

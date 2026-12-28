@@ -36,12 +36,15 @@ function railGarden(b:Kit){
       const u=side===1?portal.right:portal.left
       b.box(portal.x,-1.226,u,.694,.437,.649,'777273')
     }
-    b.box(centre,-.668,side*10.755,length,1.422,6.569,repeat('81865a','grass',14,2))
+    // The bank toward the sea ends at the footway of the coastal highway.
+    // Only the one inland is deep enough for a lawn.
+    const lawn=side<0?1.583:6.569
+    b.box(centre,-.668,side*(7.47+lawn*.5),length,1.422,lawn,repeat('81865a','grass',14,lawn*.304))
     for(let i=0;i<10;i++){
       const x=-10.098+i*4.566
-      hedge(b,x,.044,side*8.209,4.577,.592+.073*(i%4),i%3===2,488+i,1.247)
+      hedge(b,x,.044,side*(side<0?8.139:8.209),4.577,.592+.073*(i%4),i%3===2,488+i,side<0?.957:1.247)
       const place=x+(i%2?.951:-.67)
-      tree(b,place,.039,side*(11.27+.312*(i%4)),3.729+(i%3)*.568,8838+i+(side>0?11:0),i%2,.967)
+      tree(b,place,.039,side*(side<0?8.293:11.27+.312*(i%4)),3.729+(i%3)*.568,8838+i+(side>0?11:0),i%2,side<0?.734:.967)
     }
   }
 }

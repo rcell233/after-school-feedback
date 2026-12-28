@@ -3,7 +3,7 @@ import type {Actor} from './actors'
 import type {Sound} from './sound'
 import type {Track} from './soundFiles'
 
-type Note={beat:number,side:number,hit:number}
+export type Note={beat:number,side:number,hit:number}
 type Arrangement={track:Track,title:string,bpm:number,stamp:string}
 const underground:Arrangement={track:'signal',title:'余晖信号',bpm:144,stamp:'最后一拍'}
 const matinee:Arrangement={track:'rooftop',title:'屋顶的晴空',bpm:162,stamp:'秀华祭安可'}

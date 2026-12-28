@@ -25,10 +25,12 @@ export function fusuma(b:Kit,x:number,y:number,z:number,w:number,h:number,owner:
       },{open:()=>owner.inPractice||-s*Math.sin(owner.streetYaw) < -.64,permanent:true})
       // Each leaf can cover the alcove from either side. Use its actual
       // track position, keeping the frame and the other leaf independent.
+      // Seen from behind the cupboard both leave with their lintel: alone
+      // they stood like a screen in front of whoever is in the room.
       const face=z+(s<0?.083:0)
       const box:Brick=[x+cx,face,w*.5,.066,y,y+h]
       const slot=b.sight.register({label:'Tatami room: fusuma '+s,leaf:true,
-        boxes:[box],open:()=>owner.inPractice,minOpacity:0,hold:.066})
+        boxes:[box],open:()=>owner.inPractice||-Math.cos(owner.streetYaw)>.44,minOpacity:0,hold:.066})
       const leaf=b.sight.part(slot,'shell',()=>owner.moving(b=>{
       // Keep the paper core and its print inside the top rail and
       // stiles. Leave the bottom edge seated in the original track.

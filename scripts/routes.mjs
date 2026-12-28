@@ -140,8 +140,8 @@ routes.avenue={mode:'day',steps:returnTrip([...emerge,...across],1.551)}
 routes.surface={mode:'day',steps:[...trip('platform','m03'),...returnTrip(emerge,1.663),...trip('m03','platform')]}
 
 const toLane=[
- ['ome',3.442,15.913],['ome',.526,15.388],['ome',-2.796,16.268],['ome',-4.991,19.136],
- ['itsuka',-.315,.458],['itsuka',-3.48,4.18],['itsuka',-6.864,8.793],['itsuka',-7.343,10.676],['itsuka',-7.409,14.715],
+ ['ome',3.442,15.913],['ome',.526,15.388],['ome',-4.215,15.97],['ome',-4.215,18.934],
+ ['itsuka',.763,.977],['itsuka',-3.48,.977],['itsuka',-7.413,.977],['itsuka',-7.413,8.793],['itsuka',-7.413,14.715],
  ['matsu',.046,.911],['matsu',.101,6.147],['matsu',-.443,11.934],['matsu',-.723,14.623]
 ]
 const swings=[
@@ -251,7 +251,7 @@ routes.bridge={mode:'day',steps:returnTrip(westGo,2.273)}
 const via=(...arr)=>arr.map(([x,z])=>['via',x,z])
 // Keep the shrine office, basin, prayer stair, tea terrace and the town
 // side of the shrine. The removed western rectangle is private hillside.
-const goNorth=via([-92.11,-30.218],[-91.031,-31.223],[-91.017,-41.64],[-95.541,-41.622],[-83.714,-41.605],[-74.021,-41.601],[-71.348,-51.517],[-77.221,-51.577],[-77.977,-55.806],[-84.305,-51.53],[-79.653,-48.213],[-77.221,-51.577],[-71.481,-72.524],[-79.961,-73.806],[-71.481,-72.524],[-71.323,-51.509],[-56.867,-51.569],[-55.414,-48.501],[-55.85,-41.044],[-56.174,-29.751],[-71.371,-29.894],[-73.722,-29.912],[-74.156,-40.21],[-76.918,-41.54],[-91.017,-41.64])
+const goNorth=via([-92.11,-30.218],[-91.031,-31.223],[-91.017,-41.64],[-95.541,-41.622],[-83.714,-41.605],[-74.021,-41.601],[-71.348,-51.517],[-77.221,-51.577],[-77.977,-55.806],[-84.305,-51.53],[-79.653,-48.213],[-77.221,-51.577],[-71.481,-72.524],[-79.961,-73.806],[-71.481,-72.524],[-71.323,-51.509],[-56.867,-51.569],[-55.414,-48.501],[-55.85,-41.044],[-56.174,-29.751],[-71.371,-29.894],[-73.722,-29.912],[-73.291,-40.21],[-76.918,-41.54],[-91.017,-41.64])
 routes.setoLoop={mode:'sunset',steps:[['flowers',1.947,1.011],['flowers',-.097,-2.79],...goNorth,...goNorth.slice().reverse(),['flowers',-.097,-2.79],['flowers',1.947,1.011]]}
 
 const parkway=[...westGo,...points([-133.972,-25.856],[-133.975,-27.169],[-133.976,-31.11],[-135.039,-31.632],[-135.039,-34.57],[-135.039,-31.411],[-133.973,-30.131],[-133.971,-27.27],[-140.823,-27.5]),...via([-142.526,-29.442],[-142.652,-40.234],[-138.648,-42.131],[-136.432,-42.906],[-130.992,-38.983],[-130.846,-30.58],[-133.955,-26.325],[-138.958,-26.834],[-139.954,-23.941])]
@@ -270,8 +270,9 @@ const fromShop=[...bookstore.slice(13,-1).reverse(),...intoK,['wait',1.77],...in
  ...bookstore.slice(0,13).reverse()]
 routes.toGuitar={mode:'day',steps:[...trip('platform','jc03'),...bookstore,['wait',1.184],...fromShop,...trip('jc03','platform')]}
 
-import {islandTrip,islandSections} from './island-walk.mjs'
+import {islandTrip,islandEastTrip,islandSections} from './island-walk.mjs'
 routes.island=islandTrip
+routes.islandEast={mode:'day',steps:[['approach',-1.44,45.58],...islandEastTrip.steps]}
 routes.islandRail={mode:'day',steps:[...trip('platform','oe16'),...islandTrip.steps,...trip('oe16','platform')]}
 routes.lift={mode:'day',steps:[['summit',-21.811,-211],...islandSections.enter,...islandSections.ascend,
   ...islandSections.descend,['summit',-21.811,-211],['wait',.94]]}
@@ -413,16 +414,11 @@ routes.familyEvening={mode:'night',steps:[
 
 
 
-// Branches beside the highway. Unlike the straight crossing to Benten,
-// these test the two side flights in both directions and at a standstill.
+// Beach side of the highway: down and up through the passage, over the
+// zebra crossing at the bridge mouth, a stop at the beach, and back.
 const underT=[['katase',.013,-2.162],...islandSections.katase]
 const dryWalk=(...points)=>points.map(([x,z])=>['ground',x,z])
-routes.r134={mode:'day',steps:[...underT,
-  ...dryWalk([-36.08,-16.327],[-39.741,-16.327]),['wait',.837],
-  // The centre stops a shoe short of the rail at x=-47.124. The
-  // hard limit, accounting for the railing and body, is x=-46.885.
-  ...dryWalk([-44.819,-16.341],[-46.874,-16.361]),['wait',.68],
-  ...dryWalk([-43.66,-16.305],[-37.244,-16.309],[-34.314,-16.346],
-    [-32.161,-16.346],[-28.467,-16.346],[-26.419,-16.344]),['wait',1.143],
-  ...dryWalk([-30.317,-16.321],[-34.321,-16.331]),...returnTrip(islandSections.subway,.978),
+routes.r134={mode:'day',steps:[...underT,...islandSections.subway,
+  ...returnTrip(dryWalk([-36.317,-25.65],[-40.764,-25.65],[-45.137,-25.63],[-45.391,-22.847],[-51.236,-20.313]),1.143),
+  ...islandSections.subway.slice().reverse(),
   ...underT.slice().reverse()]}

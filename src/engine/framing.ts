@@ -9,12 +9,12 @@ import {rad} from './math'
  * The director decides when a new shot is safe. The view eases between
  * these stable headings on a clock, independent of walking speed. */
 const compass={
-  home:0, tatami:90, biwa:-84, seto:80, keikyu:80,
+  home:0, tatami:90, biwa:-84, seto:80, keikyu:90,
   shimo:0, theatre:0, counter:-11, artwork:0, izakaya:0, cafe:0,
   keio:0,
   matsu:0, school:0, entrance:76, underground:0, subway:-90,
-  coast:5, ryugu:-84, lantern:170, seasideRail:-10,
-  ochano:-79, backstreet:-9, workshop:46, chuo:-10
+  coast:5, ryugu:-84, lantern:170, seasideRail:0,
+  ochano:-79, backstreet:-9, workshop:46, chuo:180
 } as const
 export type Setup=keyof typeof compass
 const main:Record<string,Setup>={
@@ -45,7 +45,6 @@ function defaultSetup(id:Place){return interior[id]??main[district(id)]??'home'}
 function setup(w:World,last?:Setup):Setup{
   const p=w.player,id=w.id
   const [x,z]=w.frame.global(p.x,p.z)
-  const h=w.frame.y+p.ground
   const area=(key:Setup,l:number,r:number,n:number,s:number,margin=1.45)=>{
     const e=last===key?margin:0
     return x>=l-e&&x<=r+e&&z>=n-e&&z<=s+e
@@ -83,12 +82,10 @@ function setup(w:World,last?:Setup):Setup{
     case 'hakkei':
       if(area('biwa',-59.13,-39.53,-61.54,-46.03,1.94))return 'biwa'
       if(area('seto',-91.36,-74.25,-60.61,-49.236,1.744))return 'seto'
-      // The hedge and the opening in the paving mark the entry to the
-      // bus court. Face the two flights together from here, including
-      // the return down the landing. Pedestrians outside the hedge keep
-      // their street axis. On the far side only the raised hall counts.
-      if(area('keikyu',-105.427,-92.25,-34.084,-21.684,1.451))return 'keikyu'
-      if(h>(last==='keikyu'?2.54:4.84)&&area('keikyu',-127.958,-99.88,-36.46,-12.548,1.29))return 'keikyu'
+      // Use the same approach and exit boundaries at both street and
+      // concourse level. The camera must already be across the rails
+      // before the walker reaches the stair.
+      if(court(w,'hakkei',last)?.key==='keikyu')return 'keikyu'
       return 'home'
     case 'shimokita':
       return 'shimo'
@@ -110,8 +107,16 @@ function setup(w:World,last?:Setup):Setup{
 }
 
 type Choice={key:Setup,bearing:number}
-/** For a through journey the incoming platform and its own street share a
- * bearing. Change the coach coordinates only when boarding the last service. */
+/** A railway is looked at from the side, on its platforms and in its halls:
+ * the rails run across the picture and the train to board stands behind the
+ * platform, doors towards the lens. The lines through Shimokitazawa, Koenji
+ * and Enoshima already lie across the view of their towns. */
+const across:Partial<Record<Place,Choice>>={
+  kk50:{key:'keikyu',bearing:90},
+  ochagate:{key:'chuo',bearing:180},jc03:{key:'chuo',bearing:180}
+}
+/** Fixed preserves one bearing over a district. Guided follows local
+ * approaches. Auto also frames individual rooms and shop counters. */
 export type FramingMode='guided'|'fixed'|'auto'
 // From the fusuma to the bottom riser, the stair runs across the picture.
 // Going down, keep this axis through all 17 steps. On the way back a toe
@@ -132,14 +137,14 @@ type Bounds=readonly [left:number,right:number,north:number,south:number]
 type Court=Choice&{enter:Bounds,hold:Bounds}
 const courts:Partial<Record<string,readonly Court[]>>={
   hakkei:[
+    // The Keikyu line runs north to south. The deck over it, both flights
+    // and the whole station square share the view across the platforms,
+    // with the station ahead. The hedge and the opening in the paving
+    // mark the entry. The street of the florist keeps its own axis.
+    {key:'keikyu',bearing:90,enter:[-128,-92.1,-36.3,-12.3],hold:[-129.4,-89,-38,-11]},
     // The pavement of Route 16 is east of x=-73.15. Turn only on the
     // approach beyond the base of the flight to the shrine.
     {key:'seto',bearing:90,enter:[-94.9,-75.47,-60.58,-48.2],hold:[-97.5,-73.58,-65.85,-45.85]}
-  ],
-  koenji:[
-    // Cross the actual school pillars. Hold through the sliding door and
-    // the side path to the festival, clear of the north-south public road.
-    {key:'entrance',bearing:90,enter:[-49.77,-38.97,56.48,65.63],hold:[-51.28,-37.48,55.7,67.19]}
   ],
   enoshima:[
     // Look back at the tiled arch from the ticket hall and forecourt.
@@ -156,7 +161,7 @@ const courts:Partial<Record<string,readonly Court[]>>={
 }
 function court(w:World,name:string,last?:Setup){
   const choices=courts[name]
-  if(!choices||!w.city&&w.id!=='foyer'&&w.id!=='fair')return
+  if(!choices||!w.city)return
   const [x,z]=w.frame.global(w.player.x,w.player.z)
   for(const slot of choices){
     const [l,r,n,s]=last===slot.key?slot.hold:slot.enter
@@ -171,12 +176,12 @@ function choice(w:World,mode:FramingMode,last?:Setup):Choice{
   if(q){
     const ref=q.arrival||currentPart(q.leg,q.progress).index===q.leg.sections.length-1?q.leg.to:q.at
     const key=defaultSetup(ref),d=districtFor(ref)
-    const target=automatic?compass[key]:fixed[d?.name??'']??-9
+    const target=automatic?compass[key]:(mode==='guided'?across[ref]?.bearing:undefined)??fixed[d?.name??'']??-9
     return {key,bearing:target-(d?.frames[ref]?.yaw??0)+w.frame.yaw}
   }
   const name=district(w.id)
   if(mode==='guided'){
-    const shot=court(w,name,last)
+    const shot=across[w.id]??court(w,name,last)
     if(shot)return shot
   }
   const key=automatic?setup(w,last):main[name]??'home'

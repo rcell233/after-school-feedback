@@ -1,4 +1,4 @@
-// OE16 concourse, the river bridge, three-arm R134 underpass and the
+// OE16 concourse, the river bridge, the straight R134 underpass and the
 // pedestrian sea bridge are distinct pieces of one street. A normal walk
 // uses only keys. The only button presses operate the observation lift.
 const foot=(...points)=>points.map(([x,z,t])=>t?['ground',x,z,t]:['ground',x,z])
@@ -55,22 +55,14 @@ export const islandTrip={mode:'day',steps:islandWalk}
 export const islandSections={platform,katase,subway,benten,nakamise,escar,enter,ascend,descend,stairs}
 
 // Optional, fully pedestrian loop from the south end of the sea bridge.
-// Higashimachi's quiet lanes, cemetery turn and flower square lead to
-// the stone steps. The return takes a different line at the fork.
+// It takes the alley behind the shops, then the stone steps all the way,
+// and goes on to the lookout on the far side of the garden.
 const eastHarbour=foot(
-  [-41.44,-117.82],[-41.269,-120.87],[-48.225,-121.19],[-60.871,-121.134],
-  [-62.633,-126.66],[-62.664,-134.558],[-62.668,-140.223],[-62.668,-145.279],
-  [-69.145,-145.381],[-76.343,-145.199],[-80.228,-146.817],[-80.228,-148.537],
-  [-76.611,-149.022],[-76.611,-155.488],[-76.611,-159.632],[-76.611,-162.271]
+  [-41.44,-117.82],[-41.269,-120.87],[-48.225,-121.19],[-53.917,-121.734],
+  [-54.417,-126.638],[-54.527,-138.941],[-54.796,-152.214],[-48.613,-152.253],[-43.681,-152.214],
+  [-40.664,-160.761],[-40.421,-164.897]
 )
-const eastStones=foot(
-  [-76.611,-168.427],[-73.681,-168.436],[-73.681,-172.135],[-73.681,-177.391],
-  [-71.417,-178.212],[-71.417,-181.071],[-71.417,-187.289],[-71.417,-191.673],
-  [-74.332,-191.777],[-74.218,-192.061],[-71.121,-191.781],[-66.184,-191.923],
-  [-63.405,-192.038],[-60.382,-192.377],[-57.515,-193.617],[-57.515,-199.283],
-  [-57.515,-205.821],[-53.355,-207.369],[-47.389,-207.362],[-40.421,-207.362],
-  [-36.701,-207.362],[-36.746,-212.384],[-36.778,-216.381],[-37.394,-221.309]
-)
+const toLookout=foot([-36.746,-212.384],[-36.778,-216.381],[-37.394,-221.309])
 const kamegaoka=foot(
   [-38.037,-222.794],[-38.186,-224.569],[-38.318,-227.184],[-40.077,-227.336],[-42.291,-227.353],[-42.946,-228.627],
   [-42.132,-232.679],[-39.655,-235.454],[-39.337,-239.576]
@@ -79,12 +71,8 @@ const viaTea=foot(
   [-39.277,-235.437],[-37.627,-231.215],[-33.109,-230.103],[-29.016,-229.296],
   [-29.096,-226.517],[-32.546,-225.972],[-36.237,-224.597],[-37.394,-221.309]
 )
-const secondFork=foot(
-  [-67.594,-177.417],[-62.775,-177.227],[-60.313,-176.895],[-60.313,-171.328],
-  [-60.313,-166.198],[-53.137,-165.81],[-48.978,-165.699],[-44.778,-166.227],
-  [-41.636,-166.219],[-40.421,-165.298]
-)
-export const islandEastOut=[...eastHarbour,...eastStones,...kamegaoka]
-export const islandEastBack=[...viaTea,...reverse(eastStones.slice(4,-1)),...secondFork,...reverse(nakamise),...reverse(benten.slice(-1))]
+const onFoot=stairs.slice(4)
+export const islandEastOut=[...eastHarbour,...reverse(onFoot),...toLookout,...kamegaoka]
+export const islandEastBack=[...viaTea,...reverse(toLookout.slice(0,-1)),...onFoot,...reverse(nakamise),...reverse(benten.slice(-1))]
 export const islandEast=[...islandEastOut,['wait',2.113],...islandEastBack]
 export const islandEastTrip={mode:'day',steps:islandEast}

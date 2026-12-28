@@ -86,17 +86,25 @@ function roadWall(b:Kit){
     })
   }
 }
+const upperCourt:Polygon=[[rearX,southEdge],[-95.307,southEdge],[-95.438,-54.917],[-94.663,-57.396],[-94.092,-59.361],
+  [-93.435,-60.863],[-92.283,-62.368],[-89.651,-63.923],[-86.467,-64.777],[rearX,-65.317]]
+const upperShelf:Polygon=[[leftShelf[1],southEdge],[-95.307,southEdge],[-95.283,-47.248],[-94.431,-45.516],[-94.976,leftShelf[3]],[leftShelf[1],leftShelf[3]]]
 function site(b:Kit){
   const [x0,x1,z0,z1]=setoBounds
   const pads:[Rect,number,string][]=[
-    [setoBounds,0,'beb3a4'],[[x0,gateX,z0,z1],low,'d5c4a7'],
-    [[x0,rearX,z0,southEdge],high,'c5b59a'],[leftShelf,high,'baa990'],[shrineRock,flowerY,'ad9d8a']
+    [setoBounds,0,'beb3a4'],[[x0,gateX,z0,z1],low,'d5c4a7'],[shrineRock,flowerY,'ad9d8a']
   ]
   b.rooted(0,0,0,-1,()=>{
     for(const [f,y,c] of pads){
       const bottom=y===0?-.32:y===low?-.053:y===high?low-.022:high-.018
       slab(b,f,y-.003,y-bottom,repeat('938576','sandstone',(f[1]-f[0])*.43,2.256))
       plane(b,f,y,repeat(c,'sand',(f[1]-f[0])*.431,(f[3]-f[2])*.435))
+    }
+    // The upper court ends at the foot of the bluff. With the trees cut
+    // away its mossy base stays visible instead of a bare plain of sand.
+    for(const [f,c] of [[upperCourt,'c5b59a'],[upperShelf,'baa990']] as const){
+      polygon(b,f,low-.022,high-low,repeat('938576','sandstone',.43,.43))
+      polygon(b,f,high-.026,.026,repeat(c,'sand',.431,.435))
     }
     for(const [l,r,h] of [[gateX+.99,x1,0],[rearX+2.29,gateX,low],[-83.338,rearX,high]]){
       const count=Math.ceil((r-l)/.808)

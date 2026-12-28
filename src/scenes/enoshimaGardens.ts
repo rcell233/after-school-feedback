@@ -90,7 +90,7 @@ function hall(b:Kit,name:string,s:number){
     b.ao(0,.017,0,6.324,5.362,.643,true)
   },s)
 }
-function fanPalm(b:Kit,x:number,y:number,z:number,h:number,seed:number){
+export function fanPalm(b:Kit,x:number,y:number,z:number,h:number,seed:number){
   const rnd=rng(seed),lean=(rnd()-.5)*.108
   b.at(x,y,z,[0,rnd()*PI,lean],()=>{
     b.cyl(0,h*.5,0,.21,h,repeat('a97f5d','bark',1.334,h*.53),10,.117)

@@ -11,7 +11,7 @@ export const checkRoutes=base=>withHost(base,async p=>{
    const text=await p.evaluate(async([from,to])=>{
      inspect(from);panel.external(to);panel.overview()
      await readyForCapture()
-     return document.querySelector('.am-summary')?.innerText
+     return panel.summary
    },[from,to])
    assert.ok(text?.includes('换乘 '+changes+' 次'),from+' → '+to+' '+text)
  }

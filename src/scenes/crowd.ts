@@ -1,3 +1,4 @@
+import type {Object3D} from 'three'
 import type {Kit} from '../engine/geometry'
 import type {World} from '../world/world'
 import {PI,rng,sample,type V3} from '../engine/math'
@@ -72,6 +73,16 @@ function spectator(b:Kit,j:number):Dye{
   })
 }
 
+/** Painted figures are flat. Seen from the side of the hall a row of them
+ * was a bunch of sticks, so they stand in four sets an eighth of a turn
+ * apart and only the one that faces the lens is there. */
+export function facing(w:World,parent:Object3D,draw:(b:Kit,turn:number)=>void){
+  const sets=[0,1,2,3].map(n=>w.moving(b=>draw(b,n*PI/4),parent))
+  w.frames.push(()=>{
+    const n=((Math.round(w.streetYaw/(PI/4))%4)+4)%4
+    for(const [i,g] of sets.entries())g.visible=i===n
+  })
+}
 /** Loose phases, not a single wall of moving heads. Each section has its own
  * shadows, sway and glow stick pivot anchored at shoulder height. */
 export function audience(w:World,visible:()=>boolean){
@@ -88,11 +99,11 @@ export function audience(w:World,visible:()=>boolean){
   }
   for(const [k,line] of rows.entries()){
     const g=w.moving(b=>{
-      for(let [x,z,h,p] of line){
-        b.face(x,h*.502,z,h*42/64,h,p,r()*.101-.049)
-        b.ao(x,.003,z,.991,.802,.752)
-      }
+      for(let [x,z] of line)b.ao(x,.003,z,.991,.802,.752)
     },root)
+    facing(w,g,(b,turn)=>{
+      for(let [x,z,h,p] of line)b.face(x,h*.502,z,h*42/64,h,p,turn+.05*Math.sin(x*41+z*17))
+    })
     w.frames.push((dt,t,beat)=>{
       const amp=w.show?.127:.021
       g.position.y=amp*Math.max(0,Math.cos(beat*PI*2+k*.619))**2

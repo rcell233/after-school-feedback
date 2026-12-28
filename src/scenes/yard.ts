@@ -115,16 +115,10 @@ function paving(w:World){
     b.box(s*(cap+.071),bottom+.706,.839,.162,.054,1.744,rail)
     b.ao(s*(cap+.127),bottom+.023,.873,.874,2.213,.56,true)
     w.block(s*(cap+.081),.833,.167,1.696,.16)
-    const x=s===1?2.613:-2.916
-    const width=s===1?3.496:4.081
-    const wall=w.moving(b=>b.section('Courtyard: passage wing',()=>{
-      b.box(x,1.876,-.036,width,4.811,.191,repeat('a7a39d','stucco',2.1,2.542,.177))
-      b.box(x,bottom+.221,.071,width,.438,.053,'697777')
-    },.636))
-    cutaway(w,wall,()=>smoothstep(w.player.z,-.977,.229))
+    // The gallery wall above the plinth is shared by both rooms.
+    const width=(s===1?4.246:4.331)-.951
+    b.box(s*(.951+width/2),bottom/2,.051,width,-bottom,.122,'697777')
   }
-  const head=w.moving(b=>b.section('Courtyard: lintel',()=>b.box(0,3.743,-.033,1.907,1.641,.188,concrete),.549))
-  cutaway(w,head,()=>smoothstep(w.player.z,-.977,.229))
   b.ao(0,bottom+.029,.127,9.436,1.53,.681,true)
   b.section('Courtyard: brooms and toolbox',()=>{
     tools(b)
@@ -199,10 +193,11 @@ function shelter(w:World){
   })
   cutaway(w,roof,()=>w.endPhoto?1:smoothstep(w.player.z,1.889,3.663))
   occluder(w,[0,3.188,1.42],[7.398,.118,3.402])
+  // The curb remains at the edge of the path even when the hedge is cut.
+  b.box(-.184,bottom+.177,6.574,8.281,.289,.313,concrete)
   const foreground=w.moving(b=>{
     hedge(b,-.062,bottom,6.853,8.377,1.687,true,351,1.11)
     hedge(b,3.981,bottom,5.963,2.371,1.211,false,851,.532)
-    b.box(-.184,bottom+.177,6.993,8.281,.289,.313,concrete)
   })
   cutaway(w,foreground,()=>1-smoothstep(w.player.z,2.461,4.116))
   const rainLamp=w.light.lamp([.016,2.913,.546],'e9f4cf',1.764,4.113)
@@ -226,10 +221,13 @@ function shelter(w:World){
   b.box(-5.6,bottom+.36,14.8,19.2,.72,.38,repeat('b46b58','brick',9,.5))
   hedge(b,-5.6,bottom+.3,14.2,18.6,1.35,true,509,.95)
 }
+export function yardGround(x:number,z:number){
+  return Math.abs(x)<cap+.143?bottom+step*clamp(3-Math.max(0,Math.ceil((z-land)/run)),0,3):bottom
+}
 export function yard(w:World){
   w.bounds=[-4.012,3.911,0,6.238]
-  w.height=(x,z)=>Math.abs(x)<cap+.143?bottom+step*clamp(3-Math.max(0,Math.ceil((z-land)/run)),0,3):bottom
-  w.restrict=(x,z)=>z>.277||Math.abs(x)<.721
+  w.height=yardGround
+  w.restrict=(_x,z)=>z>=.277
   w.entry={x:-.082,z:1.912,dir:4}
   w.camera([-.264,1.067,1.816],8.358,22.472,-24.121,{followX:.843,followZ:.711,xMin:-2.377,xMax:2.461,zMin:.113,zMax:5.12,fov:26.562})
   outdoor(w,{center:[.011,1.861,3.368],span:13.36,focus:1.677,falloff:.991,blur:1.233,horizon:.723,fog:[16.43,32.176],

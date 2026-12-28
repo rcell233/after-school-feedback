@@ -46,7 +46,8 @@ export type Threshold={
   clearHalfWidth?:number,
   titles?:[string,string],
   range?:number,shot?:Shot,
-  trim?:number,open?:boolean
+  /** Recessed landings need clearance along the wall as well as through the opening. */
+  recessed?:boolean,trim?:number,open?:boolean
 }
 export interface District{
   town?:StreetPlan
@@ -234,33 +235,33 @@ export const koenji:District={
     festival:new Frame(-82.585,-0.332,62.568)
   },
   joins:[
-    {id:'umeticket',from:'m03',to:'umeone',x:-5.638,z:2.677,level:-4.628,normal:[0,1],width:4.65,type:'walk',
+    {id:'umeticket',from:'m03',to:'umeone',x:-5.638,z:2.677,level:-4.628,normal:[0,1],width:6.016,recessed:true,type:'walk',
       shot:{target:[-5.721,-3.127,2.813],width:11.267,pitch:32.066,yaw:14.449,fov:26.897},range:2.654},
-    {id:'umeexit',from:'umeone',to:'ome',x:-15.982,z:9.472,level:0,normal:[-1,0],width:2.132,type:'stairs',
+    {id:'umeexit',from:'umeone',to:'ome',x:-15.982,z:9.472,level:0,normal:[-1,0],width:2.39,recessed:true,type:'stairs',
       shot:{target:[-16.292,1.266,9.242],width:11.539,pitch:25.657,yaw:-23.168,fov:26.457},range:4.302},
-    {id:'arch',from:'shuka',to:'foyer',x:-49.567,z:61.199,level:-0.332,normal:[-1,0],width:2.416,type:'slide',titles:['推开昇降口的玻璃门','回到学校正门'],
+    {id:'arch',from:'shuka',to:'foyer',x:-49.567,z:61.199,level:-0.332,normal:[-1,0],width:2.416,recessed:true,type:'slide',titles:['推开昇降口的玻璃门','回到学校正门'],
       shot:{target:[-49.54,1.082,60.849],width:11.179,pitch:26.541,yaw:26.216,fov:25.7},range:4.34},
-    {id:'firstFlight',from:'foyer',to:'flight',x:-60.297,z:65.676,level:-0.332,normal:[0,1],width:2.821,type:'stairs',
+    {id:'firstFlight',from:'foyer',to:'flight',x:-60.297,z:65.676,level:-0.332,normal:[0,1],width:2.821,recessed:true,type:'stairs',
       shot:{target:[-60.285,1.359,65.47],width:10.071,pitch:37.884,yaw:4.73,fov:25.7},range:3.289},
-    {id:'secondFlight',from:'flight',to:'hall',x:-60.297,z:75.971,level:4.06,normal:[0,1],width:2.824,type:'stairs',
+    {id:'secondFlight',from:'flight',to:'hall',x:-60.297,z:75.971,level:4.06,normal:[0,1],width:2.824,recessed:true,type:'stairs',
       shot:{target:[-60.29,5.131,75.844],width:9.883,pitch:30.331,yaw:-8.417,fov:25.7},range:3.512},
-    {id:'rear',from:'hall',to:'school',x:-58.112,z:80.072,level:4.06,normal:[1,0],width:1.719,type:'slide',titles:['拉开教室后门','从后门去走廊'],
+    {id:'rear',from:'hall',to:'school',x:-58.112,z:80.072,level:4.06,normal:[1,0],width:1.719,clearHalfWidth:.66,recessed:true,type:'slide',titles:['拉开教室后门','从后门去走廊'],
       shot:{target:[-58.085,5.296,79.875],width:9.781,pitch:28.963,yaw:-14.476,fov:25.7},range:2.748},
-    {id:'front',from:'hall',to:'school',x:-58.112,z:87.772,level:4.06,normal:[1,0],width:1.719,type:'slide',titles:['拉开教室前门','从前门去走廊'],
+    {id:'front',from:'hall',to:'school',x:-58.112,z:87.772,level:4.06,normal:[1,0],width:1.719,clearHalfWidth:.66,recessed:true,type:'slide',titles:['拉开教室前门','从前门去走廊'],
       shot:{target:[-58.104,5.212,87.703],width:10.757,pitch:28.959,yaw:-13.937,fov:25.7},range:2.87},
-    {id:'sickbay',from:'hall',to:'clinic',x:-62.5,z:100.093,level:4.06,normal:[-1,0],width:1.65,type:'slide',titles:['轻轻拉开保健室的门','从保健室回到走廊'],
+    {id:'sickbay',from:'hall',to:'clinic',x:-62.5,z:100.093,level:4.06,normal:[-1,0],width:1.65,clearHalfWidth:.626,recessed:true,type:'slide',titles:['轻轻拉开保健室的门','从保健室回到走廊'],
       shot:{target:[-62.494,5.378,99.882],width:9.871,pitch:25.479,yaw:14.994,fov:25.7},range:2.83},
-    {id:'roofdoor',from:'hall',to:'rooftop',x:-69.56,z:91.6,level:5.341,normal:[-1,0],width:1.72,type:'leaf',titles:['推开天台的铁门','推门回到楼梯间'],
+    {id:'roofdoor',from:'hall',to:'rooftop',x:-69.56,z:91.6,level:5.341,normal:[-1,0],width:1.72,clearHalfWidth:.64,recessed:true,type:'leaf',titles:['推开天台的铁门','推门回到楼梯间'],
       shot:{target:[-70.35,6.65,91.6],width:10.4,pitch:24.5,yaw:-14,fov:26},range:3.1},
-    {id:'tents',from:'shuka',to:'fair',x:-44.473,z:65.676,level:-0.332,normal:[0,1],width:4.416,type:'walk',
+    {id:'tents',from:'shuka',to:'fair',x:-44.163,z:65.676,level:-0.332,normal:[0,1],width:5.2,recessed:true,type:'walk',
       shot:{target:[-44.37,1.564,65.734],width:14.764,pitch:27.818,yaw:6.623,fov:25.7},range:4.417},
-    {id:'recess',from:'foyer',to:'fair',x:-52.501,z:65.676,level:-0.332,normal:[0,1],width:2.214,type:'slide',titles:['推开中庭的门','去换鞋处'],
+    {id:'recess',from:'foyer',to:'fair',x:-52.501,z:65.676,level:-0.332,normal:[0,1],width:2.214,recessed:true,type:'slide',titles:['推开中庭的门','去换鞋处'],
       shot:{target:[-52.442,1.325,65.567],width:12.341,pitch:28.642,yaw:4.063,fov:25.7},range:3.616},
-    {id:'pavillion',from:'fair',to:'gallery',x:-57.422,z:73.854,level:-0.332,normal:[-1,0],width:2.963,type:'walk',
+    {id:'pavillion',from:'fair',to:'gallery',x:-57.422,z:73.854,level:-0.332,normal:[-1,0],width:2.963,recessed:true,type:'walk',
       shot:{target:[-57.372,1.058,73.807],width:11.679,pitch:24.433,yaw:15.713,fov:25.7},range:3.629},
-    {id:'backsteps',from:'gallery',to:'yard',x:-66.682,z:75.7,level:-0.332,normal:[0,1],width:1.697,type:'slide',titles:['打开后门','从后门回去'],
+    {id:'backsteps',from:'gallery',to:'yard',x:-66.682,z:75.7,level:-0.332,normal:[0,1],width:1.697,recessed:true,type:'slide',titles:['打开后门','从后门回去'],
       shot:{target:[-66.722,1.015,75.677],width:9.089,pitch:27.347,yaw:9.964,fov:25.7},range:2.74},
-    {id:'gymnasium',from:'gallery',to:'festival',x:-72.671,z:73.854,level:-0.332,normal:[-1,0],width:2.326,type:'leaf',titles:['打开体育馆的门','从体育馆出去'],
+    {id:'gymnasium',from:'gallery',to:'festival',x:-72.671,z:73.854,level:-0.332,normal:[-1,0],width:2.326,recessed:true,type:'leaf',titles:['打开体育馆的门','从体育馆出去'],
       shot:{target:[-72.67,1.185,73.806],width:11.086,pitch:26.617,yaw:14.824,fov:25.7},range:4.341}
   ]
 }

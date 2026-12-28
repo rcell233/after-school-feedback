@@ -5,8 +5,8 @@ import {test} from 'node:test'
 import {loadModules} from './modules.mjs'
 import {Vector3} from 'three'
 
-const [{Framing},{walkFrame},{districtFor}]=await loadModules(
-  'engine/framing','engine/walkCamera','world/layout'
+const [{Framing},{walkFrame},{districtFor},{boardingSide}]=await loadModules(
+  'engine/framing','engine/walkCamera','world/layout','world/itinerary'
 )
 
 function survey(id,x,z,city=true){
@@ -29,8 +29,8 @@ function walker(mode='guided',fps=60){
 
 // Outside, just inside, a short retreat, the main subject, and a full exit.
 for(const [name,main,angle,outside,entry,edge,subject,exit] of [
+  ['Hakkei station square',0,90,['flowers',-87,-29],['rotary',-93,-29],['flowers',-90,-29],['skywalk',-106,-25],['flowers',-88,-29]],
   ['Seto approach',0,90,['jinja',-72,-52],['jinja',-75.6,-52],['jinja',-75,-52],['jinja',-85,-52],['jinja',-73.2,-52]],
-  ['school gates',0,90,['shuka',-35,61],['shuka',-39.16,61],['shuka',-38.5,61],['shuka',-44.26,61],['foyer',-52.3,61,false]],
   ['Katase arch',0,-90,['oe16',13,1,false],['katase',7.9,1],['katase',8.5,1],['katase',-1,1],['katase',-20,1]],
   ['Suruga lane',-90,0,['suruga',-24.3,35],['suruga',-28.4,35],['suruga',-27.8,35],['suruga',-39.23,14.49],['meidai',-22.9,35]],
   ['Nichidai lane',-90,0,['nichidai',36,25],['nichidai',36,28.6],['nichidai',36,27.9],['nichidai',28.2,57.07],['nichidai',36,25]]
@@ -54,24 +54,32 @@ for(const [name,main,angle,outside,entry,edge,subject,exit] of [
     }
   })
 }
-test('the school sliding door holds whichever view the walker arrived with',()=>{
-  const {at,cuts}=walker(),sill=['foyer',-50.4,61,false]
-  assert.equal(at(['shuka',-44,61]),90)
-  assert.equal(at(sill),90)
-  assert.equal(at(['foyer',-54,61,false]),0)
-  assert.equal(at(sill),0)
-  assert.deepEqual(cuts,[0])
-})
 test('no direction change through STARRY, station transfers or a walk along Meidai-dori',()=>{
   for(const [angle,path] of [
     [0,[['shimoeast',0,0],['street',15,7],['bend',45,25],['steps',58,24,false],['bar',55,19,false],['stage',47,20,false]]],
-    [0,[['rotary',-96,-28],['skywalk',-106,-25],['kk50',-122,-36,false]]],
+    [90,[['rotary',-96,-28],['skywalk',-106,-25],['kk50',-122,-36,false]]],
     [0,[['ome',-19,10],['itsuka',-35,43],['shuka',-35.2,61.5],['matsu',-35,70]]],
-    [-90,[['jc03',30.8,-10.8,false],['ochagate',17,-11,false],['ochano',8,-6],['meidai',8,38.5],['kurosawa',13,38.5,false]]]
+    [0,[['shuka',-35,61],['shuka',-39.2,61],['shuka',-44,61],['foyer',-50.4,61,false],['foyer',-54,61,false],['fair',-48.6,65.7,false],['gallery',-57.4,73.8,false]]],
+    [180,[['jc03',30.8,-10.8,false],['ochagate',17,-11,false]]],
+    [-90,[['ochano',8,-6],['meidai',8,38.5],['kurosawa',13,38.5,false]]]
   ]){
     const {at,cuts}=walker()
     for(const p of [...path,...path.toReversed()])assert.equal(at(p),angle,p[0])
     assert.deepEqual(cuts,[])
+  }
+})
+test('the automatic shot crosses the whole square before the steps to the station',()=>{
+  const {at,cuts}=walker('auto')
+  assert.equal(at(['flowers',-87,-34]),0)
+  for(const p of [['rotary',-94,-35.5],['skywalk',-108,-23],['kk50',-122,-36,false],['rotary',-99,-34],['flowers',-90,-29]])assert.equal(at(p),90)
+  assert.equal(at(['flowers',-87,-29]),0)
+  assert.deepEqual(cuts,[90,0])
+})
+test('all five boarding platforms face across the rails with the boarding train behind the walker',()=>{
+  for(const mode of ['auto','guided'])for(const [id,side] of Object.entries(boardingSide)){
+    const frame=districtFor(id).frames[id]
+    const local=walker(mode).at([id,...frame.global(0,0),false])-frame.yaw
+    assert.ok(Math.abs(Math.cos(local*Math.PI/180)+side)<1e-8,mode+' at '+id)
   }
 })
 test('an angled street camera does not snap its aim when passing due north at a shop',()=>{

@@ -238,7 +238,7 @@ function house(w:World){
     [3.452,-2.257,.344,.348,.098,3.165],
     [2.687,-2.494,1.778,.118,.474,3.25],[2.893,-1.776,3.402,1.877,3.203,4.31]]
   const houseSlot=b.sight.register({label:'Goto house',boxes:walls,vestibule:true,entered:()=>w.homeOpen,padding:.034,releasePadding:.044})
-  b.sight.part(houseSlot,'cap',()=>[...mass,east].forEach((box,i)=>closure(b,box,'786375',84+i,i===2?.32:.558)))
+  b.sight.part(houseSlot,'cap',()=>[...mass,east].forEach((box,i)=>closure(b,box,'786375',84+i,i===2?.32:.558,false)))
   b.sight.part(houseSlot,'shell',()=>{
   houseBack(b)
   gable(b,.729,-2.476,7.921,4.911,6.189,1.396,'f1eee2','65596a','stucco',3.203)

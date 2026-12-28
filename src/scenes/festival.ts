@@ -10,6 +10,7 @@ import {chair,deskMixer,cafeTable,flight} from './venueProps'
 import {showProps} from './stage'
 import {audience} from './crowd'
 import {schoolDoor} from './campus'
+import {clock} from './dressing'
 import {hinged} from './thresholds'
 
 const steel=metal('555161',.438),foil=metal('bb8c48',.713),oak=paint('915532','wood',.229)
@@ -89,23 +90,22 @@ function cans(b:Kit){
 
 function gym(w:World){
   const b=w.kit
-  b.box(0,-.277,5.137,20.172,.489,28.467,'362338')
-  b.flat(0,0,6.41,24.347,19.834,repeat('bd8350','floor',8.651,6.88,.357),half)
+  b.box(0,-.277,5.137,20.172,.489,20.937,'362338')
+  b.flat(0,0,5.137,20.642,19.834,repeat('bd8350','floor',7.334,6.88,.357),half)
   for(let s of [-1,1]){
-    for(let k of [0,1,2])b.flat((7.373-k*.318)*s,.004,10.991,.047,15.721,['ebe3cb','636653','ac3845'][k])
+    for(let k of [0,1,2])b.flat((7.373-k*.318)*s,.004,9.258,.047,12.254,['ebe3cb','636653','ac3845'][k])
     b.flat(2.341*s,.005,5.486,.046,4.893,'e6dbc1')
     const panels=wallSide(w,'Gym: gallery '+s,s===1?'x':'-x',[s*9.914,4.447,.557,21.891,.34,9.77],.694)
     b.at(9.914*s,0,4.447,-s*half,()=>{
       const spans=s===1?[[-10.94,5.621],[8.061,10.939]]:[[-10.939,10.939]]
       for(const [u,v] of spans){
         const x=(u+v)*.5
-        const piece=w.moving(b=>panels.part(()=>b.at(9.914*s,0,4.447,-s*half,()=>{
+        panels.part(()=>{
         b.box(x,1.403,-.136,v-u,2.874,.279,'574539')
         b.box(x,1.407,.045,v-u,2.873,.094,repeat('986448','wood',(v-u)*.31,1))
         b.box(x,.114,.127,v-u,.229,.107,oak)
         b.box(x,1.413,-.305,v-u,2.929,.098,repeat('ccb9a7','stucco',(v-u)*.532,1.46))
-        })))
-        if(s===1&&u>0)cutaway(w,piece,()=>1-clamp((w.player.x-7.057)/1.113,0,1))
+        })
       }
     })
     const side=w.moving(b=>panels.part(()=>b.at(9.914*s,0,4.447,-s*half,()=>{
@@ -131,9 +131,37 @@ function gym(w:World){
       b.face(-1.36*s,2.16,.302,3.103,1.818,'e1d7b8')
       for(let j=0;j<10;j++)b.label(-2.517*s+j*.246*s,2.036,.316,1.189,.131,'秀　華　高　等　学　校','473540','',.064,0,-half)
     })))
-    if(s===1)cutaway(w,side,()=>1-clamp((w.player.x-6.777)/1.084,0,1)*clamp((w.player.z-5.619)/2.632,0,1))
+    if(s===1)cutaway(w,side,()=>1-clamp((3.137-Math.abs(w.player.x-9.914))/1.084,0,1)*clamp((w.player.z-5.619)/2.632,0,1))
     b.ao(s*9.774,.01,4.626,2.079,24.212,.712,true)
   }
+  // The end wall behind the audience. It is only there for whoever looks
+  // back from the stage, where the floor used to break off in the dark.
+  wallSide(w,'Gym: end wall','z',[0,15.54,20.1,.42,.3,9.77],.32).part(()=>b.at(0,0,15.39,PI,()=>{
+    b.box(0,1.403,-.136,19.94,2.874,.279,'574539')
+    b.box(0,1.407,.045,19.94,2.873,.094,repeat('986448','wood',6.2,1))
+    b.box(0,.114,.127,19.94,.229,.107,oak)
+    b.box(0,5.876,-.149,19.94,6.239,.253,'827365')
+    b.box(0,5.791,0,19.94,5.727,.091,repeat('bc9f76','stucco',5.4,4))
+    b.box(0,2.82,.147,19.94,.188,.223,oak)
+    for(const x of [-9.3,-3.35,3.35,9.3])b.box(x,4.529,.187,.242,8.331,.452,paint('867264','concrete'))
+    for(const x of [-6.32,6.32]){
+      b.box(x,6.426,.161,3.733,2.134,.208,steel)
+      b.face(x,6.417,.271,3.573,1.998,paint('536288','glass',.371,-.244))
+      for(const j of [-1,0,1])b.box(x+j*.875,6.456,.294,.039,2.14,.088,rail)
+      b.box(x,6.941,.276,3.823,.071,.095,rail)
+      // Wall bars, the usual ones: posts and twelve rungs.
+      for(const j of [-1,0,1])b.box(x+j*1.32,1.462,.172,.071,2.614,.178,oak)
+      for(let i=0;i<12;i++)b.box(x,.352+i*.204,.241,2.69,.043,.049,'d9a56c')
+    }
+    // Backboard and ring over the free-throw lane.
+    for(const s of [-1,1])b.rod([s*.62,3.94,.1],[s*.42,3.72,1.02],.036,steel)
+    b.box(0,3.71,1.063,1.812,1.052,.047,'f4efe2',.012)
+    for(const s of [-1,1])b.box(s*.296,3.606,1.091,.039,.452,.009,'c9493f')
+    for(const s of [-1,1])b.box(0,3.606+s*.226,1.091,.592,.039,.009,'c9493f')
+    b.ring(0,3.262,1.342,.231,.017,'d9593b',[half,0,0],24)
+    clock(b,0,6.52,.128,.62,'8a8792',false,10.24)
+  }))
+  b.ao(0,.01,14.9,19.8,1.94,.7,true)
   b.section('Gym: hall door, hinges and notice',()=>hinged(w,'gymnasium',9.914,0,11.286,-half,2.326,2.721,'93624f','中庭・校舎','体 育 館',1,true),{padding:.71,releasePadding:.32})
   b.flat(8.516,.019,11.286,2.089,.748,b.art.label('中庭・出口 ▶','fff3d6','2e685e',.224,3.131,35))
   for(let k=0;k<3;k++)b.flat(0,.008,3.159+k*.33,14.792-.617*k,.049,['ece3c9','517860','994853'][k])
@@ -191,11 +219,14 @@ function festivalLights(w:World){
   dust(w,[0,3.974,-1.499],[16.28,6.128,6.256],628,'fff0b4',.627)
 }
 
+export function festivalGround(x:number,z:number){
+  return z<.687?high:Math.abs(Math.abs(x)-wing)<.941?high*(1-clamp(Math.ceil((z-.687)/.281),1,6)/6):0
+}
 export function festival(w:World){
   const b=w.kit
   w.camera([.024,2.489,-.821],16.986,10.915,-4.318,{followX:.478,followZ:.793,xMin:-4.684,xMax:4.884,zMin:-2.39,zMax:7.394,fov:23.1})
-  w.bounds=[-9.343,9.519,-4.039,12.842]
-  w.height=(x,z)=>z<.687?high:Math.abs(Math.abs(x)-wing)<.941?high*(1-clamp(Math.ceil((z-.687)/.281),1,6)/6):0
+  w.bounds=[-9.343,9.519,-4.039,14.842]
+  w.height=festivalGround
   w.block(0,.693,12.099,.102,.079)
   for(let s of [-1,1]){
     w.block(s*8.692,.681,1.984,.153,.066)

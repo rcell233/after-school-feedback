@@ -1,28 +1,27 @@
 import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
-import {half,PI,rng,sample,type V3} from '../engine/math'
+import {half,PI,type V3} from '../engine/math'
 import {lit,metal,paint,repeat} from '../engine/art'
-import {cutaway} from '../engine/effects'
 import {patch} from '../scenes/textiles'
 import {gutter,manhole} from '../scenes/road'
 import {shape,middle,along,type Footprint,type Rect} from './blueprint'
 import {footprint,rectangle} from './fabric'
-import {islandTown,stationBridge,bankEast,footBridge,bridges,coastY,shoreLine,fan,eastPark,eastBank,riverside,
-  seaY,quayY,streetY,bronzeGate,shoppingFall,footFlights,underground,exitEast,exitWest,riverPier,toriiPad,innerGate,
-  shrineClear,heart,topPark,pier,axis,gateY,gardenY,middleY,shrineY,redY,approachBase,escalatorEntry,transfer,westQuay,
+import {islandTown,stationBridge,bankEast,bankWest,footBridge,coastY,shoreLine,fan,shoreEnds,
+  seaY,quayY,streetY,bronzeGate,shoppingFall,footFlights,underground,beachCrossing,beachLanding,toriiPad,innerGate,
+  shrineClear,heart,topPark,pier,axis,gateY,gardenY,middleY,shrineY,redY,approachBase,escalatorEntry,transfer,
   enoshimaY,blend,type Flight} from './enoshimaSite'
 
 import {landings,kame,slopeFlights} from './enoshimaEastPlan'
 
 const ivory='f7f1dd',rail=metal('a6b5b4',.381),dark=metal('515c6b',.417)
-function pad(b:Kit,a:Rect,y:number,c:string,tile='paver',scale=2.168){
+export function pad(b:Kit,a:Rect,y:number,c:string,tile='paver',scale=2.168){
   b.rooted(0,0,0,-1,()=>{
     rectangle(b,a,y,repeat(c,tile,(a[1]-a[0])/scale,(a[3]-a[2])/scale,.148))
   })
 }
 /** Extrude each border down to its own retaining level. The upper plaza
- * stays an open surface, particularly over the four arms of the subway. */
-function reveal(b:Kit,f:Footprint,y:number,bottom:number,ink='827e7e',tile='sandstone',omit:number[]=[]){
+ * stays an open surface, particularly over the stairs of the subway. */
+export function reveal(b:Kit,f:Footprint,y:number,bottom:number,ink='827e7e',tile='sandstone',omit:number[]=[]){
   const q=shape(f)
   for(let i=0;i<q.length;i++){
     if(omit.includes(i))continue
@@ -34,25 +33,11 @@ function dryLand(b:Kit){
   for(const q of islandTown.paving){
     if(q.kind==='enoshima.station')pad(b,q.area as Rect,-.014,'d8c8bb')
   }
-  reveal(b,riverside,-.021,seaY-.274,'747a89','brick',[0,1])
-  // Western arm and the old landing for the fishing boats.
-  b.rooted(0,0,0,-1,()=>{
-    footprint(b,westQuay,-.013,'c6bfb3','pavement')
-  })
-  reveal(b,westQuay,-.019,seaY-.273,'878789','sandstone')
-  reveal(b,eastBank,-.032,seaY-.321,'7e7780','brick',[0])
-  for(const [l,r] of [[-100.54,-36.078],[-32.562,bankEast]])pad(b,[l,r,-10.64,25.21],-.022,'ccbfb3')
-  pad(b,[-36.078,-32.562,-5.214,25.21],-.022,'ccbfb3')
-  for(const [l,r,z0,z1] of [[-100.544,bankEast,-10.61,-6.439],[-100.483,-40.227,8.115,10.983],[-73.817,-48.916,17.626,19.976]]){
-    for(const [a,c] of z0<0?[[l,-36.134],[-32.496,r]]:[[l,r]]){
-      pad(b,[a,c,z0,z1],-.014,'aaa6ac','road')
-      for(const s of [z0+.228,z1-.241])gutter(b,(a+c)*.5,-.006,s,c-a-.051)
-    }
-  }
-  for(const [l,r,n,s] of [[-52.123,-49.416,-6.422,8.096],[-77.835,-75.171,4.587,24.271],[-89.158,-85.736,3.241,8.11],[-76.633,-34.319,23.122,24.944]]){
-    pad(b,[l,r,n,s],-.01,'bab6b5','road')
-    manhole(b,l+1.062,-.006,(n+s)*.5,.357)
-  }
+  // One raised footway runs beside the highway and on over the river. It
+  // shares the paving of the bank, with a kerb instead of second gutters.
+  for(const [l,r] of [[shoreEnds[0],-36.134],[-32.496,bankEast]])pad(b,[l,r,-10.45,-6.439],-.014,'c3bcb7')
+  for(const [l,r] of [[-100.544,-36.21],[-32.43,bankWest]])
+    b.rooted(0,0,0,-1,()=>b.box((l+r)*.5,-.112,-10.545,r-l,.216,.19,repeat('d6cdc0','concrete',(r-l)/2.8,.096,.131)))
   // The shopping approach turns the pedestrian desire line from the river
   // bridge south. Ribbons of blue porcelain and the tactile strip meet it.
   for(const [l,r,n,s] of [[-40.174,-36.169,-6.392,24.823],[-36.17,-29.152,-5.194,4.321],[-32.491,-29.152,-6.419,-5.193]])
@@ -68,19 +53,11 @@ function dryLand(b:Kit){
       for(let j=-2;j<=2;j++)b.flat(0,.005,j*.043,d-.042,.017,'ffe8a2')
     })
   }
-  pad(b,eastPark,-.005,'cfba81','sand')
-  for(const [l,r,n,s] of [[-63.654,-62.117,-5.957,7.544],[-70.414,-61.225,4.278,5.349]])pad(b,[l,r,n,s],.002,'cec6ba')
-  const rand=rng(416)
-  for(let i=0;i<187;i++){
-    const x=-69.991+rand()*8.519,z=-5.717+rand()*12.43
-    if(x>-63.703&&x< -62.08||z>4.162&&z<5.481)continue
-    b.flat(x,.003,z,.014+rand()*.151,.046,sample(['877c69','f9e5a7','b57d52','9a9c5d'],rand()),rand()*PI)
-  }
-  for(const [x,z] of [[-38.111,2.843],[-56.841,9.482],[-72.732,-8.326],[-81.267,18.076],[-5.332,14.832],[19.017,16.783]])
+  for(const [x,z] of [[-38.111,2.843],[-56.841,9.482],[-72.732,-8.326]])
     manhole(b,x,-.003,z,.377)
   for(const [j,q] of [stationBridge,footBridge].entries()){
     const [l,r,n,s]=q,[x,z]=middle(q)
-    pad(b,q,-.007,j?'aaa6ac':'e2cdb4',j?'road':'pavement')
+    pad(b,j?[l,r,-10.45,s]:q,-.007,j?'c3bcb7':'e2cdb4',j?'paver':'pavement')
     b.rooted(0,0,0,-1,()=>{
       b.box(x,-.243,z,r-l,.461,s-n,repeat('a39996','concrete',6,1))
       for(const v of [n+.116,s-.116]){
@@ -178,32 +155,40 @@ function flight(b:Kit,f:Flight){
     }
   })
 }
+/** A straight passage below the highway. The carriageway stays one closed
+ * surface above it. Only the slab over a walker down there opens, no wider
+ * than the passage itself. A neighbouring slab and the head of a side wall
+ * yield when the lens looks along the road. */
 function underpass(w:World){
   const b=w.kit
-  // A solid cutaway plane leaves no uncovered sky between the four
-  // stair returns when the overhead street is hidden by the camera.
+  const [left,right,south,north]=underground,z=(south+north)/2,length=north-south
+  const slab=-.391,below=-.58
   b.rooted(0,0,0,-1,()=>{
-    b.flat(-36.093,-2.887,-14.391,22.314,8.231,repeat('716e70','concrete',8.449,3.776))
+    b.flat(-34.32,-2.887,z,3.72,length+.1,repeat('716e70','concrete',1.41,3.026))
+    // Compacted fill on either side, above the water table and level with
+    // the fixed half of the walls.
+    for(const s of [-1,1]){
+      const x=(s<0?left:right)+s*1.68
+      b.box(x,-1.61,z,3.18,.76,length-.02,repeat('92867f','sandstone',1.823,.349))
+      b.flat(x,-1.226,z,3.18,length-.02,repeat('8d8682','concrete',1.194,2.808))
+    }
   })
-  for(const [l,r] of [[-47.277,-36.078],[-32.562,-25.021]]){
-    b.box((l+r)/2,-1.612,-12.552,r-l,2.471,3.911,repeat('92867f','brick',(r-l)*.573,1.423))
-    b.flat((l+r)/2,-.369,-12.552,r-l,3.884,repeat('bcb6a7','paver',(r-l)*.502,2.114))
-  }
   pad(b,underground,-2.728,'b2a8a1','pavement',1.874)
-  for(const q of [exitEast,exitWest,riverPier])pad(b,q,-.012,'d1c7bc')
-  reveal(b,riverPier,-.018,seaY-.526,'837677','brick',[2,3])
-  for(const [u,s] of [[-36.078,1],[-32.562,-1]]){
-    b.box(u,-1.307,-12.59,.181,2.874,3.899,repeat('dedbd1','brick',1.801,1.422))
-    b.box(u,-1.93,-12.59,.212,.131,3.896,'7399b6')
-    b.box(u,-2.323,-12.59,.212,.647,3.896,repeat('6486a1','brick',2,.477))
-    b.box(u,-2.701,-12.59,.241,.134,3.896,'423f46')
-    b.label(u+s*.101,-1.198,-12.831,2.992,.473,s>0?'江の島弁天橋　→':'←　江の島弁天橋','fff3db','02739e',.211,half*s)
-    b.rod([u+.137*s,-1.738,-14.547],[u+.137*s,-1.738,-10.611],.034,rail)
+  for(const [u,s] of [[left,1],[right,-1]]){
+    b.box(u,-1.994,z,.181,1.502,length,repeat('dedbd1','brick',3.454,.743))
+    b.box(u,-1.93,z,.212,.131,length,'7399b6')
+    b.box(u,-2.323,z,.212,.647,length,repeat('6486a1','brick',3.837,.477))
+    b.box(u,-2.701,z,.241,.134,length,'423f46')
+    b.section('R134: head of the '+(s>0?'west':'east')+' wall',()=>{
+      b.box(u,(slab-1.243)/2,z,.181,slab+1.243,length,repeat('dedbd1','brick',3.454,.422))
+      b.label(u+s*.101,-1.006,z,2.992,.413,s>0?'江の島弁天橋　→':'←　江の島弁天橋','fff3db','02739e',.211,half*s)
+    },{below,padding:.12})
+    b.rod([u+.137*s,-1.738,south+.06],[u+.137*s,-1.738,north-.06],.034,rail)
   }
   b.rooted(0,0,0,-1,()=>{
-    for(const [x,z,r] of [[-34.32,-10.788,0],[-34.32,-17.991,0],[-35.793,-16.339,half],[-32.918,-16.339,half]]){
-      // Matte tactile tiles mark the four landings in the underpass.
-      b.at(x,-2.712,z,r,()=>{
+    for(const [x,z] of [[-34.32,-10.788],[-34.32,-17.991]]){
+      // Matte tactile tiles mark both landings in the underpass.
+      b.at(x,-2.712,z,0,()=>{
         b.flat(0,0,0,3.054,.282,'ac783c')
         for(let i=0;i<10;i++){
           b.flat((i-4.5)*.305,.005,0,.293,.261,repeat(i%3?'d69d40':'d19a3e','paver',.256,.248,.035))
@@ -212,19 +197,16 @@ function underpass(w:World){
     }
     for(let j=0;j<4;j++)b.flat(-34.413+.048*j,-2.701,-13.874,.028,6.021,'ebbe63')
   })
-  // Each of the four headers is read from two different approaches.
+  // Each of the two headers is read from two different approaches.
   // Set the outward face to the way in and the other to the destination.
   const mouths=[
     [-34.32,-5.632,0,'江の島 ・ 東浜　地下道','片瀬江ノ島駅'],
-    [-34.32,-23.453,PI,'駅 ・ 東浜　地下道','江の島弁天橋'],
-    [-44.179,-16.382,-half,'江の島 ・ 駅　地下道','東浜 海水浴場'],
-    [-27.558,-16.338,half,'江の島 ・ 駅　地下道','川沿い遊歩道']
+    [-34.32,-23.453,PI,'片瀬江ノ島駅　地下道','江の島 ・ 東浜']
   ] as const
-  // Distinguish the beach turn from the island stairs at the actual
-  // decision point. The overhead boards are edge-on in the walking view.
+  // The overhead boards are edge-on in the walking view, so the floor
+  // repeats which end is which.
   for(const [x,z,width,words,c] of [
-    [-34.32,-17.29,1.93,'↑ 江の島','15678a'],[-34.32,-15.262,1.86,'駅 ↓','2e6880'],
-    [-35.206,-16.337,1.289,'← 東浜','286e64'],[-33.434,-16.337,1.289,'川岸 →','386582']
+    [-34.32,-16.71,2.42,'↑ 江の島 ・ 東浜','15678a'],[-34.32,-12.07,1.86,'駅 ↓','2e6880']
   ] as const)b.flat(x,-2.691,z,width,.481,b.art.label(words,'fff6db',c,.23,width/.481,39))
   for(const [x,z,yaw,tx,back] of mouths){
     b.section('Subway wayfinding '+tx,()=>b.at(x,0,z,yaw,()=>{
@@ -238,35 +220,46 @@ function underpass(w:World){
       b.box(0,2.888,0,3.761,.131,.429,'3f8aa3')
     }),{padding:.457,releasePadding:.148})
   }
-  const road=(b:Kit,l:number,r:number,zone:boolean)=>{
+  // Edge lines and gutters pause at the mouth of the vehicle bridge. No
+  // zebra crosses this highway: rails close both kerbs, and the passage
+  // below is the way over.
+  const [mouthLeft,mouthRight]=beachCrossing
+  const road=(l:number,r:number)=>{
     const x=(l+r)*.5,d=r-l
     b.box(x,-.201,-14.381,d,.375,7.469,repeat('9c9494','concrete',d/3.762,2.048,.114))
     b.flat(x,-.009,-14.381,d,7.472,repeat('868088','road',d/2.73,2.829,.167))
     b.flat(x,.004,-14.38,d,.093,'ecaa59')
     for(const z of [-10.993,-17.752]){
-      b.flat(x,.001,z,d,.088,ivory)
-      gutter(b,x,.004,z+-Math.sign(z+14.38)*.227,d-.095)
-    }
-    for(const span of bridges){
-      if(span[1]<l||span[0]>r)continue
-      for(let j=0;j<8;j++)b.flat((span[0]+span[1])*.5,.009,-11.159-.919*j,span[1]-span[0]-.447,.485,ivory)
-      for(const s of [-1,1])b.flat(span[s<0?0:1]+s*.406,.007,-14.388+s*1.627,.296,2.97,ivory)
-    }
-    if(!zone)return
-    b.box(-34.32,-.423,-14.381,3.543,.088,7.457,'d0dace')
-    for(let k=0;k<4;k++){
-      const z=-11.07-k*2.128
-      b.box(-34.32,-.521,z,1.17,.122,.228,'515b5e')
-      b.box(-34.32,-.592,z,1.129,.035,.151,lit('ddffff',1.448))
+      for(const [a,c] of z< -14?[[l,Math.min(r,mouthLeft)],[Math.max(l,mouthRight),r]]:[[l,r]]){
+        if(c-a<.1)continue
+        b.flat((a+c)/2,.001,z,c-a,.088,ivory)
+        gutter(b,(a+c)/2,.004,z+-Math.sign(z+14.38)*.227,c-a-.02)
+      }
     }
   }
-  for(const [l,r] of [[-143.117,-47.188],[-25.329,93.419]])road(b,l,r,false)
-  const roof=w.moving(q=>road(q,-47.188,-25.329,true))
-  roof.name='R134 cutaway span'
-  cutaway(w,roof,()=>{
-    const {x,z}=w.player
-    return 1-blend((z+24.031)/3.482)*blend((-z-4.603)/3.251)*blend((x+48.415)/3.024)*blend((-x-24.831)/3.201)
-  })
+  const well=[left-.104,right+.104],side=3.072
+  road(-143.117,well[0]-side)
+  road(well[1]+side,93.419)
+  b.section('R134: slab over the passage',()=>{
+    road(well[0],well[1])
+    b.box(-34.32,-.423,z,3.543,.064,7.457,'d0dace')
+    for(let k=0;k<4;k++){
+      const v=-11.189-k*2.128
+      b.box(-34.32,-.505,v,1.17,.1,.228,'515b5e')
+      b.box(-34.32,-.563,v,1.129,.035,.151,lit('ddffff',1.448))
+    }
+    // A parapet stands on the lintel of either portal, in line with the
+    // rail along the kerb. Below it the edge beam closes the slab.
+    for(const [v,s] of [[north,1],[south,-1]]){
+      b.box(-34.32,-.208,v+s*.041,well[1]-well[0],.458,.142,paint('c9c1b2','concrete',.128))
+      b.box(-34.32,.121,v,well[1]-well[0],.241,.176,paint('b9afa1','concrete',.131))
+      b.box(-34.32,.259,v,well[1]-well[0]+.024,.048,.219,'e2dac9')
+      for(const h of [.518,.937])b.rod([well[0],h,v],[well[1],h,v],h>.9?.043:.026,rail)
+      for(let i=0;i<=2;i++)b.cyl(well[0]+(well[1]-well[0])*i/2,.608,v,.043,.652,rail,7)
+    }
+  },{below,padding:.16})
+  for(const [x,name] of [[well[0]-side/2,'west'],[well[1]+side/2,'east']] as const)
+    b.section('R134: slab '+name+' of the passage',()=>road(x-side/2,x+side/2),{below,padding:.1})
   for(const z of [-11.639,-16.853]){
     const lamp=w.light.lamp([-34.311,-.578,z],'cbf4ff',.955,4.713)
     w.tune(()=>lamp.dim(1.089+.897*w.look.lights))
@@ -300,6 +293,14 @@ function sandbar(b:Kit){
       strip(3,lip=>[lip,lip-.534],'d1ae84',.133,.133)
     }
     pad(b,[-100.54,-44.131,-21.382,-18.119],-.006,'cdbfae')
+    // The same paving turns the corner to the crossing. An edging stone
+    // holds the sand back where it leaves the path.
+    pad(b,beachLanding,-.005,'cdbfae')
+    const [l,r,n,s]=beachLanding
+    b.box(l,-.041,(n+s)/2,.127,.133,s-n,'baac9b')
+    b.box((l+r)/2,-.041,n,r-l+.127,.133,.127,'baac9b')
+    b.flat(r-.311,-.001,(beachCrossing[2]+beachCrossing[3])/2,.361,beachCrossing[3]-beachCrossing[2]-.18,repeat('e8bc70','steel',.485,3.35))
+    b.flat(beachCrossing[1]+.311,.001,(beachCrossing[2]+beachCrossing[3])/2,.361,beachCrossing[3]-beachCrossing[2]-.18,repeat('e8bc70','steel',.485,3.35))
     footprint(b,fan,-.009,'c7c4bb','paver')
   })
   reveal(b,fan,-.015,seaY-.443,'85798a','brick',[0,1,2,3,4,5,8])
@@ -324,7 +325,9 @@ function promenade(b:Kit){
   b.rooted(0,0,0,-1,()=>{
     footprint(b,pier,quayY-.011,'c7bfb2','paver',2.764)
   })
-  reveal(b,pier,quayY-.019,seaY-.343,'847d84','brick',[10])
+  // Under the road bridge the wall stays below the carriageway.
+  reveal(b,pier,quayY-.019,seaY-.343,'847d84','brick',[2,3,10])
+  reveal(b,[pier[2],pier[3],pier[4]],quayY-.327,seaY-.343,'847d84','brick',[2])
   b.rooted(0,0,0,-1,()=>{
     // The striped port crossing splits the granite approach into two
     // landings. Leave the carriageway and its paint on a single surface.
@@ -403,6 +406,6 @@ export function kataseGround(w:World){
   b.rooted(0,0,0,-1,()=>{
     footprint(b,kame,gardenY-.017,'cdb991','pavement',2.139)
   })
-  reveal(b,kame,gardenY-.029,seaY-.381,'807467','sandstone',[0,1])
+  reveal(b,kame,gardenY-.029,seaY-.381,'807467','sandstone',[0,1,2])
   underpass(w)
 }

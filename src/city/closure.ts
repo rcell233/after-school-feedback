@@ -1,32 +1,42 @@
 import type {Kit} from '../engine/geometry'
 import type {Brick} from '../engine/sight'
-import {metal,repeat} from '../engine/art'
+import {paint,repeat} from '../engine/art'
 
-/** The frontmost silhouette is a closed architectural section. A private
- * address never opens into an invented room, even with its ridge lowered.
- * Keep a continuous loaded bearing, slate coping and sheet-metal seams. */
-export function closure(b:Kit,shape:Brick,tone:string,seed:number,lip=.419){
+/** What stays of a building that has been taken out of the line of sight:
+ * its ground floor, cut a hand above the boards. Outer walls, a passage with
+ * the stairs and two rooms, or bare boards where the real rooms are known,
+ * so that it reads as a house and not as a dark lid lying on the street. */
+export function closure(b:Kit,shape:Brick,tone:string,seed:number,lip=.419,rooms=true){
   const [x,z,width,depth,y,,yaw=0]=shape
-  const w=width-.005,d=depth-.005
+  const w=width-.005,d=depth-.005,across=w>d,long=across?w:d,wide=across?d:w
   b.noCast(()=>b.at(x,y-.014,z,yaw,()=>{
-    const girder=metal('393444',.201),cap=metal('867786',.337)
-    b.box(0,lip*.5,0,w,lip,d,repeat('77676a','concrete',w*.449,d*.419))
-    b.box(0,lip,0,w+.048,.104,d+.048,girder)
-    b.flat(0,lip+.054,0,w-.085,d-.085,repeat(tone,'steel',w*.311,d*.318,.218))
+    const cut=repeat('cfc4b4','stucco',long*.31,.1,.05),edge=paint(tone,'wood',.1),shade='66564e'
+    const boards=repeat(['b08a6a','a98c74','9f8670'][seed%3],'floor',w*.473,d*.523,.126)
+    b.box(0,lip*.5,0,w,lip,d,repeat('9c9189','concrete',w*.449,d*.419))
+    b.flat(0,lip+.012,0,w-.31,d-.31,boards)
     for(const side of [-1,1]){
-      b.box(side*(w*.5-.054),lip+.087,0,.114,.11,d,cap)
-      b.box(0,lip+.087,side*(d*.5-.056),w-.21,.11,.117,cap)
-      b.box(0,lip+.064,side*(d*.5-.135),w-.234,.035,.057,girder)
+      b.box(side*(w*.5-.083),lip+.05,0,.166,.108,d,cut)
+      b.box(0,lip+.05,side*(d*.5-.083),w-.332,.108,.166,cut)
+      b.box(side*(w*.5-.011),lip+.052,0,.027,.112,d+.011,edge)
+      b.box(0,lip+.052,side*(d*.5-.011),w,.112,.027,edge)
+      b.box(side*(w*.5-.185),lip+.021,0,.038,.021,d-.33,shade)
+      b.box(0,lip+.021,side*(d*.5-.185),w-.37,.021,.038,shade)
     }
-    const n=Math.ceil(w/.748)
-    for(let j=1;j<n;j++)b.box((j/n-.5)*w,lip+.063,0,.038,.038,d-.276,girder)
-    if(w>3.6&&d>3.1){
-      const side=seed%2?1:-1
-      b.at((w*.325-.14)*side,lip+.097,(d*.374-.32)*(seed%3===1?1:-1),0,()=>{
-        b.box(0,.097,0,.921,.231,.772,metal('696774'))
-        for(let i=0;i<7;i++)b.box(0,.212,-.279+.091*i,.807,.043,.052,girder)
-        b.box(-side*.412,.022,-.547,.127,.057,.418,cap)
-      })
+    if(!rooms||wide<3.1||long<3.6)return
+    // Local u runs along the building, v from its back to its front.
+    const hand=seed%2?1:-1,at=(u:number,v:number,U:number,V:number,h:number,c:Parameters<Kit['box']>[6])=>
+      across?b.box(u*hand,lip+h*.5,v,U,h,V,c):b.box(v,lip+h*.5,u*hand,V,h,U,c)
+    const inner=wide*.5-.166,hall=Math.min(1.31,long*.19),wall=-long*.5+.166+hall*1.9
+    // One wall beside the passage and one between the rooms, both open at a door.
+    at(wall,-inner*.27,.117,inner*1.46,.087,cut)
+    at(wall,inner*.87,.117,inner*.26,.087,cut)
+    const middle=(wall+long*.5-.166)*.5
+    if(long*.5-wall>3.4){
+      at((wall+middle)*.5,.09,middle-wall-.61,.117,.087,cut)
+      at((middle+long*.5)*.5+.14,.09,long*.5-middle-.44,.117,.087,cut)
+      at(middle+.03,-inner*.5,long*.5-wall-.41,inner*.83,.026,
+        repeat('a9a07c','tatami',Math.max(2,Math.round((long*.5-wall)/1.09)),wide*.21,.051))
     }
+    for(let i=0;i<7;i++)at(-long*.5+.21+hall*.5,-inner+.3+i*.257,hall*.72,.231,.031+i*.012,i%2?'b7946f':'a5835f')
   }))
 }

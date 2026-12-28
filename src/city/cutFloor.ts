@@ -18,8 +18,8 @@ export function cutFloor(b:Kit,m:Volume,c:Colours,plan:StreetPlan){
   const w=m.width-.014,d=Math.max(.48,m.depth-(access?.depth??0)-.014)
   const halfW=w*.5,halfD=d*.5,back=-(access?.depth??0)*.5
   const stock=m.isShop||!!access
-  const floor=stock?'a69b89':['b58767','a68168','ac846f','b89371'][lot.seed%4]
-  const deck=stock?'paver':'floor'
+  const floor=stock?(access?'a69b89':'d8c7a6'):['b58767','a68168','ac846f','b89371'][lot.seed%4]
+  const deck=stock?(access?'paver':'pavement'):'floor'
   const base=slope?.071:m.foundation+.033
   // Sample the same surface for every layer, including the angled lots.
   // The walls enter the slab a little to seal their downhill edges.
@@ -59,6 +59,20 @@ export function cutFloor(b:Kit,m:Volume,c:Colours,plan:StreetPlan){
       if(d>3.211){
         tile(0,back-halfD+.538,w-.472,.604,.023,'817168')
         for(let u=.575;u<w-.32;u+=1.184)tile(u-halfW,back-halfD+.528,.052,.597,.035,c.trim)
+      }
+      // A closed shop is seen without its goods: rows of shelves, cut like
+      // the walls, and the till beside the door. A bare slab reads as a lid.
+      if(!access&&!k&&d>3.9&&w>3.3){
+        const rows=Math.max(1,Math.floor((w-1.9)/1.57)),run=d-3.05
+        for(let i=0;i<rows;i++){
+          const u=(i-(rows-1)*.5)*1.57+.31
+          tile(u,back-.17,.583,run,.169,'8e7359',.157)
+          tile(u,back-.17,.483,run-.1,.176,'d9c5a0',.024)
+          tile(u,back-.17,.041,run-.07,.193,'8e7359',.024)
+        }
+        const side=lot.seed%2?1:-1
+        tile(side*(halfW-1.07),back+halfD-1.03,1.283,.549,.187,c.trim,.171)
+        tile(side*(halfW-1.07),back+halfD-1.03,1.191,.457,.195,'e2d2b2',.026)
       }
       return
     }

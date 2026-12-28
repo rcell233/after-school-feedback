@@ -1,5 +1,5 @@
 import {landmark} from '../city/landmarkShell'
-import {diagonal,twins,deli} from '../city/koenjiSites'
+import {frontage,twins,deli} from '../city/koenjiSites'
 import {schoolTurn} from '../city/koenjiSurvey'
 import {middle} from '../city/blueprint'
 import type {World} from '../world/world'
@@ -100,9 +100,8 @@ function backShop(b:Kit,W:number,D:number,floors:number,side:number){
 }
 function mailcorner(w:World){
   const b=w.kit
-  // Small shopfronts lean along the last commercial block. At the post box
-  // the line of shutters gives way to hedges and low garden walls.
-  b.at(.62,0,3.435,diagonal,()=>{
+  const {post,pole,board,pots,notice,light}=frontage
+  b.at(frontage.x,0,frontage.z,-half,()=>{
     for(const [j,{cx,width,depth}]of twins.entries())b.at(cx,0,0,0,()=>{
       landmark(w,b,j?'小麦の庭':'理容 アオキ',[[0,-depth*.5,width,depth,0,j?6.875:9.736]],()=>{
         store(b,width,j?{title:'小麦の庭',style:0,accent:'f3b350',trim:'834c3f',shade:'9b5140',wall:'f5dfc7',seed:20,storeys:1}
@@ -111,28 +110,31 @@ function mailcorner(w:World){
       },.716,.218)
     })
   })
-  b.section('Itsuka barber pole',()=>barber(w,-1.372,4.761),{padding:.512,releasePadding:.247})
+  b.section('Itsuka barber pole',()=>barber(w,...pole),{padding:.512,releasePadding:.247})
   b.section('Matsunoki · letterbox',()=>{
-    mailbox(b,-4.717,8.747,-1.933)
+    mailbox(b,...post,-half)
   },0.676)
 
   b.section('Matsunoki · bakery board',()=>{
-    aBoard(b,-3.647,.008,7.343,-2.186,'シナモン','焼きたて','723a38','¥ 180')
+    aBoard(b,board[0],w.height(...board)+.008,board[1],-half,'シナモン','焼きたて','723a38','¥ 180')
   },0.541)
 
-  for(let j=0;j<4;j++)pot(b,-2.562+.306*j,.004,5.941-.359*j,.679+j*.061,j%2?'ae6958':'798e92',4+j%2)
-  w.inspect('红色邮筒',-4.863,8.641,['寄给下个月的我。','如果真的上台了，请回信告诉我，第一排的脸看得清楚吗？'],'寄给下个月',1.445)
-  w.inspect('理发店的旋转灯',-1.39,4.844,['红色、蓝色、白色。眼睛追着转了一圈又一圈，还是没敢推开门。','……刘海再长一点，也没关系吧。'],'再长一厘米',1.252)
-  w.light.lamp([-3.576,2.679,7.169],'ffb271',2.215,4.175)
+  for(let j=0;j<4;j++){
+    const x=pots[0],z=pots[1]+.45*j
+    pot(b,x,w.height(x,z)+.004,z,.679+j*.061,j%2?'ae6958':'798e92',4+j%2)
+  }
+  w.inspect('红色邮筒',...post,['寄给下个月的我。','如果真的上台了，请回信告诉我，第一排的脸看得清楚吗？'],'寄给下个月',1.445)
+  w.inspect('理发店的旋转灯',...pole,['红色、蓝色、白色。眼睛追着转了一圈又一圈，还是没敢推开门。','……刘海再长一点，也没关系吧。'],'再长一厘米',1.252)
+  w.light.lamp([board[0],2.466,board[1]],'ffb271',2.215,4.175)
   b.section('Matsunoki · garden return',()=>{
-    for(let j=0;j<5;j++){
-      const z=10.591+j*1.051,h=w.height(-4.212,z)
-      b.box(-4.212,h+.409,z,.232,.861,1.061,repeat('9a9997','concrete',1,.914))
-      hedge(b,-4.006,h+.673,z,.811,.808,false,j,1.061)
+    for(let j=-2;j<=2;j++){
+      const x=notice[0]+1.05*j,z=notice[1],h=w.height(x,z)
+      b.box(x,h+.324,z,1.05,.686,.362,repeat('9a9997','concrete',1,.914))
+      hedge(b,x,h+.566,z,1.05,.787,true,j+2,.692)
     }
   },.546)
   b.section('Matsunoki · neighbourhood notice',()=>{
-    b.at(-4.321,.214,10.821,-half,()=>{
+    b.at(notice[0],w.height(...notice)+.288,notice[1]+.342,0,()=>{
       b.box(0,.685,0,2.416,1.442,.064,tobacco)
       b.label(-.048,1.238,.041,2.04,.291,'松ノ木三丁目',ivory,green,.19)
       for(let i=0;i<4;i++)b.face((i-1.5)*.557,.582,.047,.527,.878,sticker(i+2,.04),0,i%2?.043:-.036)
@@ -140,19 +142,19 @@ function mailcorner(w:World){
   },0.581)
   convex(b,...schoolTurn.mirror,.301)
   const [sx,sz]=schoolTurn.sign
-  locator(b,sx,.002,sz,.161,'新高円寺駅 ↗','秀華高校 ↓','28688a',1.958,1.956)
+  locator(b,sx,w.height(sx,sz)+.002,sz,0,'新高円寺駅 ↑','秀華高校 ↓','28688a',1.958,1.956)
 
-  lanternPost(w,-4.087,12.105,4.83,-.44)
+  lanternPost(w,...light,4.83,PI)
   canopyShade(w,-5.07,8.833,5.519,3.373,88)
   sunShaft(w,[-9.063,7.63,2.867],[-5.244,.038,10.637],1.78,.217)
 }
 
 export function itsuka(w:World){
-  w.entry={x:-3.056,z:3.922,dir:0}
+  w.entry={x:-7.413,z:8.747,dir:0}
   w.camera([-3.353,1.596,3.891],13.468,24.189,-72.153,{followX:.933,followZ:.958,xMin:-9.52,xMax:.917,zMin:-.127,zMax:15.226,fov:25.412})
   outdoor(w,{span:32.517,center:[-5.448,1.065,7.722],focus:2.036,blur:1.337,fog:[24.517,47.891],horizon:.684})
   mailcorner(w)
-  passer(w,7,[[-.231,.233,3.74,1],[-4.135,5.379,1.113,3],[-6.752,8.206],[-6.433,14.453,5.877,0],[-6.173,9.047],[-3.734,5.273]],1.498,.964)
+  passer(w,7,[[-.231,.233,3.74,1],[-5.284,1.034,1.113,3],[-5.293,8.206],[-5.26,14.453,5.877,0],[-5.693,9.047],[-5.651,1.434]],1.498,.964)
   w.frames.push(dt=>{
     if(w.endPhoto)return
     const k=smoothstep(w.player.z,4.942,10.635)

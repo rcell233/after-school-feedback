@@ -147,7 +147,9 @@ export function street(w:World){
   // Camera is on the north side, facing the round bay of the theatre.
   w.camera([.097,2.641,.832],15.734,19.246,175.816,{fov:26.554,followX:.838,followZ:.859,xMin:-11.261,xMax:8.786,zMin:-3.514,zMax:3.378})
   outdoor(w,{center:[0,2.677,.031],span:38.453,focus:2.347,falloff:1.14,blur:1.281,fog:[25.157,48.811]})
-  landmark(w,w.kit,'honmaru',[[-1.8,9.055,22.8,11.89,-.51,12.316]],()=>theatre(w))
+  // From the station plaza and from the gate of the arcade its roof would be
+  // right below the lens.
+  landmark(w,w.kit,'honmaru',[[-1.8,9.055,22.8,11.89,-.51,12.316]],()=>theatre(w),undefined,undefined,[[-.4,12.6,-14.5,9.8],[12.6,46,-14.5,-.5]])
   forecourt(w)
   sunShaft(w,[-4.842,8.273,-4.021],[1.925,.029,2.612],1.821,.092)
   w.friend(2,-1.926,.392,1,['要不把这几张旧唱片都带回去。','……午饭？楼下那棵草看着挺嫩的。'])

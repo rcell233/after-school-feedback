@@ -21,6 +21,9 @@ export interface Address {
   anticipate?:boolean
   /** Authored section plane such as a shared roof over a stairwell. */
   open?:()=>boolean
+  /** A roof close below the lens fills a corner of the picture without ever
+   * covering the walker. It yields like one that does and keeps its floor. */
+  yields?:()=>boolean
   /** A bridge may open for a pedestrian underneath, never for a rider on it. */
   below?:number
   permanent?:boolean
@@ -307,6 +310,7 @@ export class Sight {
         (overhead||m.attachedTo!==undefined||m.measured&&!m.open&&!m.entered)){
         hit=shape.crosses(x,y,z,dx,dz,cam.position.y-y,length,overhead,!cold&&state.hidden)
       }
+      if(!hit&&!inside&&!explicit&&m.yields?.())hit=true
       if(m.delay){
         if(!hit||cold)state.hitSince=undefined
         if(hit&&!cold&&!state.hidden){

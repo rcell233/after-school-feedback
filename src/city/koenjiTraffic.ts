@@ -8,12 +8,13 @@ import {carBlocks,approachesFoot} from './roadTraffic'
 import {koenjiY} from './koenjiTerrain.ts'
 
 /** A continuous low-speed circulation on Ome-kaido. The two turning
- * pockets lie beyond the central dividers. All positions are district
+ * pockets lie beyond the central dividers, too far out for anyone on foot
+ * to see a car go round there. All positions are district
  * metres so a camera change cannot restart the vehicle or traffic lights. */
 // The dotted paint separates two lanes. Use the centre of the outer
 // one and keep a turning pocket clear of the median and sidewalk rail.
 const radius=(omeRoad.shoulder+omeRoad.divider)*.5
-const west=-104.61,east=30.879,arc=PI*radius,through=east-west
+const west=-104.61,east=61.879,arc=PI*radius,through=east-west
 const length=(through+arc)*2
 function sample(t:number){
   t=(t+length)%length
@@ -59,9 +60,9 @@ export function avenueTraffic(w:World){
     }
     return {x,halfWidth,phase:i*4.631,hold:0,on}
   })
-  const cars=['62778f','eee2db','804252','839c8c'].map((color,i)=>{
-    const model=w.moving(q=>compact(q,0,0,0,color,['83-12','20-12','05-05','19-62'][i]))
-    const u=33.2+i*length/4
+  const cars=['62778f','eee2db','804252','839c8c','c7a45c'].map((color,i)=>{
+    const model=w.moving(q=>compact(q,0,0,0,color,['83-12','20-12','05-05','19-62','27-40'][i]))
+    const u=33.2+i*length/5
     return {model,u,pose:sample(u),v:3.412}
   })
   w.roadBlock=(x,z,u,v)=>cars.some(c=>carBlocks(c.pose,x,z,u,v))

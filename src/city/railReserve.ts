@@ -7,6 +7,7 @@ import {kkTracks,kqBase,kqPortals,kkContact} from './railWiring'
 import {tree,hedge} from '../scenes/green'
 import {bicycle} from '../scenes/sidewalk'
 import {gutter,manhole} from '../scenes/road'
+import {hillside} from './gongenSite'
 
 /** Keikyu right of way, north is -Z. Keep these coordinates independent
  * of the station's rendering radius. The paired inner running lines are
@@ -110,7 +111,6 @@ function rightOfWay(w:World,b:World['kit']){
   }
   b.box((edge+apronEdge)/2,-1.452,-27.08,apronEdge-edge,2.714,15.91,repeat('8b857d','road',1.623,6.419))
   b.box(-128.281,-.842,-14,1.407,3.597,267,repeat('998579','brick',1.367,153))
-  b.box(-158.913,-.247,-14,60.718,1.965,267,repeat('63945e','grass',35,109))
   b.box(-100.578,-.554,32.733,.255,2.115,102.672,repeat('90817c','concrete',1.6,49))
   for(const x of kkTracks){
     part(x,-147.5,119.5)
@@ -119,7 +119,8 @@ function rightOfWay(w:World,b:World['kit']){
   eastPlatform(w,b)
   for(let i=2;i<=12;i++){
     const z=i*6.166
-    tree(b,-130.812-r()*1.931,.672,z,7.272+3.17*r(),7521+i*93,i%3?0:1,1.152)
+    const x=-130.812-r()*1.931
+    tree(b,x,hillside(x,z)-.047,z,7.272+3.17*r(),7521+i*93,i%3?0:1,1.152)
     hedge(b,-128.917,1.008,z,3.224,1.473,true,i+171,1.89)
   }
   for(let i=0;i<11;i++){

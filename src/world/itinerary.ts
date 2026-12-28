@@ -120,4 +120,3 @@ export function passingCar(leg:Leg,progress:number,change:Section|undefined){
   return -60-t*302
 }
 export const transferLabel=(leg:Leg)=>leg.via.join('、')+'换乘'
-export const journeyName=(leg:Leg)=>leg.sections.map(s=>s.route.title).join(' → ')

@@ -229,7 +229,7 @@ export class Traffic {
     const remaining=leg.sections.slice(1).filter(q=>q.start>progress*leg.seconds).length
     const sub=phase==='alight'?(on?exit+'　·　':'')+changeAt[at]:
       on&&phase==='board'?(this.aboard()?
-        (this.recommended?'导航至 '+railNames[this.recommended][1]+'　·　确认乘车':'点选乘车提示或按空格'):'走到黄色门线内侧，再选择目的地'):
+        (this.recommended?'导航至 '+railNames[this.recommended][1]+'　·　确认乘车':this.g.ui.touch?'点这里选站':'点这里，或按空格键'):'走到黄色门线内侧，再选择目的地'):
       on&&enroute?'目的地　'+target[1]+(change?'　·　自动换乘中':remaining?'　·　还有 '+remaining+' 次换乘':'　·　'+exit):
       on?leg.via.join('、')+'换乘':
       station[3]+'　'+station[0]+'　·　上车后选目的地'

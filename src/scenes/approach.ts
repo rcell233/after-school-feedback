@@ -42,14 +42,12 @@ function steps(w:World){
     b.box(gate+s*3.179,.137,-17.578,1.528,7.272,5.842,ashlar)
     b.box(gate+s*3.167,3.763,-17.578,1.579,.154,5.913,stone)
     b.section('Zuishinmon · white tower '+s,()=>{
-      for(let j=0;j<5;j++){
-        const z=-17.531-.358*j
-        b.box(gate+s*3.838,4.763,z,.376,2.179,.293,ashlar)
-        b.box(gate+s*3.849,6.162,z,.392,.714,.377,marble)
-      }
-      b.box(gate+s*3.29,5.483,-16.449,1.035,3.41,3.162,marble,.127,[0,0,.116*s])
-      b.box(gate+s*3.24,4.101,-15.817,1.444,.662,3.174,stone)
-      b.box(gate+s*3.272,5.861,-19.224,1.272,4.289,2.387,rock)
+      // One white wall from front to back on a stone plinth. The part
+      // behind the great roof has a coping of tiles.
+      b.box(gate+s*3.29,5.483,-17.606,1.035,3.41,5.476,marble,.127,[0,0,.116*s])
+      b.box(gate+s*3.24,4.101,-17.578,1.444,.662,5.777,stone)
+      b.box(gate+s*3.107,7.223,-19.471,1.287,.133,1.913,paint('56636d','shingle'),.021,[0,0,.116*s])
+      b.box(gate+s*3.107,7.327,-19.471,.273,.121,1.937,paint('4c5863','shingle'),.031,[0,0,.116*s])
     },.694)
   }
   b.rod([gate,1.926,-9.021],[gate,4.793,-15.059],.042,metal('b4b5ae'))
@@ -179,9 +177,9 @@ function road(w:World){
   for(let s of [-1,1]){
     const light=w.light.lamp([s*4.089,2.193,1.194],s>0?'ffc581':'ffe3ad',3.726,4.627)
     w.tune(()=>light.dim(1.11+3.982*w.look.lights))
-    b.at(s*5.986,0,7.13,-s*1.521,()=>landmark(w,b,s<0?'海鮮食堂':'和菓子',[[0,-2.112,6.537,4.248,0,6.934]],()=>store(b,6.537,{
+    b.at(s*5.986,0,7.13,-s*1.521,()=>landmark(w,b,s<0?'海鮮食堂':'和菓子',[[0,-2.112,6.537,4.248,0,7.624]],()=>store(b,6.537,{
       title:s<0?'海鮮食堂':'鎌倉  和菓子',style:s<0?4:9,accent:s<0?'214467':'935240',trim:'503832',wall:'ebdabf',
-      shade:s<0?'cf6851':'7c7157',symbol:s<0?'しらす丼':'抹茶ソフト',seed:s<0?17:12,storeys:1,logotype:'KaiTi'}),.762,.269))
+      shade:s<0?'cf6851':'7c7157',symbol:s<0?'しらす丼':'抹茶ソフト',seed:s<0?17:12,storeys:1,logotype:'KaiTi',pitched:true}),.762,.269))
   }
 
   capsuleToys(b,3.31,0,-1.044,-.628,2,2)

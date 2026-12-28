@@ -269,7 +269,7 @@ export class World {
         if(stopX||stopZ){
           let side=this.slide?.(x,z,dx,dz)
           if(!side&&actor===this.player)for(const end of this.exits){
-            if(this.city&&end.id!=='porch')continue
+            if(this.city&&end.id!=='porch'&&!end.passage.spec.recessed)continue
             side=end.jamb(x,z,dx,dz)
             if(side)break
           }

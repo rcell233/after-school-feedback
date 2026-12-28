@@ -104,23 +104,3 @@ export function bunting(b:Kit,p1:V3,p2:V3,sag:number,n:number){
   }
 }
 
-/** Folding event tent. Four cut panels meet at a short ridge, with creased hems. */
-export function eventTent(b:Kit,x:number,y:number,z:number,w:number,d:number,c='f5f3f6',accent='b6bbcd',h=2.26){
-  b.at(x,y,z,0,()=>{
-    const skin=paint(c,'cloth',.035,.106),pole=metal('a9a2aa',.518),joint='534a53'
-    for(let i=0;i<4;i++){
-      const u=i%2===0?w:d,v=i%2===0?d:w,ridge=i%2?.169:.438
-      b.at(0,0,0,i*half,()=>{
-        patch(b,12,4,(s,t)=>[(s-.5)*(u*(1-t)+ridge*t),h+.728*t-.048*Math.sin(s*PI)*Math.sin(t*PI),(1-t)*v*.5+t*(i%2?.219:.0845)],skin)
-        patch(b,18,2,(s,t)=>[(s-.5)*u,h-.222*(1-t)+.018*Math.sin(9*s*PI),v*.5+.016*Math.cos(8*PI*s)],skin)
-        b.box(0,h-.186,v*.5+.008,u,.034,.023,accent)
-        b.box(0,h-.124,v*.5-.069,u-.103,.053,.059,pole)
-        b.cyl(u*.5-.064,h*.493,v*.5-.067,.031,h*.98,pole)
-        for(let v1 of [.076,.89,h-.169])b.cyl(u*.5-.064,v1,v*.5-.067,.043,.092,joint,9)
-        b.cyl(u*.5-.064,.041,v*.5-.067,.081,.077,pole,9)
-        b.rod([u*.5-.067,h-.426,v*.5-.067],[u*.5-.396,h-.126,v*.5-.067],.019,pole)
-      })
-    }
-    b.box(0,h+.713,0,.463,.042,.199,c,.02)
-  })
-}

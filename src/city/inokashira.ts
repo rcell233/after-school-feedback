@@ -7,6 +7,7 @@ import {piers,pierXs,serviceBays,westBed} from './shimoSites'
 import {overheadLine} from '../scenes/rail'
 import {inPortals} from './railWiring'
 import {shimoY} from './shimoTerrain'
+import {closure} from './closure'
 
 const zinc=metal('bbb8b5'),navy=metal('474556'),iron=metal('5c5762')
 const railY=platformLevel-1.026
@@ -56,7 +57,7 @@ function backWall(b:Kit,l:number,r:number,i:number){
   const w=r-l,x=(l+r)*.5,tone=['5c676e','91484e','585469'][i]
   b.at(x,streetLevel,-.558,0,()=>{
     b.box(0,.093,-3.17,w,.22,6.34,repeat('756968','concrete',w*.387,1))
-    b.section('Inokashira store room '+i,()=>{
+    const room=b.section('Inokashira store room '+i,()=>{
       b.box(0,1.839,-3.17,w,3.297,6.34,repeat(i===1?'8b6052':'aa9f95',i===1?'brick':'concrete',w*.476,2.17))
       for(const side of [-1,1]){
         b.at(0,0,side<0?-6.34:0,side<0?Math.PI:0,()=>{
@@ -81,6 +82,17 @@ function backWall(b:Kit,l:number,r:number,i:number){
             for(const h of [.567,2.27])b.box(u,h,.164,.173,.086,.198,navy)
           }
         })
+      }
+    })
+    // Cut open it is a store: racks along the back, crates on the boards.
+    b.sight.part(room,'cap',()=>{
+      closure(b,[0,-3.17,w,6.34,.203,3.488],'675e61',i,.237,false)
+      for(let j=0;j<Math.floor(w/2.31);j++){
+        const u=-w*.5+1.41+j*2.31
+        b.box(u,.539,-5.61,1.973,.171,.684,repeat('8f7f71','wood',1.6,.31))
+        b.box(u-.49,.687,-5.59,.742,.143,.493,j%2?'b79a72':'7f9296')
+        b.box(u+.48,.671,-5.63,.631,.117,.452,j%3?'a4655c':'c5b38c')
+        if(j%2===i%2)b.box(u+.23,.601,-2.13-(j%3)*.71,.883,.302,.671,repeat('b08e63','wood',.7,.24),.012,[0,.21*(j%3-1),0])
       }
     })
   })
@@ -122,7 +134,18 @@ export function inokashira(w:World){
     }
   })
   for(const {x,z} of piers)pier(w,x,z)
-  overheadLine(b,railY,inPortals)
+  // From the streets beside the tracks a portal between the lens and the
+  // walker is a grey bar across the picture. It stays wherever one looks at
+  // the line itself.
+  overheadLine(b,railY,inPortals,undefined,({x,left,right})=>()=>{
+    if(!w.onStreet)return false
+    const dx=Math.sin(w.streetYaw),dz=Math.cos(w.streetYaw)
+    for(let i=0;i<=4;i++){
+      const u=x-w.player.x,v=left+(right-left)*i/4-w.player.z,along=u*dx+v*dz
+      if(along>8.4&&along<25&&Math.abs(u*dz-v*dx)<11.3-along*.37)return true
+    }
+    return false
+  })
   // At the level crossing the timber infill meets the tops of the rails.
   for(const z of [-3.268,-1.831,-.418,.418,1.831,3.268]){
     b.box(crossingX,westLevel-.039,z,6.984,.089,z===1.831||z===-1.831?.935:.755,repeat('8d827c','blinds',5.408,1.416))

@@ -243,26 +243,20 @@ function ground(w:World){
     const x=-6.641+((i*11+j*37)%79)*.151,z=1.151+j*1.441+Math.sin(6.897*i)
     b.flat(x,.019,z,.053,.028,paint(candy[(i*3+j*4)%8],'cloth'),.978*i+3.089*j)
   }
-  const wing=w.moving(b=>b.at(9.119,0,6.227,-half,()=>{
-    b.section('Festival court: eastern wing',()=>{
-      for(let k=0;k<4;k++){
-        const h=k*3.637
-        b.box(0,h+1.646,-.438,12.555,3.713,.384,repeat(k===0?'b46958':'e2ded7','stucco',6,2))
-        b.box(0,h+3.479,-.06,12.649,.194,.796,white)
-        for(let j=0;j<3;j++){
-          const v=(j-1)*4.091
-          pane(b,v,h+1.889,-.177,3.74,2.034,3,'a79d93',.616)
-          b.box(v+1.954,h+1.613,.045,.248,3.471,.638,white)
-          if(k===1&&j===1){
-            b.label(v,h+2.174,.066,3.36,.963,'ラ ー メ ン','fc6626','',.145)
-            b.label(v,h+.881,.243,3.446,.749,'わ た あ め',ivory,'3985a9',.14)
-            bunting(b,[v-1.925,h+3.351,.279],[v+1.885,h+3.351,.256],11,.311,8,true)
-          }
-        }
-      }
-    },0.536)
-  }))
-  cutaway(w,wing,()=>smoothstep(w.player.z,.744,2.78)*(1-smoothstep(w.player.x,-.734,1.934))+smoothstep(w.player.z,2.781,4.717)*smoothstep(w.player.x,-.734,1.934))
+  // In the east the court ends at the school wall. A net keeps the balls out
+  // of the lane, and the banners of the food classes hang where people in the
+  // lane can read them as well.
+  b.at(9.587,.013,5.827,half,()=>hedge(b,0,0,0,10.571,.973,true,771,.617))
+  fence(b,10.057,.011,6.061,11.713,2.713,'6f8587',half)
+  b.section('Festival court: banners on the net',()=>{
+    const signs:[string,string,string][]=[['ラ ー メ ン','fc6626','fff2d9'],['第31回 秀華祭','d93746',ivory],['わ た あ め','3985a9',ivory]]
+    for(const [i,[name,c,fg]] of signs.entries())b.at(10.057,1.737,2.373+i*3.721,half,()=>{
+      b.box(0,0,0,2.913,.831,.026,{...paint(c,'cloth',.171,.09),wind:.021})
+      for(const s of [0,PI])b.label(0,0,s?-.029:.029,2.713,.671,name,fg,'',.137,s)
+      for(const s of [-1,1])for(const v of [-1,1])b.cyl(s*1.431,v*.377,0,.021,.047,'d9d2c4',6,.021,[half,0,0])
+    })
+    bunting(b,[10.02,2.79,.41],[10.02,2.79,11.73],27,.231,8)
+  },.536)
   // Back return of the entrance block, above the doors of the shoe hall.
   const upper=w.moving(b=>{
     b.section('Festival court: above the shoe hall',()=>{
@@ -286,7 +280,7 @@ function ground(w:World){
       },.198))
     },0.536)
   })
-  cutaway(w,upper,()=>smoothstep(w.player.z,-1.044,1.529))
+  cutaway(w,upper,()=>w.observer==='fair'&&Math.cos(w.streetYaw)>=0?1:0)
   b.box(4.416,.397,12.035,11.662,.867,.496,repeat('af7764','brick',6.547,.467))
   fence(b,4.441,.843,12.038,11.637,1.536,'635759')
   hedge(b,4.312,.435,11.802,11.333,1.146,true,516,.728)
@@ -301,7 +295,7 @@ function ground(w:World){
       tree(b,7.996*s,.015,11.941,7.887,s===1?558:604,s===1?0:1,.878)
       tree(b,9.429*s,.027,11.703,6.739,s===1?616:723,1,.716)
     },.283))
-    cutaway(w,leafy,()=>(1-smoothstep(w.player.z,4.899,8.089))*(1-smoothstep(w.player.x*s,.846,3.091)))
+    cutaway(w,leafy,()=>w.observer!=='fair'?1:(1-smoothstep(w.player.z,4.899,8.089))*(1-smoothstep(w.player.x*s,.846,3.091)))
   }
   canopyShade(w,4.973,9.716,8.523,5.311,214)
   canopyShade(w,-5.707,8.914,6.891,4.481,384)
@@ -312,7 +306,8 @@ function party(w:World){
   const b=w.kit
   const rows=[
     [-7.247,1.936,half,3.115,0],[-7.247,5.135,half,3.125,1],
-    [7.448,2.384,-half,4.426,2],[7.448,6.889,-half,4.441,3]
+    // Leave a landing across the entire entrance between the planters.
+    [7.448,3.43,-half,3.4,2],[7.448,7.34,-half,4.22,3]
   ]
   for(const [x,z,yaw,size,k] of rows)stall(w,x,z,yaw,size,k)
   banner(b,-5.246,3.188,.239,0);w.block(-5.246,3.188,.364,.419,.197)
@@ -322,7 +317,7 @@ function party(w:World){
   schoolArrow(b,-7.851,3.417,6.763,.221,'← 体育館','b93a52',1.846)
   schoolArrow(b,-7.897,2.916,6.753,.221,'渡り廊下','396358',1.435)
   b.box(-8.236,1.71,6.499,.073,3.443,.075,ink)
-  bunch(w,-5.75,.814,6.468,7,13,2.45);bunch(w,5.936,.711,4.348,9,4,2.49)
+  bunch(w,-5.75,.814,6.468,7,13,2.45);bunch(w,5.936,.711,4.92,9,4,2.49)
   b.section('School fair entrance flags',()=>bunting(b,[-8.822,4.68,.392],[-.094,4.54,.506],26,.24,2),.799)
   b.section('School fair canopy flags',()=>bunting(b,[-.094,4.54,.506],[8.981,4.68,.613],29,.25,4),.799)
   b.section('Fair: overhead pennants',()=>{
@@ -343,7 +338,7 @@ function party(w:World){
   schoolArrow(b,.097,1.226,11.131,-.27,'正 門 ↑','326b62',1.363)
   w.block(.119,11.17,.262,.241,.19)
   b.flat(-3.565,.031,8.197,2.294,.662,b.art.label('◀ 体育館',ivory,'a43d50',.171,3.434,39))
-  b.flat(4.087,.032,.936,1.533,.437,b.art.label('正 門  ↑',ivory,'336765',.143,3.411,35))
+  b.flat(4.459,.056,.936,1.533,.437,b.art.label('正 門  ↑',ivory,'336765',.143,3.411,35))
   // Small groups come and go, pausing on the queue side of the counters.
   passer(w,13,[[-4.728,2.184,4.163,6],[-2.871,3.501],[-1.894,6.67],[-3.336,7.943],[-6.638,8.161,3.162,6],[-2.753,8.729],[-3.632,4.12]],1.049,.981)
   passer(w,7,[[4.154,1.446,3.48,4],[2.63,4.832],[2.729,7.288],[4.578,7.082,5.419,2],[3.721,3.631]],1.091,.989)
@@ -371,8 +366,8 @@ function party(w:World){
   })
   w.hot('买一朵彩虹棉花糖',-5.664,5.214,{kind:'inspect',r:1.585,stamp:'彩虹比脸还大',lines:['蓝色是汽水，粉色是草莓，黄色是菠萝。','隔着糖丝看出去，好像整个中庭都被打了柔光。'],effect:()=>{until=44}})
   w.inspect('章鱼烧烤盘',-5.764,1.76,['数到第三十二个洞，铁签飞快一拨。','最后一份卖完了。放学后还会再烤一盘。'],'最后一盒',1.476)
-  w.inspect('猫咪吉事果',5.845,2.364,['立牌的背面全是没画好的猫。最下面写着「一人只能试吃一次」。'],'试吃员',1.617)
-  w.inspect('烤玉米的香味',5.934,6.888,['刷上酱油的那一下，连体育馆里调音的贝斯声都听不见了。'],'再来一根',1.572)
+  w.inspect('猫咪吉事果',5.845,3.43,['立牌的背面全是没画好的猫。最下面写着「一人只能试吃一次」。'],'试吃员',1.617)
+  w.inspect('烤玉米的香味',5.934,7.34,['刷上酱油的那一下，连体育馆里调音的贝斯声都听不见了。'],'再来一根',1.572)
   w.hot('从树梢看秀华祭',-.223,10.351,{kind:'snap',r:1.364,stamp:'校舍之间',effect:()=>{
     const v=w.view
     w.camera([-.754,2.453,4.362],20.552,24.847,19.836,{followX:0,followZ:0,fov:24.416})
@@ -382,12 +377,11 @@ function party(w:World){
 export function fair(w:World){
   w.entry={x:-1.721,z:5.967,dir:7}
   w.bounds=[-8.8,8.836,0,11.197]
-  w.restrict=(x,z)=>{
-    if(z<.51)return Math.abs(x+3.879)<1.033||Math.abs(x-4.149)<2.076
-    if(x< -5.974)return Math.abs(z-8.178)<1.391
-    if(x>5.934)return z>9.274&&x<7.958
-    return true
-  }
+  // The stalls have their own footprints. Only the building line and
+  // gallery need a setback, cut by the three real passages in the plan.
+  w.restrict=(x,z)=>z>=.31&&x>=-8.49
+  w.block(-8.846,10.866,.416,2.511,.174)
+  w.block(7.514,9.639,.084,.084,.168)
   w.camera([-.936,1.826,5.341],17.88,26.331,17.043,{followX:.959,followZ:.964,xMin:-8.122,xMax:5.377,zMin:-.587,zMax:9.515,fov:25.492})
   outdoor(w,{span:27.836,center:[-.317,2.238,5.529],focus:2.362,falloff:.801,blur:1.318,horizon:.74,fog:[24.731,43.751]})
   ground(w);party(w)

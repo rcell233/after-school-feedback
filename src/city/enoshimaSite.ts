@@ -6,12 +6,14 @@ import type {Place} from '../world/types'
 
 /** North points down, in agreement with the Fujisawa guide. The two
  * Benten bridges have different alignments and are separated by the R134
- * pedestrian underpass. No street scene owns a walking boundary. */
+ * pedestrian underpass. It runs straight below the highway, from the end
+ * of Subana-dori to the head of the sea bridge. The beach lies across the
+ * mouth of the vehicle bridge, over the zebra crossing at its signal.
+ * No street scene owns a walking boundary. */
 export const districtBounds:Rect=[-111,42,-243,33]
 export const seaY=-1.414,beachY=-1.16
 export const bankEast=-27.22,bankWest=-8.84
 export const bridgeZ=-31.24,islandZ=-117.82,quayY=.276
-export const roadZ=-16.84
 export const foot=-167.721,axis=-41.104,redY=3.594,gateY=6.438
 export const streetY=2.6,shrineY=9.706,middleY=14.656,gardenY=18.616
 export const tower:V2=[-14,-211],towerFloor=37.394
@@ -71,8 +73,10 @@ export function coastY(x:number,z:number){
   return dry+(wet-dry)*k
 }
 export const stationBridge:Rect=[bankEast,bankWest,-2.448,2.448]
-export const riverside:Rect=[bankWest,3.779,-10.64,25.21]
-export const eastBank:Rect=[-100.54,bankEast,-10.64,25.21]
+/** Both banks go on beyond the walkable area, as far as the highway does. */
+export const shoreEnds=[-143.117,93.419] as const
+export const riverside:Rect=[bankWest,shoreEnds[1],-10.64,25.21]
+export const eastBank:Rect=[shoreEnds[0],bankEast,-10.64,25.21]
 export const footBridge:Rect=[bankEast,bankWest,-10.64,-7.354]
 // East Beach is uninterrupted sand down to the actual surf, with a separate
 // level path above it. The breakwater keeps the footbridge abutment clear.
@@ -80,7 +84,7 @@ export const beach:Polygon=[
   [-100.54,-18.119],[-100.54,-36.39],[-94.361,-42.441],[-85.146,-44.287],
   [-54.7,-44.287],[-49.84,-39.47],[-44.131,-30.98],[-44.131,-18.119]
 ]
-export const westQuay:Polygon=[[-8.84,-17.221],[33.449,-17.221],[33.449,-30.59],[20.384,-34.841],[6.443,-34.841],[-8.84,-28.394]]
+export const westQuay:Polygon=[[-8.84,-18.119],[33.449,-18.119],[33.449,-30.59],[20.384,-34.841],[6.443,-34.841],[-8.84,-28.394]]
 export const fan:Polygon=[
   [-37.397,bridgeZ],[-37.397,-18.119],[-36.078,-18.119],
   [-36.078,-23.884],[-32.562,-23.884],[-32.562,-18.119],[bankEast,-18.119],
@@ -94,9 +98,33 @@ export const kataseDisplays={
   tickets:{x:9.391,width:1.803,z:-4.316,depth:.667}
 }
 export const westBlocks:[Rect,PlotKind,Facing,number,string][]=[
-  [[-6.298,-2.964,6.293,12.69],'cafe','S',411,'潮風珈琲'],
-  [[.42,5.658,11.281,14.581],'books','S',412,'波と本'],
+  // The coffee shop looks out over the river, the bookshop over the
+  // square. Both used to turn their backs to it, with a fence at the door.
+  [[-6.298,-2.964,6.293,12.69],'cafe','W',411,'潮風珈琲'],
+  [[-.261,3.542,10.967,13.931],'books','N',412,'波と本'],
   [[-6.896,-3.48,-9.878,-6.563],'food','W',421,'鯵の家']
+]
+/** Houses beyond the walkable area. They close the views along the bank:
+ * the quiet lane behind the terminus, the front that faces East Beach
+ * across the highway, the far end of Subana-dori, the fish market. */
+export const lane:Rect=[bankWest,58.21,14.271,17.352]
+export const backdrop:[Rect,PlotKind,Facing,number,string][]=[
+  [[-7.387,-1.316,18.294,24.317],'house','N',851,''],
+  [[-.193,7.296,18.301,24.533],'row','N',852,''],
+  [[8.487,14.619,18.287,24.214],'house','N',853,''],
+  [[16.064,22.413,18.312,24.386],'house','N',855,''],
+  [[23.672,30.103,18.296,24.409],'laundry','N',856,'片瀬クリーニング'],
+  [[31.334,37.921,18.304,24.227],'house','N',858,''],
+  [[24.217,32.086,-29.311,-24.373],'fish','S',862,'片瀬漁港 直売所'],
+  [[-99.417,-90.923,-5.387,4.891],'inn','N',831,'東浜ホテル'],
+  [[-89.704,-84.216,-5.213,2.787],'food','N',832,'しらす日和'],
+  [[-83.187,-78.914,-5.206,4.093],'cafe','N',834,'波の音'],
+  [[-74.306,-71.084,-5.194,5.917],'repair','N',835,'浜輪業'],
+  [[-60.093,-53.217,-5.391,4.402],'inn','N',838,'片瀬館'],
+  [[-49.218,-40.604,11.894,17.317],'mart','E',842,'片瀬青果'],
+  [[-49.211,-40.609,18.306,24.594],'tea','E',846,'海風堂'],
+  [[-34.297,-29.408,12.084,17.603],'bakery','W',847,'しおかぜ'],
+  [[-34.304,-29.311,18.493,24.387],'house','W',848,'']
 ]
 export const eastBlocks:[Rect,PlotKind,Facing,number,string][]=[
   [[-34.238,-29.415,4.663,10.881],'tea','W',473,'扇屋茶寮'],
@@ -118,8 +146,6 @@ export type Flight={a:V2,b:V2,w:number,lo:number,hi:number,n:number,style:'under
 export const footFlights:Flight[]=[
   {a:[-34.32,-5.214],b:[-34.32,-10.64],w:3.516,lo:0,hi:-2.72,n:16,style:'under'},
   {a:[-34.32,-18.119],b:[-34.32,-23.884],w:3.516,lo:-2.72,hi:0,n:16,style:'under'},
-  {a:[-36.078,-16.337],b:[-44.131,-16.337],w:3.564,lo:-2.72,hi:0,n:20,style:'under'},
-  {a:[-32.562,-16.337],b:[-27.574,-16.337],w:3.564,lo:-2.72,hi:0,n:16,style:'under'},
   {a:[axis,foot],b:[axis,-170.136],w:6.628,lo:streetY,hi:redY,n:7,style:'red'},
   {a:[axis,-172.409],b:[axis,-178.457],w:5.301,lo:redY,hi:gateY,n:18,style:'red'},
   {a:[axis,-183.784],b:[axis,-190.11],w:4.286,lo:gateY,hi:shrineY,n:19,style:'portal'},
@@ -131,7 +157,7 @@ export const approachBase:Rect=[-55.692,-29.917,foot,-153.043]
 export const shrineClear:Rect=[-63.147,-27.917,-195,-185.97]
 export const heart:Rect=[-64.719,-47,-217.335,-204.26]
 export const topPark:Polygon=[
-  [-38.86,-216.967],[-36.916,-222.231],[-26.638,-224.884],[-19.572,-229.541],
+  [-38.86,-216.967],[-36.916,-222.231],[-26.638,-224.884],[-22.292,-227.748],[-19.572,-229.541],
   [-7.194,-229.356],[.387,-224.634],[4.763,-213.817],[2.361,-204.146],
   [-3.284,-198.613],[-12.98,-197.854],[-28.021,-200.883],[-38.86,-203.334]
 ]
@@ -153,7 +179,8 @@ export const frontage:[Rect,PlotKind,Facing,number,string][]=[
   [[bronzeGate.x+bronzeGate.edge,-29.576,-137.878,-127.526],'inn','S',821,'岩本楼'],
   [[-27.731,-20.037,-134.752,-127.528],'tea','S',822,'江ノ島茶房'],
   [[-53.111,bronzeGate.x-bronzeGate.edge,-137.87,-127.684],'inn','S',823,'恵比寿屋'],
-  [[-60.456,-53.119,-137.872,-127.666],'fish','S',824,'島の海鮮'],
+  // The gap beside this one is the mouth of the alley behind the shops.
+  [[-60.456,-55.603,-137.872,-127.666],'fish','S',824,'島の海鮮'],
   [[-68.737,-64.892,-137.304,-126.731],'cafe','S',825,'波止場'],
   [[-78.718,-68.748,-135.768,-126.728],'boathouse','S',826,'ヨット倶楽部']
 ]
@@ -180,6 +207,8 @@ export function runShape(a:V2,b:V2,w:number):Rect{
   const u=a[0]===b[0]?w*.5:0,v=a[1]===b[1]?w*.5:0
   return [Math.min(a[0],b[0])-u,Math.max(a[0],b[0])+u,Math.min(a[1],b[1])-v,Math.max(a[1],b[1])+v]
 }
+/** The first two flights belong to the underpass, the rest to the island. */
+export const subwayFlights=2
 const stairAreas=footFlights.map(f=>({...f,area:runShape(f.a,f.b,f.w)}))
 const escarAreas=escarRuns.map(f=>({...f,area:runShape(f.a,f.b,f.width)}))
 export function stairHeight(f:Flight,t:number){
@@ -191,8 +220,8 @@ export function enoshimaY(x:number,z:number){
     if(y!==undefined)return y
   }
   if(z> -117.82){
-    if(x< -27.21&&x>=-44.132&&z< -5.21&&z> -23.891){
-      for(let i=0;i<4;i++){
+    if(x< -32.56&&x>-36.08&&z< -5.21&&z> -23.891){
+      for(let i=0;i<subwayFlights;i++){
         const q=stairAreas[i]
         if(within(x,z,q.area))return stairHeight(q,distanceOf(x,z,q.a,q.b))
       }
@@ -205,7 +234,7 @@ export function enoshimaY(x:number,z:number){
   if(z>=-137.91||z> -153.043&&(x< -55.692||x> -29.917))return quayY
   if(z>=-153.043)return quayY+(streetY-quayY)*blend((-z-137.91)/15.133)
   if(z>foot)return streetY
-  for(let i=4;i<stairAreas.length;i++){
+  for(let i=subwayFlights;i<stairAreas.length;i++){
     const f=stairAreas[i]
     if(within(x,z,f.area))return stairHeight(f,distanceOf(x,z,f.a,f.b))
   }
@@ -217,17 +246,18 @@ export function enoshimaY(x:number,z:number){
   return x< -38.86?middleY:gardenY
 }
 
-export const bridges=[[-100.54,-95.19],[18.063,21.938]] as const
 export const shoppingFall:Rect=[-55.692,-29.917,-153.043,-137.91]
 export const escalatorEntry:Rect=[-54.733,-45.409,-171.031,foot]
 export const transfer:Rect=[-50.854,-49.288,-179.73,-178.191]
 export const toriiPad:Rect=[axis-3.314,axis+3.314,-172.409,-170.136]
 export const innerGate:Rect=[axis-2.39,axis+2.39,-183.784,-178.457]
 export const ticketShell:Rect=[-54.694,-51.34,-170.984,-168.314]
-export const exitEast:Rect=[-47.124,-44.131,-18.119,-14.555]
-export const exitWest:Rect=[-27.574,-25.436,-18.119,-14.555]
-export const riverPier:Rect=[bankEast,-25.436,-21.736,-18.119]
-export const eastPark:Rect=[-70.446,-61.117,-5.987,7.671]
+/** Level with the head of the south stairs and behind the signal at the
+ * mouth of the vehicle bridge. The highway itself has no crossing. */
+export const beachCrossing:Rect=[-44.131,-37.397,-26.93,-24.37]
+/** Paved from the kerb of the crossing up to the path behind the huts. */
+export const beachLanding:Rect=[-47.06,-44.131,-27.31,-21.382]
+export const carPark:Rect=[-70.446,-61.117,-5.987,7.671]
 export const bridgeEdges=([-1,1] as const).map(s=>seaWay.map(([x,z])=>[x+s*bentenWidth*.5,z] as V2))
 export const outerApproach:Rect[]=[
   [-55.692,-44.962,-164.732,-158.926],[-35.014,-29.917,-164.839,-158.964],
@@ -293,7 +323,14 @@ function platformEnd(d:Builder){
   }
   for(let i=-5;i<=5;i++)if(Math.abs(i)>1)
     mask('車止め',[-3.488,-3.335,i*1.788-.065,i*1.788+.065])
-  line('fence',1.517,.107,[12.25,9.476],[7.5,9.476],[7.5,14.0],[bankWest,14.0],[bankWest,2.448])
+  // The bookshop closes its own part of the back fence.
+  const shop=westBlocks[1][0]
+  line('fence',1.517,.107,[12.25,9.476],[7.5,9.476],[7.5,14.0],[shop[1],14.0])
+  line('fence',1.517,.107,[shop[0],14.0],[bankWest,14.0],[bankWest,2.448])
+  // The lane behind the terminus ends at the river, and both banks go on
+  // past the last houses with the same handrail.
+  wall('steel',.937,.117,[bankWest,14.0],[bankWest,riverside[3]])
+  for(const x of [4.507,5.436,6.371])prop('bike',x,12.914,0,1,undefined,[.583,1.764])
   wall('fence',1.517,.107,[12.25,-9.477],[12.25,-10.64])
   wall('steel',.937,.117,[bankWest,-10.64],[12.25,-10.64])
   wall('bulkhead',1.146,.154,[bankWest,-2.448],[bankWest,-7.354])
@@ -305,42 +342,48 @@ function platformEnd(d:Builder){
   wall('steel',.937,.117,[bankEast,-10.64],[bankWest,-10.64])
   wall('rail',1.119,.127,[bankEast,-7.354],[bankWest,-7.354])
   plots(d,westBlocks)
+  plots(d,backdrop)
   prop('bench',-7.384,11.2,-Math.PI*.5,1,undefined,[.477,1.817])
   guide(d,-7.535,-3.414,.064,'← 弁天橋|片瀬江ノ島駅 →')
   mark(d,'katase','片濑江之岛站',[2.184,.332],[-41,13,-16.87,14.5],2.2)
 }
 function eastShore(d:Builder){
-  const {wall,line,mask,prop}=d
+  const {wall,mask,prop}=d
   flat(d,'subana',[-40.36,bankEast,-10.64,5.2])
   flat(d,'sand',beach,beachY,'dfc9a7')
   flat(d,'seaGate',fan)
   flat(d,'tunnel',underground,-2.72,'a3a39d')
-  flat(d,'tunnelMouth',exitEast)
-  flat(d,'tunnelMouth',exitWest)
-  flat(d,'river',riverPier)
-  for(const f of footFlights.slice(0,4))footfall(d,f)
-  for(const x of [-36.078,-32.562])wall('stone',2.56,.191,[x,-10.64],[x,-14.555],'island')
-  for(const f of [exitEast,exitWest]){
-    const [l,r,n,s]=f,x=f===exitEast?l:r
-    wall('steel',1.09,.113,[l,s],[r,s])
-    wall('steel',1.09,.113,[x,s],[x,n])
-  }
-  line('rail',1.12,.119,[bankEast,-18.119],[bankEast,-21.736],[-25.436,-21.736],[-25.436,-18.119])
-  line('bulkhead',1.126,.142,[bankEast,2.448],[bankEast,5.2],[-40.36,5.2],[-40.36,-10.64])
+  d.land(beachCrossing);d.pad('zebra',beachCrossing)
+  d.pad('enoshima.seaGate',beachLanding)
+  for(const f of footFlights.slice(0,subwayFlights))footfall(d,f)
+  for(const x of [-36.078,-32.562])wall('stone',2.56,.191,[x,underground[3]],[x,underground[2]],'island')
+  wall('bulkhead',1.126,.142,[bankEast,2.448],[bankEast,5.2])
+  // Subana-dori goes on inland. Its paving is being relaid just beyond
+  // the last shop, and the strip beside the tea house is private. A low
+  // planted wall ends the square where the footway of the highway leaves.
+  const [tea]=eastBlocks[0],[hut]=eastBlocks[1],[cafe]=eastBlocks[2]
+  wall('barrier',1.31,.547,[cafe[1],5.2],[tea[0],5.2])
+  wall('fence',1.517,.107,[tea[1],5.2],[bankEast,5.2])
+  wall('steel',.937,.117,[bankEast,eastBank[3]],[bankEast,5.2])
+  wall('stone',.627,.413,[-40.36,-10.64],[-40.36,hut[2]])
   wall('bulkhead',1.13,.162,[bankEast,-2.448],[bankEast,-7.354])
   for(let j=0;j<3;j++)wall('rail',.991,.094,beach[j],beach[j+1])
   for(let j=4;j<6;j++)wall('rail',1.118,.104,beach[j],beach[j+1])
-  // The R134 bridge runs above a three-way underpass. There is no flat
-  // pedestrian crossing at the head of the island causeway.
-  for(const [l,r] of [[-40.36,-36.078],[-32.562,bankEast]])
+  // Rails follow both kerbs of the highway, open only at the mouth of the
+  // vehicle bridge. Stop them a hand short of the stairwell. Its floor is
+  // a storey lower, and a rail with one foot down there would hang askew
+  // across the carriageway. The portal carries its own parapet.
+  const [wellLeft,wellRight]=[underground[0]-.13,underground[1]+.13]
+  for(const [l,r] of [[-40.36,wellLeft],[wellRight,bankEast]])
     wall('steel',.937,.117,[l,-10.64],[r,-10.64])
-  for(const [l,r,z] of [[-100.54,-47.124,-18.119],[-44.131,-36.078,-18.119],[-32.562,-27.574,-18.119]])
-    wall('steel',.906,.113,[l,z],[r,z])
-  wall('rail',1.126,.143,[bankEast,-21.736],[bankEast,-27.682])
+  for(const [l,r] of [[-100.54,-44.131],[-37.397,wellLeft],[wellRight,bankEast]])
+    wall('steel',.937,.117,[l,-18.119],[r,-18.119])
+  wall('rail',1.126,.143,[bankEast,-18.119],[bankEast,-27.682])
   wall('rail',1.126,.143,[bankEast,-27.682],[-29.956,bridgeZ])
   wall('rail',1.126,.143,[-29.956,bridgeZ],[-34.32+bentenWidth*.5,bridgeZ])
   wall('rail',1.126,.143,[-34.32-bentenWidth*.5,bridgeZ],[-37.397,bridgeZ])
-  for(const x of [-44.131,-37.397])wall('steel',1.126,.143,[x,x===-44.131?-30.98:bridgeZ],[x,-18.119])
+  for(const x of [beachCrossing[0],beachCrossing[1]])for(const [a,b] of [[x===beachCrossing[0]?-30.98:bridgeZ,beachCrossing[2]],[beachCrossing[3],-18.119]])
+    wall('steel',1.126,.143,[x,a],[x,b])
   plots(d,eastBlocks)
   for(const [x,z,w] of eastShacks)mask('海の家',[x-w*.5,x+w*.5,z,z+3.989])
   for(const [x,z,w,h] of oldBeachProps)mask('東浜の備品',[x-65-w*.5,x-65+w*.5,z-42-h*.5,z-42+h*.5])
@@ -353,10 +396,12 @@ function eastShore(d:Builder){
     mask('浜の看板',[x-.766,x+.766,-34.508,-34.427])
   }
   prop('bench',-48.278,-20.278,Math.PI,1,undefined,[1.845,.478])
-  prop('phone',-30.831,-5.346,0,1,undefined,[.914,.873])
-  guide(d,-31.631,-2.324,.104,'江の島・東浜 ↑|片瀬江ノ島駅 →')
-  guide(d,-37.519,-3.042,.081,'すばな通り ↓')
-  guide(d,-31.892,-26.627,0,'江の島弁天橋 ↑|片瀬江ノ島駅 ↓')
+  // Leave the line from the station bridge to the stairs open. The signs
+  // stand beside the portal and the phone box against the river wall.
+  prop('phone',-28.214,-5.803,0,1,undefined,[.914,.873])
+  guide(d,-31.236,-5.704,.104,'江の島・東浜 ↑|片瀬江ノ島駅 →')
+  guide(d,-37.519,-5.704,.081,'すばな通り ↓')
+  guide(d,-31.892,-24.627,0,'江の島弁天橋 ↑|← 東浜 海水浴場|片瀬江ノ島駅 ↓')
   mark(d,'island','片濑东滨与江之岛弁天桥',[-66.461,-41.288],[-100.57,-25,-106.85,-16.89],2.166)
 }
 function causeway(d:Builder){
@@ -426,7 +471,7 @@ function village(d:Builder){
 }
 function hill(d:Builder){
   const {mask,wall}=d
-  for(const f of [...footFlights.slice(4),...slopeFlights])footfall(d,f)
+  for(const f of [...footFlights.slice(subwayFlights),...slopeFlights])footfall(d,f)
   flat(d,'torii',toriiPad,redY)
   flat(d,'zuishin',innerGate,gateY)
   flat(d,'transfer',transfer,gateY)
@@ -474,7 +519,8 @@ function hill(d:Builder){
     wall('steel',1.053,.127,[x,n],[x,s],'summit')
   for(const x of [-47,-38.86])for(const [a,b] of [[x===-47?-217.335:-216.967,-214.203],[-212.637,-209.193],[-205.531,x===-47?-204.26:-203.334]])
     wall('steel',1.053,.127,[x,a],[x,b],'summit')
-  for(let i=3;i<topPark.length;i++)wall('steel',1.171,.138,topPark[i-1],topPark[i],'summit')
+  // The first three edges border the lookout, on the same level.
+  for(let i=4;i<topPark.length;i++)wall('steel',1.171,.138,topPark[i-1],topPark[i],'summit')
   mark(d,'escar','江之岛上行扶梯',[-50.071,-169.872],[-54.75,-47.61,-185.98,-167.721])
   mark(d,'summit','边津宫、中津宫与山顶花苑',[-38.927,-191.533],[-79.477,4.785,-241.149,-164.803],1.412)
 }
@@ -482,8 +528,9 @@ const topo=builder(districtBounds,enoshimaY)
 platformEnd(topo);eastShore(topo);causeway(topo);village(topo);hill(topo);hillsideSite(topo)
 topo.plan.nodes.push(
   [11.871,0],[7.235,0],[1.737,0],[-11.114,0],[-26.735,0],[-34.317,-3.762],[-34.32,-12],
-  [-34.32,-16.337],[-45.497,-16.337],[-26.532,-16.337],[-34.32,-24.422],[-65,-42],[-60.719,-30.113],
+  [-34.32,-16.337],[-34.32,-24.422],[-36.719,-25.65],[-44.944,-25.65],[-65,-42],[-60.719,-30.113],
   [dockX+1.627,dockZ],...seaWay.slice(1).filter((p,i)=>i%4===0),[-41.427,-121.474],[-41.502,-132.828],[-40.363,-144.153],
+  [-54.417,-126.638],[-54.527,-138.941],[-54.796,-152.214],[-43.681,-152.214],
   [-40.39,-160.797],[-40.167,-170.699],[-40.207,-181.766],[-41.103,-192.214],[-50.071,-169.127],[-50.071,-178.912],
   [-50.071,-188.321],[-57.515,-193.589],[-52.31,-193.749],[-57.515,-206.429],[-48.096,-207.362],
   [-48.134,-213.42],[-37.251,-207.362],[-37.123,-213.42],[-28.667,-211],[-21.315,-211]
@@ -493,13 +540,11 @@ topo.sight([-66.45,-41.293],tower,'东滨远眺海之烛 · EP09 11:08')
 topo.sight([-40.664,-160.761],[axis,-178.457],'仲见世通与瑞心门 · EP09 13:52')
 topo.sight([-50.12,-167.247],escarRuns[0].a,'扶梯券售处 · EP09 14:44')
 topo.sight([-14,-204.141],[-36.761,-30.691],'展望台回望双桥 · EP09 16:37')
-// The highway crosses a deep T-shaped public passage. Measure from the
-// bed of the stairs, not from the discrete height of each nosing. Leave
-// enough approach on all sides to turn the camera before the first riser.
-const eastWest:Rect=[-40.611,-29.237,-17.763,-14.785]
+// The highway crosses a deep public passage. Measure from the bed of the
+// stairs, not from the discrete height of each nosing. Leave enough
+// approach on all sides to turn the camera before the first riser.
 export function wellView(x:number,z:number){
-  if(x< -50||x> -20||z< -28||z> -1)return 0
-  const d=Math.min(distance(x,z,underground),distance(x,z,eastWest))
-  return 1-blend((d-.45)/8.06)
+  if(x< -46||x> -22||z< -28||z> -1)return 0
+  return 1-blend((distance(x,z,underground)-.45)/8.06)
 }
 export const islandTown:StreetPlan=Object.assign(topo.plan,{conveyors:escarRuns,wellView})

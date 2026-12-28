@@ -1,6 +1,6 @@
 import type {World} from '../world/world'
 import type {Kit} from '../engine/geometry'
-import {half,PI,TAU,rng,sample,lerp,smoothstep,type V2} from '../engine/math'
+import {half,PI,TAU,rng,sample,lerp,type V2} from '../engine/math'
 import {lit,paint,metal,repeat} from '../engine/art'
 import {ahead} from '../engine/packet'
 import {glow} from '../engine/effects'
@@ -8,9 +8,9 @@ import {outdoor} from '../scenes/outside'
 import {foliage,pot} from '../scenes/green'
 import {along,type Polygon} from './blueprint'
 import {
-  gardenBench,signWidths,cherry,court,fences,flowerBed,gateY,gongenY,hall,lights,office,patioPosts,signs,tables
+  gardenBench,signWidths,cherry,court,fences,flowerBed,gateY,gongenY,hall,hillside,lights,office,patioPosts,signs,tables
 } from './gongenSite'
-import {patch} from '../scenes/textiles'
+import {parkGround} from './hakkeiOutskirts'
 import {guestPavilion} from './gardenTemple'
 import {gardenTree} from './gardenTrees'
 import {gardenLantern,hydrangea,rock} from './terraceGarden'
@@ -142,12 +142,6 @@ function officeHouse(b:Kit){
   b.ao(-138.51,gateY+.012,-21.131,11.622,6.585,.42,true)
 }
 
-function bankHeight(x:number,z:number){
-  const west=Math.max(0,-143.966-x),north=Math.max(0,-45.042-z)
-  const d=Math.sqrt(.18*west*west+.14*north*north)
-  const swale=.6*Math.sin(z*.48+x*.241)+.4*Math.cos(z*.29-x*.41)
-  return gateY-.247+Math.min(d,12.1)+smoothstep(d,0,3.22)*swale
-}
 function scenicSlope(b:Kit){
   const r=rng(7756)
   // Compact courtyard ground, rail cutting and low-poly wooded hillside backdrop.
@@ -169,17 +163,7 @@ function scenicSlope(b:Kit){
     for(const [sx,sz,sw,sd,rot] of stones){
       b.box(sx,gateY+.012,sz,sw,.024,sd,paint(sw>.7?'b8aea0':'c5baa9','sandstone',.12),.01,[0,rot,0])
     }
-    // Retaining bank along the east rail edge down to track level.
-    // The courtyard already owns the top face of the retaining wall.
-    // Set the coping below the pavers and behind the sand apron. Both
-    // the top and the tall east face are visible from the platform.
-    b.box(-128.196,(gateY-1.998)*.5,-30,.328,gateY+1.962,52,repeat('80756a','sandstone',16,3.2,.124))
-    // One stitched terrain behind the stone wall. The two old quads
-    // met at different heights, leaving a bright crack in the north bank.
-    patch(b,48,54,(u,v)=>{
-      const x=-178+49.83*u,z=-71+57*v
-      return [x,bankHeight(x,z),z]
-    },repeat('83a46c','grass',19,24,.075,.023))
+    parkGround(b)
   })
   // Courtyard fences & west stone parapet.
   for(const {kind,h,route} of fences){
@@ -211,7 +195,7 @@ function scenicSlope(b:Kit){
     [-133.5,gateY+1.6,-47.8,5.8,'camphor'],[-149.5,gateY+2.8,-44.5,6.1,'pine']
   ]
   heroes.forEach(([x,,z,h,s],i)=>{
-    const y=bankHeight(x,z)
+    const y=hillside(x,z)
     b.section('Hillside canopy '+i,()=>{
       if(!ahead())gardenTree(b,x,y-.17,z,h,127+i,s,.38,1.08)
     },.349)
@@ -223,7 +207,7 @@ function scenicSlope(b:Kit){
     for(let i=0;i<17;i++){
       const x=i<8?-160.1+i*4.1+r()*1.6:-149.2-j*5.69-r()*3
       const z=i<8?-49-j*5.82-r()*2.18:-48+(i-8)*3.57+r()*1.3
-      const y=bankHeight(x,z),h=4.37+r()*3.9
+      const y=hillside(x,z),h=4.37+r()*3.9
       const hue=j===2?'7999ad':j===1?'84ac9f':'b6ce91'
       b.section('Station forest '+j+'/'+i,()=>{
         b.cyl(x,y+h*.21-.24,z,.115,h*.56,paint('77605c','bark'),6,.063)
@@ -237,7 +221,7 @@ function scenicSlope(b:Kit){
   for(let i=0;i<126;i++){
     const x=i<84?-144.3-r()*4.6:-145.17+r()*15.97
     const z=i<84?-44.7+r()*24.21:-45.72-r()*3.42
-    const y=bankHeight(x,z)
+    const y=hillside(x,z)
     if(i%4===0)rock(b,x,y+.055,z,.59+r()*.49,.41+r()*.57,.711,817+i)
     for(let j=0;j<3;j++)b.face(x,y+.311,z,1.11+r()*.75,.837+r()*.49,
       foliage(i%3,i%5?'92be71':'d2b671',.026),j*1.047+.132*i,0,-.34)
@@ -356,7 +340,15 @@ export function gongen(w:World){
   const b=w.kit
   scenicSlope(b)
   if(!ahead())restBenches(b)
-  b.section('Gongen: tea terrace and pergola',()=>{if(!ahead())officeHouse(b)},.789)
+  const terrace=b.section('Gongen: tea terrace and pergola',()=>{if(!ahead())officeHouse(b)},.789)
+  // Seen from the hill the lawn gives way to the figure beside it. A low
+  // bed of grass stays, with the stones that hold the bank behind it.
+  b.sight.part(terrace,'cap',()=>{
+    if(ahead())return
+    b.shape(0,gateY+.031,0,office,.062,repeat('7f9a5b','grass',.56,.55),0,[half,0,0])
+    b.box(-138.565,gateY+.43,-16.887,10.75,.92,.237,repeat('a89680','sandstone',4.6,.41))
+    b.box(-138.565,gateY+.917,-16.887,10.79,.083,.297,paint('bdaa94','concrete'))
+  })
   const blossom=b.sight.register({label:'Gongen: cherry crown',boxes:[[
     cherry[0],cherry[1],3.86,3.86,gateY+.178,gateY+5.34]],padding:.78,releasePadding:.38})
   if(!ahead())planted(b,blossom)

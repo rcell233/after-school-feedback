@@ -27,13 +27,16 @@ import {scenes} from '../scenes'
 import {mango} from '../scenes/venueProps'
 import {clamp,type V2} from '../engine/math'
 import {HUD} from '../ui/hud'
+import {letters} from '../ui/pages/loading'
 import {WalkGuide} from '../ui/walkGuide'
 import type {Trace} from '../ui/atlasRoute'
 import {atBase,centreOf,standable,shortName,type Target} from '../ui/cartography'
 import {landingPoint} from './landingPoint'
-type Arrival={base:boolean,station?:StopId,mode:Mode}
+import {Ahead} from './ahead'
+import {returning} from './revive'
+export type Arrival={base:boolean,station?:StopId,mode:Mode}
 
-type Panel='tickets'|'free'|'talk'|'map'|'photo'|'pause'|'concert'|'score'|'journal'|'arrival'
+export type Panel='tickets'|'free'|'talk'|'map'|'photo'|'pause'|'concert'|'score'|'journal'|'arrival'|'title'|'settings'
 type Page={who:number,title:string,lines:string[],at:number}
 type Profile={stamps:Record<string,string>,visited:Place[],muted:boolean,quality:number,effects:boolean,autoFraming?:boolean,best:number,mode?:Mode,who:number,originalArt?:boolean}
 const slot='after-school/v2'
@@ -101,7 +104,7 @@ export class Game {
   capture?:()=>void
   reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   autoMode=true
-  private startMode?:Mode
+  startMode?:Mode
   fadeAt=0
   constructor(){
     const q=Number(this.params.get('q')??this.profile.quality)
@@ -120,6 +123,7 @@ export class Game {
   async init(){
     this.ui.loading(0)
     await Promise.all([
+      letters(),
       this.assets.load(t=>this.ui.loading(.09+.623*t)),
       this.screen.prepareSections()
     ])
@@ -134,16 +138,19 @@ export class Game {
         await new Promise<void>(r=>requestAnimationFrame(()=>r()))
       }
     }
-    const key=landingFor(this.params.get('scene')),who=this.params.get('who')
+    const back=returning(),key=back?.id??landingFor(this.params.get('scene')),who=back?String(back.who):this.params.get('who')
     if(who!==null)this.profile.who=clamp(Math.floor(+who||0),0,3)
     const manual=this.params.get('mode') as Mode
     if(modes.includes(manual))this.startMode=manual
     if(!modes.includes(this.profile.mode as Mode))delete this.profile.mode
     this.autoMode=!this.startMode&&!this.profile.mode
     if(!key&&who===null)this.profile.who=0
-    // A new walk begins by the fusuma. Named scenes keep their original
-    // positions so comparison photos remain reproducible.
-    if(key&&scenes[key])this.enter(key)
+    // A new walk begins by the fusuma, after a title in front of the stage. Named
+    // scenes keep their original positions so comparison photos remain
+    // reproducible, and a check starts right where it wants to be.
+    this.opening=!key&&who===null&&!this.params.has('qa')
+    if(key&&scenes[key])this.enter(key,undefined,back&&[back.x,back.z])
+    else if(this.opening)this.enter('stage')
     else this.enter('room',undefined,[-.695,-1.336])
     this.sound.prepare(this.w.id)
     this.inputs()
@@ -155,11 +162,31 @@ export class Game {
     }
     this.ui.loading(.96)
     this.last=performance.now()
+    if(this.opening)this.open('title')
     this.tick()
+    this.ui.warm()
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       this.ui.reveal()
       this.ready=true
     }))
+  }
+  /** The first title is up: the walk has not begun. */
+  opening=false
+  /** Back to the letters in the street, wherever that is. */
+  title(){
+    if(this.busy)return
+    if(this.panel==='concert')this.stopGig(false)
+    if(this.boxShown)this.unbox()
+    if(this.w.player.seated)this.w.stand()
+    this.page=undefined;this.gig=undefined;this.collapse=0
+    this.open('title')
+  }
+  /** Out into the street. The first time that leads home, and later back to where the walkers stood. */
+  start(){
+    if(this.panel!=='title'||this.busy||!this.ready)return
+    this.sound.wake()
+    if(this.opening)this.travel('room',[-.695,-1.336])
+    else this.cross(this.w.id)
   }
   construct(id:Place,mode:Mode,data?:SceneData,panel?:string):World{
     if(data)return replay(data,()=>this.construct(id,mode,undefined,panel))
@@ -172,6 +199,8 @@ export class Game {
     else make(w)
     return w.finish(this.profile.who)
   }
+  /** The page that stays up while a place is built again, for a new picture quality. */
+  private keep?:Panel
   enter(id:Place,from?:Place,spawn?:V2,arrival?:Arrival){
     const fn=scenes[id]
     if(!fn)throw new Error('Scene unavailable: '+id)
@@ -201,6 +230,7 @@ export class Game {
       this.area?.bandmates?.team.map(m=>m.role):undefined
     this.stream.reset()
     this.traffic?.reset();this.traffic=undefined
+    this.ui.strike()
     if(this.area)this.area.dispose()
     else this.w?.dispose()
     this.w=next
@@ -245,14 +275,14 @@ export class Game {
       area.prepare()
     }
     this.box=undefined;this.boxShown=false
-    if(!this.profile.visited.includes(id)){this.profile.visited.push(id);this.save()}
+    if(!this.opening&&!this.profile.visited.includes(id)){this.profile.visited.push(id);this.save()}
     this.selected=id;this.selectedGroup=route.findIndex(r=>r.includes(id))
     this.sound.set(next)
     this.screen.recenter();this.screen.reset();this.screen.photo=false
     this.screen.arrival(next)
     this.screen.track(next,0,this.t,true)
     if(arrival&&spawn)this.area?.bandmates?.arrive(this.screen.yaw,travelling)
-    this.panel='free'
+    this.panel=this.keep??'free';this.keep=undefined
     this.near=this.nearest();this.ui.clearPing();this.ui.scene()
     this.ui.panel()
     this.frames=[]
@@ -312,39 +342,66 @@ export class Game {
   }
   travel(id:Place,spawn?:V2,arrival?:Arrival,title?:string){
     if(this.busy||!scenes[id])return
-    const prev=this.w.id
+    this.cross(id,spawn,arrival,title)
+  }
+  /** On the way to another place, or out of the title and back to this one. */
+  private crossing?:{at:number,ready:number,next?:Ahead,id:Place,from:Place,spawn?:V2,arrival?:Arrival,title?:string,same:boolean}
+  /** Places left behind. They are cleared away one at a time, once nobody is waiting. */
+  private behind:World[]=[]
+  private cross(id:Place,spawn?:V2,arrival?:Arrival,title?:string){
+    const from=this.w.id,same=id===from&&!spawn&&!arrival&&this.panel==='title'
     this.busy=true;this.keys.clear();this.stick=[0,0];this.path=[];this.ui.clearPing()
     this.panel='arrival'
-    if(id==='train'||prev==='train')this.sound.train()
-    else this.sound.door()
-    this.ui.travel(id,title)
-    const wait=this.reduced?30:350
+    // The next place is put together on the way there. One that stands
+    // already, in the same district, only has to be stepped into.
+    const near=!!arrival&&!!spawn&&!!this.area?.relocation(id)
+    let next:Ahead|undefined
+    if(!same&&!near)next=new Ahead(this,id,spawn,arrival,this.opening)
+    const cover=this.ui.travel(id,title,next)
+    this.ui.panel()
+    this.crossing={at:this.t+cover,ready:this.t+15,next,id,from,spawn,arrival,title,same}
+  }
+  private stepOver(){
+    const c=this.crossing
+    if(!c){
+      if(!this.busy&&!this.ui.walking)this.behind.shift()?.dispose()
+      return
+    }
+    // Should a step fail, or the wait grow long, the place is built in one go.
+    let fine=this.t<c.ready
+    try{c.next?.tick()}catch(e){console.warn(e);fine=false}
+    if(c.next&&!c.next.ready&&!fine){c.next.drop();c.next=undefined}
+    if(this.t<c.at||c.next&&!c.next.ready)return
+    this.crossing=undefined
+    const {next,id,from,spawn,arrival}=c
+    this.opening=false
+    this.ui.swap(c.same)
+    let failed=false
+    try{
+      const loaded=!next&&arrival&&spawn&&this.area?.relocation(id)
+      if(c.same){this.panel='free';this.near=this.nearest();this.ui.panel()}
+      else if(next)this.behind.push(...next.go())
+      else if(loaded&&spawn&&this.area&&loaded!==this.w){
+        const at=landingPoint(loaded,spawn)
+        if(!at)throw Error('No clear landing near '+id)
+        if(this.boxShown)this.unbox()
+        if(this.w.player.seated)this.w.stand()
+        this.area.relocate(loaded,at)
+        this.requested=undefined;this.targetWorld=undefined
+        this.screen.recenter();this.screen.reset();this.screen.arrival(loaded)
+        this.screen.track(loaded,0,this.t,true)
+        this.near=this.nearest();this.panel='free';this.ui.panel()
+      }else this.enter(id,from,spawn,arrival)
+      if(arrival)this.setDestination()
+    }catch(e){
+      console.error('Travel failed',e)
+      failed=true;this.free()
+    }
     setTimeout(()=>{
-      try{
-        const loaded=arrival&&spawn&&this.area?.relocation(id)
-        if(loaded&&spawn&&this.area&&loaded!==this.w){
-          const at=landingPoint(loaded,spawn)
-          if(!at)throw Error('No clear landing near '+id)
-          if(this.boxShown)this.unbox()
-          if(this.w.player.seated)this.w.stand()
-          this.area.relocate(loaded,at)
-          this.requested=undefined;this.targetWorld=undefined
-          this.screen.recenter();this.screen.reset();this.screen.arrival(loaded)
-          this.screen.track(loaded,0,this.t,true)
-          this.near=this.nearest();this.panel='free';this.ui.panel()
-        }else this.enter(id,prev,spawn,arrival)
-        if(arrival)this.setDestination()
-      }catch(e){
-        console.error('Travel failed',e)
-        this.busy=false;this.ui.arrived();this.free()
-        this.ui.toast('无法在此处落脚，请选择附近的空地','pin')
-        return
-      }
-      setTimeout(()=>{
-        this.busy=false;this.ui.arrived()
-        if(arrival)this.ui.toast('已抵达　'+(title??shortName(id)),'pin')
-      },this.reduced?15:prev==='train'||id==='train'?780:365)
-    },wait)
+      this.busy=false;this.ui.arrived()
+      if(failed)this.ui.toast('无法在此处落脚，请选择附近的空地','pin')
+      else if(arrival)this.ui.toast('已抵达　'+(c.title??shortName(id)),'pin')
+    },15)
   }
   nearest(){
     const a=this.w.player
@@ -389,6 +446,7 @@ export class Game {
   }
   open(p:Panel){
     if(p!=='map'&&this.panel!=='map'){this.path=[];this.requested=undefined}
+    this.back=this.panel==='pause'&&['map','journal','settings'].includes(p)?'pause':'free'
     this.panel=p;this.keys.clear();this.stick=[0,0];this.screen.controls(0,0)
     this.ui.panel()
   }
@@ -486,16 +544,16 @@ export class Game {
     this.ui.scene();this.ui.toast(names[n]+'　·　换人','swap')
     this.sound.click();this.save()
   }
-  weather(auto=false){
+  weather(auto=false,pick?:Mode){
     const w=this.w
     this.autoMode=auto
     this.startMode=undefined
-    this.profile.mode=auto?undefined:modes[(modes.indexOf(w.mode)+1)%4]
+    this.profile.mode=auto?undefined:pick??modes[(modes.indexOf(w.mode)+1)%4]
     const mode=this.profile.mode??atlas[w.id].mode
     if(mode!==w.mode)this.screen.lens.hold(this.t,.713)
     if(this.area)this.area.weather(mode);else w.atmosphere(mode)
     this.sound.set(w);this.ui.scene()
-    this.ui.toast((auto?'随场景变化　':'锁定时段　')+modesText[w.mode],'sun')
+    if(this.panel!=='settings')this.ui.toast((auto?'随场景变化　':'锁定时段　')+modesText[w.mode],'sun')
     this.save()
   }
   async startGig(){
@@ -555,6 +613,11 @@ export class Game {
     const hit=(n:number)=>!!(pressed&(1<<n))
     const down=(n:number)=>+!!(keys&(1<<n))
     if(pressed)this.sound.wake()
+    // Pages listen to keys, so the pad presses the matching ones.
+    if(pressed&&this.panel!=='free'&&this.panel!=='talk'&&this.panel!=='photo'){
+      const code=hit(0)?'Enter':hit(1)||hit(9)?'Escape':hit(12)?'ArrowUp':hit(13)?'ArrowDown':hit(14)?'ArrowLeft':hit(15)?'ArrowRight':''
+      if(code&&this.ui.key(new KeyboardEvent('keydown',{code})))return
+    }
     if(hit(1)||hit(9)){this.command('esc');return}
     if(this.panel==='tickets'){
       if(hit(0))this.command('depart')
@@ -588,6 +651,8 @@ export class Game {
     else this.setDestination({id:this.selected})
   }
   private roamZoom=1
+  /** Where a page goes back to: the menu, if it was opened from there. */
+  private back:Panel='free'
   free(){
     if(this.panel==='concert')return this.stopGig(false)
     if(this.panel==='photo'){
@@ -627,6 +692,7 @@ export class Game {
   photograph(){
     this.screen.lens.resume()
     this.screen.draw(this.w,this.t)
+    this.ui.photographed()
     const a=document.createElement('a')
     const id=this.w.id
     this.screen.canvas.toBlob(blob=>{
@@ -646,15 +712,18 @@ export class Game {
     if(cmd==='mute'){
       this.profile.muted=!this.profile.muted
       this.sound.volume(!this.profile.muted);this.ui.scene()
-      if(p==='pause')this.ui.panel()
       this.save();return
     }
+    if(p==='title')return
     if(cmd==='close'||cmd==='esc'){
       if(p==='free'){
         if(this.boxShown)this.unbox();else this.open('pause')
-      }else this.free()
+      }else if(this.back==='pause'){this.back='free';this.open('pause')}
+      else this.free()
       return
     }
+    if(cmd==='title'){this.title();return}
+    if(cmd==='settings'){p==='settings'?this.free():this.open('settings');return}
     if(p==='tickets'){
       const trip=this.traffic
       if(trip&&cmd==='depart')trip.depart(trip.options[trip.cursor])
@@ -672,8 +741,9 @@ export class Game {
     if(cmd==='capture'){this.photograph();return}
     if(cmd==='resetLens'){this.screen.recenter();this.screen.reset();return}
     if(cmd==='hideUI'){this.ui.cleanPhoto();return}
-    if(cmd==='auto'){this.weather(true);this.ui.panel();return}
-    if(cmd==='time'){this.weather();if(p==='pause')this.ui.panel();return}
+    if(cmd==='auto'){this.weather(true);return}
+    if(cmd==='time'){this.weather();return}
+    if(cmd.startsWith('time/')){this.weather(false,cmd.slice(5) as Mode);return}
     if(cmd==='map'){p==='map'?this.free():this.openMap();return}
     if(cmd==='journal'){p==='journal'?this.free():this.open('journal');return}
     if(cmd==='go'){if(p==='map')this.ui.mapTravel();return}
@@ -687,30 +757,30 @@ export class Game {
       this.profile.originalArt=art.enabled=!art.enabled
       this.save()
       this.ui.scene()
-      if(p==='pause')this.ui.panel()
-      else if(p==='free')this.ui.toast(art.enabled?'角色素材 · 原图':'角色素材 · 48 × 48')
+      if(p==='free')this.ui.toast(art.enabled?'角色素材 · 原图':'角色素材 · 48 × 48')
       return
     }
-    if(cmd==='framing'){
-      const s=this.screen
-      const mode=s.framing.mode=s.framing.mode==='guided'?'auto':s.framing.mode==='auto'?'fixed':'guided'
+    if(cmd==='framing'||cmd.startsWith('framing/')){
+      const s=this.screen,list=['guided','auto','fixed'] as const
+      const mode=s.framing.mode=list.find(m=>cmd.endsWith('/'+m))??list[(list.indexOf(s.framing.mode)+1)%3]
       this.profile.autoFraming=mode==='guided'?undefined:mode==='auto'
       s.framing.reset(this.w);s.recenter()
-      this.ui.panel();this.save();return
+      this.save();return
     }
     if(cmd==='effects'){
       this.profile.effects=this.screen.lens.effects=!this.screen.lens.effects
-      this.ui.panel();this.save();return
+      this.save();return
     }
-    if(cmd==='quality'){
-      const q=(this.quality+1)%3
+    if(cmd==='quality'||cmd.startsWith('quality/')){
+      const q=cmd==='quality'?(this.quality+1)%3:clamp(Math.floor(Number(cmd.slice(8))||0),0,2)
+      if(q===this.quality)return
       this.quality=this.profile.quality=q;this.save()
       this.screen.quality=q
       this.screen.lens.setQuality(q)
       this.screen.resize()
       const a=this.w.player
+      this.keep=p
       this.enter(this.w.id,undefined,[a.x,a.z])
-      this.open('pause')
       return
     }
     if(cmd==='fullscreen'){
@@ -724,13 +794,16 @@ export class Game {
       if(!this.ready||this.busy||e.ctrlKey||e.metaKey||e.altKey)return
       const k=e.key.toLowerCase(),code=e.code
       if(['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','Tab','Enter','Escape'].includes(code))e.preventDefault()
+      if(this.ui.key(e)){this.sound.wake();return}
       if(e.repeat)return
       this.sound.wake()
       this.keys.add(code)
       const p=this.panel
-      if(code==='Escape'){this.command('esc');return}
       if(code==='KeyV'){this.command('mute');return}
-      if(code==='KeyU'&&(p==='free'||p==='photo'||p==='pause')){this.command('castStyle');return}
+      if(code==='KeyL'){this.command('fullscreen');return}
+      if(p==='title')return
+      if(code==='Escape'){this.command('esc');return}
+      if(code==='KeyU'&&(p==='free'||p==='photo'||p==='pause'||p==='settings')){this.command('castStyle');return}
       if(p==='tickets'){
         if(['KeyW','ArrowUp','KeyA','ArrowLeft'].includes(code))this.traffic?.shift(-1)
         if(['KeyS','ArrowDown','KeyD','ArrowRight','Tab'].includes(code))this.traffic?.shift(e.shiftKey?-1:1)
@@ -769,7 +842,7 @@ export class Game {
       if(code==='Space'&&this.traffic?.shorten())return
       if(use)this.action()
       if(k>='1'&&k<='4')this.switchActor(+k-1)
-      if(code==='KeyI')this.guide.toggleMap()
+      if(code==='KeyI')this.ui.toggleMap()
       if(code==='KeyJ'&&this.destination)this.guide.follow()
       if(code==='KeyQ')this.screen.recenter()
       if(code==='KeyF')this.command('compose')
@@ -780,7 +853,6 @@ export class Game {
       if(code==='KeyP')this.photo()
       if(code==='KeyR'&&this.w.band)this.startGig()
       if(code==='KeyH')this.ui.hideHud()
-      if(code==='KeyL')this.command('fullscreen')
     }
     addEventListener('keydown',key)
     // A key may be released and pressed again between animation frames.
@@ -850,7 +922,7 @@ export class Game {
     this.path=path
     const [x,z]=path[path.length-1]
     const [u,v]=e.into(x,z)
-    this.ui.ping(x,cell.terrain(u,v)+cell.frame.y-w.frame.y,z)
+    this.ui.ping(cell,u,v)
   }
   point(x:number,y:number){
     const w=this.w,s=this.screen,a=w.player
@@ -910,8 +982,7 @@ export class Game {
     if(this.path.length){
       const [px,pz]=this.path.at(-1)!
       const [u,v]=w.frame.into(cell.frame,px,pz)
-      const py=cell.terrain(u,v)+cell.frame.y-w.frame.y
-      this.ui.ping(px,py,pz)
+      this.ui.ping(cell,u,v)
     }else this.requested=undefined
   }
   walk(dt:number){
@@ -1024,7 +1095,8 @@ export class Game {
     const now=performance.now(),elapsed=now-this.last,dt=clamp(elapsed*.001,.0001,.05)
     this.last=now
     this.pollController(dt)
-    if(this.panel==='map')return
+    // Behind a page that fills the picture the street stands still.
+    if(this.panel==='map'||this.panel==='journal'){this.ui.frame(dt);return}
     this.t+=dt
     this.assets.originals.tick(this.t)
     if(this.t-this.fadeAt>.35&&!this.busy&&elapsed>0){
@@ -1048,8 +1120,12 @@ export class Game {
     if(this.area)this.area.update(dt,this.t,beat,s,panic,this.panel==='free')
     else w.update(dt,this.t,beat,s.yaw,s.pitch,panic)
     s.track(w,dt,this.t)
+    this.area?.cells.forEach(c=>s.learn(c))
     this.guide.update()
+    this.ui.before(dt)
     s.draw(w,this.t,panic)
     this.ui.frame()
+    s.hoard()
+    this.stepOver()
   }
 }

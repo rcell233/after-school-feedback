@@ -16,6 +16,7 @@ import {reserve} from './railReserve'
 import {horizon} from './skyline'
 import {traffic} from './vehicles'
 import {footRoad,northWorks,roads,southWorks} from './hakkeiRoads'
+import {outskirts,roadNorth,roadSouth} from './hakkeiOutskirts'
 
 const ivory='eee7ce',iron=metal('736674'),gold='e3a847'
 /** This substrate follows the true shoreline. In particular a rectangular
@@ -147,7 +148,7 @@ function roadSurface(b:Kit){
   }
   for(const road of roads){
     const {origin,from,to,vertical}=road
-    const lo=vertical?-91.04:-58.943,hi=vertical?59.686:canalLeft
+    const lo=vertical?roadNorth:-58.943,hi=vertical?roadSouth:canalLeft
     const width=vertical?10.602:6.938,y=road.y-.001,span=hi-lo
     // Local +X always follows increasing road coordinates, including
     // Route 16. All marking endpoints use the same stations as traffic.
@@ -209,11 +210,9 @@ function roadSurface(b:Kit){
 }
 
 function hills(b:Kit){
-  // Fill the railway cutting behind the southern retaining walls. Even
-  // from the elevated platform or a turned camera this is dry ground.
+  // A kerb closes the streets towards the ground behind them.
   for(const [l,r] of [[-100.48,-69.549],[-58.945,-56.526]]){
     const w=r-l
-    b.box((r+l)/2,-.684,45.64,w,1.33,46,repeat('829360','grass',w/2.89,19))
     b.box((r+l)/2,.04,22.848,w,.753,.436,repeat('a39585','sandstone',w/1.8,.53))
   }
   for(let j=0;j<7;j++){
@@ -231,19 +230,17 @@ function hills(b:Kit){
   // the canal and from a low angle approaching on the national road.
   for(const [x,s] of [[x0,-1],[canalLeft,1]]){
     b.at(x-.077*s,0,0,0,()=>{
-      b.box(0,h*.5-.569,35.773,.277,h+1.117,5.57,repeat('918372','sandstone',.183,4))
+      b.box(0,h*.5-.569,35.773,.277,h+1.117,5.57,repeat('918372','sandstone',2.3,1.37))
       b.at(0,h*.5,27.825,[-Math.atan2(h,10.37),0,0],()=>{
-        b.box(0,-1.733,0,.277,3.44,Math.hypot(h,10.37)+.011,repeat('948779','sandstone',.18,7))
+        b.box(0,-1.733,0,.277,3.44,Math.hypot(h,10.37)+.011,repeat('948779','sandstone',4.38,1.42))
       })
     })
   }
   const span=canalLeft-x0
-  b.box((canalLeft+x0)/2,h-1.793,51.538,span,3.546,26.239,repeat('8f9c67','grass',35.418,10.876))
   const trees=rng(6973)
   for(let j=0;j<24;j++){
     const x=x0+(j+.5)*span/24
     hedge(b,x,h,39.96,4.058,.763+trees()*.56,j%5===3,1178+j,2.493)
-    evergreen(b,x+.53,h,43.51+trees()*4.917,4.227+trees()*3.811,917+j)
   }
   for(const z of [33.194,38.124]){
     b.flat((canalLeft+x0)/2,h+.003,z,span,.264,repeat('bcad96','paver',58,.163))
@@ -367,7 +364,7 @@ export function streetFabric(w:World){
   w.landscape(k=>k.rooted(0,0,0,-1,()=>hills(k)))
   w.landscape(k=>channel(w,k))
   w.landscape(k=>foreshore(w,k))
-  traffic(w);reserve(w);horizon(w)
-  const surface=water(w,seaY,47.27,'inlet',[444,244])
+  outskirts(w);traffic(w);reserve(w);horizon(w)
+  const surface=water(w,seaY,129.7,'inlet',[444,329])
   w.surf=surface.material.uniforms.festival.value
 }

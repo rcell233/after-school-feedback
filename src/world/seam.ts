@@ -157,8 +157,9 @@ export class End {
   // keeps a short handle reach so its noticeboard can still be read.
   get handleRange(){return this.id==='live'&&this.world.id==='bar'?2.256:1.47}
   get level(){return this.passage.spec.level-this.frame.y}
+  private get handOverlap(){return this.id==='porch'||this.passage.spec.recessed?stileReach:0}
   withinReach(x:number,z:number){
-    const overlap=this.id==='porch'?stileReach:0
+    const overlap=this.handOverlap
     return Math.abs(this.side(x,z))<=this.span+overlap&&Math.hypot(x-this.x,z-this.z)<=this.handleRange
   }
   get span(){return this.passage.spec.clearHalfWidth??this.passage.spec.width*.5-.136}
@@ -177,7 +178,7 @@ export class End {
     const offset=Math.abs(this.side(x,z))-this.span
     // A hand can reach the lock when the shoulder still grazes the post.
     // This is only the reach for pushing. The opening keeps its true width.
-    if(d>.061||offset>(spec.id==='porch'?stileReach:0))return
+    if(d>.061||offset>this.handOverlap)return
     // On the room side the slider is between the camera and the player.
     // Begin its real travel while walking down the centre of the track,
     // before the panel reaches eye level. Sideways passes stay quiet.
@@ -203,12 +204,14 @@ export class End {
   jamb(x:number,z:number,dx:number,dz:number):V2|undefined{
     const push=dx*this.nx+dz*this.nz,sideStep=dx*this.nz-dz*this.nx
     const d=this.depth(x,z),spec=this.passage.spec
-    const lip=spec.id==='porch'?.413:.36
+    // At recessed school doors and the subway landings the side floor
+    // starts farther back than a typical jamb. Follow the entire inset.
+    const lip=spec.recessed?(spec.trim??.614):spec.id==='porch'?.413:.36
     // The sill extends a short way beyond the rectangular floor. Turning
     // parallel to the wall just after crossing can put the shoulder in
     // the last few centimetres of this recess. Bevel only that lip.
     // A through stride or a walk along clear pavement stays unchanged.
-    if(this.passage.passable&&(spec.type==='leaf'||spec.type==='slide')&&
+    if((this.passage.passable||spec.recessed)&&(spec.recessed||spec.type==='leaf'||spec.type==='slide')&&
        d<=.001&&d> -Math.min(lip,spec.trim??.614)&&Math.abs(push)<.42*Math.abs(sideStep)){
       const u=this.side(x,z)
       if(Math.abs(u)<=this.span+.001&&Math.abs(u+sideStep)>this.span){
@@ -225,7 +228,7 @@ export class End {
     // A head-on step that overlaps the porch stile should slide around
     // its inner edge, just like a slider. Do not steer a clear approach,
     // a stride along the facade or a push into the solid wall.
-    if(!(this.passage.domestic||clearDoor)||d<-.535)return
+    if(spec.recessed ? d< -lip||d>.001 : !(this.passage.domestic||clearDoor)||d<-.535)return
     if(push<=0||Math.abs(dx*this.nz-dz*this.nx)>.45*push)return
     const u=this.side(x,z),gap=Math.abs(u)-this.span
     if(gap<=0||gap>stileReach)return

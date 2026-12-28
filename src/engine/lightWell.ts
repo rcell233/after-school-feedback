@@ -198,7 +198,7 @@ export class LightWell {
     if(w.id==='steps')return Math.cos(w.streetYaw)<.94||w.neighbours.some(m=>m.id==='bar')
     return w.neighbours.some(m=>m.id==='steps')
   }
-  draw(r:T.WebGLRenderer,out:T.WebGLRenderTarget,w:World,c:T.PerspectiveCamera,layers:readonly World[]){
+  draw(r:T.WebGLRenderer,out:T.WebGLRenderTarget,w:World,c:T.PerspectiveCamera,layers:readonly World[],more=false){
     if(!this.active(w)){
       if(this.street||this.hall||this.flight)this.release()
       return false
@@ -276,7 +276,7 @@ export class LightWell {
         }
       }
       r.setRenderTarget(out)
-      r.render(this.plate,this.room)
+      colourLayer(r,out,this.plate,this.room,!more)
     }finally{
       copy.colour.value=copy.z.value=null
       r.autoClear=auto

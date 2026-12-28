@@ -16,14 +16,14 @@
     "preview": "vite preview --host 127.0.0.1",
     "lan": "node scripts/lan.mjs",
     "atlas:survey": "node scripts/check-map.mjs --update",
+    "atlas:pictures": "node scripts/atlas-pictures/maps.mjs",
+    "atlas:memories": "node scripts/atlas-pictures/memories.mjs",
     "test:map": "node scripts/check-map.mjs",
     "test:walk": "node scripts/walk.mjs",
     "test:packets": "node scripts/packet-check.mjs",
     "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@fontsource/archivo-black": "^5.3.1",
-    "@fontsource/barlow-condensed": "^5.3.1",
     "three": "^0.180.0"
   },
   "devDependencies": {
